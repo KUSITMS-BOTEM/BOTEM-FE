@@ -15,10 +15,11 @@ type MockHomeScenario =
   | "CLOSED_EMPTY"
   | "EARLY_COMPLETE"
   | "SURPRISE"
+  | "VERIFY_PENDING"
   | "WISH_ONLY"
   | "EMPTY";
 
-// 홈 분기(마감·진행 중 / 진행 중만(개설 한도) / 1개 / 마감+확인 대기 / 마감+확인 대기 없음 / 마감+참여자 0명 / 마감 전 100% 달성 / 서프라이즈 / 위시만 / 빈 홈)를 눈으로 확인할 때 이 값만 바꾼다
+// 홈 분기(마감·진행 중 / 진행 중만(개설 한도) / 1개 / 마감+확인 대기 / 마감+확인 대기 없음 / 마감+참여자 0명 / 마감 전 100% 달성 / 서프라이즈 / 공개 후 선물 인증 전 / 위시만 / 빈 홈)를 눈으로 확인할 때 이 값만 바꾼다
 // 기본값은 개설 흐름이 막히지 않도록 한도 미만 시나리오로 둔다
 const MOCK_HOME_SCENARIO = "SINGLE_FUNDING" as MockHomeScenario;
 
@@ -232,6 +233,26 @@ const MOCK_HOME_WISHES = MOCK_RECOMMENDED_PRODUCTS.slice(0, 3).map(product => ({
   productUrl: "https://link.coupang.com/a/example",
 }));
 
+const getMockVerifyPendingCards = () =>
+  getMockGiftVerificationTargets().flatMap(target => {
+    const card = MOCK_FUNDING_CARDS.find(item => item.fundingId === target.fundingId);
+    if (!card) return [];
+    return [
+      {
+        ...card,
+        cardType: "OPENED_UNVERIFIED",
+        shareKey: toMockShareKey(card.fundingId),
+        remainingDays: null,
+        confirmedPercentage: 100,
+        pendingPercentage: 0,
+        pendingContributionCount: 0,
+        earlyOpenable: false,
+        recipientName: null,
+        surpriseStage: null,
+      },
+    ];
+  });
+
 export const createHomeHandlers = (scenario: MockHomeScenario) => [
   http.get("*/api/home/fundings", async () => {
     await delay(800);
@@ -266,6 +287,7 @@ export const createHomeHandlers = (scenario: MockHomeScenario) => [
           card.pendingContributionCount === 0,
       ),
       SURPRISE: MOCK_FUNDING_CARDS.filter(card => card.fundingType === "SURPRISE"),
+      VERIFY_PENDING: [],
       WISH_ONLY: [],
       EMPTY: [],
     }[scenario];
@@ -287,6 +309,8 @@ export const createHomeHandlers = (scenario: MockHomeScenario) => [
         surpriseStage: card.surpriseStage ?? null,
       };
     });
+    // 인증 대상(목)이 남아 있는 펀딩을 공개 후 인증 전 카드로 내려, 인증을 마치면 홈에서 빠지는 흐름을 본다
+    if (scenario === "VERIFY_PENDING") fundingCards.push(...getMockVerifyPendingCards());
     const activeFundingCount = fundingCards.filter(card => card.cardType === "IN_PROGRESS").length;
 
     return HttpResponse.json({
@@ -341,15 +365,6 @@ export const createHomeHandlers = (scenario: MockHomeScenario) => [
             },
           ];
     return HttpResponse.json({ success: true, data: { cards }, error: null });
-  }),
-  http.get("*/api/home/gift-verifications/banner", async () => {
-    await delay(300);
-    const pendingCount = getMockGiftVerificationTargets().length;
-    return HttpResponse.json({
-      success: true,
-      data: { visible: pendingCount > 0, pendingCount },
-      error: null,
-    });
   }),
   http.get("*/api/home/gift-verifications", async () => {
     await delay(500);
