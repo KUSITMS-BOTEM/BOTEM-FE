@@ -1,22 +1,10 @@
-"use client";
-
-import dynamic from "next/dynamic";
-
-import BottomCTA from "@/components/BottomCTA";
 import BusinessFooter from "@/components/BusinessFooter";
+import HeroMotionLazy from "@/components/effects/hero-motion/HeroMotionLazy";
 import Logo from "@/components/Logo";
 import Title from "@/components/Title";
-import { useKakaoLoginUriMutation } from "@/hooks/mutations/auth/useKakaoLoginUriMutation";
-import { handleKakaoLoginClick } from "@/utils/auth/handleKakaoLoginClick";
-import { getLoginReturnPath } from "@/utils/auth/loginReturnPathStorage";
-
-const HeroMotion = dynamic(() => import("@/components/effects/hero-motion/HeroMotion"), {
-  ssr: false,
-});
+import KakaoLoginCTA from "@/widgets/auth/KakaoLoginCTA";
 
 export default function Home() {
-  const { mutate } = useKakaoLoginUriMutation();
-
   return (
     <>
       <div className="flex min-h-dvh flex-col">
@@ -30,20 +18,11 @@ export default function Home() {
             className="h-[131px]"
           />
           <div className="flex flex-1 items-center justify-center">
-            <HeroMotion />
+            <HeroMotionLazy />
           </div>
         </main>
         {/* 첫 화면에서는 하단에 붙어 있고, 스크롤하면 아래 푸터와 함께 올라간다 */}
-        <BottomCTA
-          className="static"
-          type="kakao"
-          onClick={() => handleKakaoLoginClick(mutate, getLoginReturnPath() ?? undefined)}
-          upper={
-            <p className="text-semantic-text-tertiary text-center whitespace-pre-line [font:var(--semantic-label-x-small-weak)]">
-              {"친구 펀딩에 보태러 왔나요?\n받은 링크로 들어가면 로그인없이 보탤 수 있어요"}
-            </p>
-          }
-        />
+        <KakaoLoginCTA />
       </div>
       <div className="px-5 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
         <BusinessFooter />
