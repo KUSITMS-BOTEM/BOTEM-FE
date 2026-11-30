@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { delay, http, HttpResponse } from "msw";
 
 import { clearMockAuthCookies } from "@/mocks/mockAuthCookies";
