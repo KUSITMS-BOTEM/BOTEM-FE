@@ -11,7 +11,7 @@ import Header from "@/components/Header";
 import PageExitMotion from "@/components/effects/PageExitMotion";
 import Title from "@/components/Title";
 import IconClose from "@/assets/icons/icon-close.svg?react";
-import { WISH_REQUEST_SENT_KEY } from "@/constants/wishRequest";
+import { WISH_REQUEST_SENT_KEY } from "@/widgets/product-request/WishRequestContainer";
 import { usePageExit } from "@/hooks/usePageExit";
 
 const HeroMotion = dynamic(() => import("@/components/effects/hero-motion/HeroMotion"), {

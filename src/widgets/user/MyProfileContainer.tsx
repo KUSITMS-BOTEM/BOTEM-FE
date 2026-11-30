@@ -14,7 +14,7 @@ import { SLIDE_TRANSITION } from "@/constants/motion";
 import {
   ALLOWED_PROFILE_IMAGE_TYPES,
   MAX_PROFILE_IMAGE_SIZE_BYTES,
-} from "@/constants/profileImage";
+} from "@/widgets/auth/ProfileCheckContainer";
 import { useUpdateMyProfileMutation } from "@/hooks/mutations/user/useUpdateMyProfileMutation";
 import { useUploadProfileImageMutation } from "@/hooks/mutations/user/useUploadProfileImageMutation";
 import { useWithdrawMutation } from "@/hooks/mutations/user/useWithdrawMutation";
