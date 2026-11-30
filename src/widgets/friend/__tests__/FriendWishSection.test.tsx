@@ -39,6 +39,19 @@ describe("FriendWishSection", () => {
     expect(onSurpriseOpen).toHaveBeenCalledTimes(1);
   });
 
+  it("surpriseOpenDisabled면 서프라이즈 열기를 비활성화한다", () => {
+    render(
+      <FriendWishSection
+        friendId="5"
+        wishes={wishes}
+        surpriseOpenDisabled
+        onSurpriseOpen={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: /서프라이즈 열기/ })).toBeDisabled();
+  });
+
   it("위시 아이템은 친구 위시 상세로 가는 링크다", () => {
     render(<FriendWishSection friendId="5" wishes={wishes} onSurpriseOpen={vi.fn()} />);
 
