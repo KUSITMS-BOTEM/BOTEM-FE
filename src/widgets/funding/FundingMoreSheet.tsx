@@ -56,6 +56,7 @@ export default function FundingMoreSheet({
           )}
         </ul>
         <InfoBox
+          className="bg-semantic-fill-neutral-weak rounded-large"
           text={
             extended
               ? "마감일은 한 번만 연장할 수 있어요"

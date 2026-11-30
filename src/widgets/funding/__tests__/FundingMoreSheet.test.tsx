@@ -33,6 +33,14 @@ describe("FundingMoreSheet", () => {
     expect(screen.queryByText("마감일이 지나면 한 번 더 연장할 수 있어요")).not.toBeInTheDocument();
   });
 
+  it("연장 안내 문구는 회색 배경 박스 안에 보여준다", async () => {
+    renderSheet();
+
+    const text = await screen.findByText("마감일이 지나면 한 번 더 연장할 수 있어요");
+
+    expect(text.parentElement).toHaveClass("bg-semantic-fill-neutral-weak");
+  });
+
   it("공유 카드 다시 받기를 누르면 onReissueShareCardClick을 호출한다", async () => {
     const onReissueShareCardClick = vi.fn();
     renderSheet({ onReissueShareCardClick });
