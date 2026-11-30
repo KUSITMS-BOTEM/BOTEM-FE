@@ -28,8 +28,9 @@ vi.mock("@/apis/auth/authService", () => ({
 
 const pushMock = vi.fn();
 const replaceMock = vi.fn();
+const prefetchMock = vi.fn();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: pushMock, replace: replaceMock }),
+  useRouter: () => ({ push: pushMock, replace: replaceMock, prefetch: prefetchMock }),
 }));
 
 const uploadProfileImageMock = vi.fn();
@@ -90,6 +91,16 @@ describe("ProfileCheckContainer", () => {
     renderContainer();
 
     expect(replaceMock).toHaveBeenCalledWith("/");
+    expect(prefetchMock).not.toHaveBeenCalled();
+  });
+
+  it("signupFlow가 있으면 다음 화면인 계좌 입력 페이지를 미리 받는다", () => {
+    setSignupFlow({ step: "profile" });
+    vi.mocked(userService.getMyProfile).mockReturnValue(pendingProfilePromise());
+
+    renderContainer();
+
+    expect(prefetchMock).toHaveBeenCalledWith("/auth/payout-account");
   });
 
   it("signupFlow에 저장된 수정값이 profile 조회 결과보다 우선 표시된다", async () => {

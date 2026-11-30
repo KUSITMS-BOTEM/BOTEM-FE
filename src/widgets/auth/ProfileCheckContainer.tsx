@@ -51,7 +51,12 @@ export default function ProfileCheckContainer() {
   const [syncedProfile, setSyncedProfile] = useState<MyProfile>();
 
   useEffect(() => {
-    if (!getSignupFlow()) router.replace("/");
+    if (!getSignupFlow()) {
+      router.replace("/");
+      return;
+    }
+    // "다음으로"를 누른 뒤에 계좌 화면을 받으면 그동안 이전 화면이 멈춰 보인다
+    router.prefetch("/auth/payout-account");
   }, [router]);
 
   // 렌더 중 state 동기화 — useEffect 안에서 setState하면 커밋 후 리렌더가 한 번 더 발생해 react-hooks/set-state-in-effect에 걸린다
