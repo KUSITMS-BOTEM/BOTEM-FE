@@ -16,6 +16,9 @@ jobs:
   lighthouse:
     name: Lighthouse (${{ matrix.label }})
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     strategy:
       fail-fast: false
       matrix:
@@ -57,11 +60,16 @@ jobs:
 
       - name: 결과 요약
         if: ${{ !cancelled() }}
+        env:
+          OUT: ${{ runner.temp }}/pr-comment.md
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           LINKS=".lighthouseci/links.json"
           MANIFEST=".lighthouseci/fs/manifest.json"
+          # 같은 내용을 PR 코멘트 파일에 쓰고 Actions 요약에도 붙인다
           if [ ! -f "$LINKS" ] || [ ! -f "$MANIFEST" ]; then
-            echo "### ⚠️ Lighthouse 리포트를 만들지 못했습니다 (${{ matrix.label }})" >> "$GITHUB_STEP_SUMMARY"
+            echo "### ⚠️ Lighthouse 리포트를 만들지 못했습니다 (${{ matrix.label }}) — [실행 로그]($RUN_URL)" > "$OUT"
+            cat "$OUT" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
@@ -75,4 +83,16 @@ jobs:
               .[] | select(.isRepresentativeRun)
               | "| \(.url) | \(pct("performance")) | \(pct("accessibility")) | \(pct("best-practices")) | \(pct("seo")) | [보기](\($links[0][.url])) |"
             ' "$MANIFEST"
-          } >> "$GITHUB_STEP_SUMMARY"
+            echo ""
+            echo "[실행 로그]($RUN_URL)"
+          } > "$OUT"
+          cat "$OUT" >> "$GITHUB_STEP_SUMMARY"
+
+      # 새 커밋이 올라오면 새로 쌓지 않고 같은 코멘트를 갱신한다. 매트릭스(실제/MSW)마다 header를 달리해 코멘트를 따로 둔다.
+      # 포크 PR은 토큰이 읽기 전용이라 건너뛴다
+      - name: PR 코멘트
+        if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: lighthouse-${{ matrix.config }}
+          path: ${{ runner.temp }}/pr-comment.md
