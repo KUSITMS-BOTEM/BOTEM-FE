@@ -207,6 +207,13 @@ export const RIPPLES: MotionPreset[] = [
   ripple(0.1188, 0.4, 0.6188, 0.9),
 ];
 
+// 공개 후 선물 인증 전 카드의 말풍선 (Figma 9005:106532)
+export const TOOLTIP_FLOAT: MotionPreset = {
+  initial: { y: 0 },
+  animate: { y: [0, -6, 0, -6, 0] },
+  transition: { y: loop([0, 0.25, 0.5, 0.75, 1], "easeInOut") },
+};
+
 export const play = (preset: MotionPreset, active: boolean) => ({
   initial: preset.initial,
   animate: active ? preset.animate : preset.initial,

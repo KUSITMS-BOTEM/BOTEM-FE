@@ -27,6 +27,18 @@ const toMyContribution = (created: Record<string, unknown>, body: Record<string,
 
 const THANK_CARD_MESSAGE_MAX_LENGTH = 50;
 
+// 보낸 감사카드를 조회·수정해도 이어지도록 보탬 ID별로 기억한다
+const sentThankCards = new Map<number, Record<string, unknown>>();
+
+const toMockThankCard = (contributionId: number) => ({
+  thankCardId: contributionId,
+  contributionId,
+  message: "덕분에 정말 행복한 생일이 됐어!",
+  paperColor: "PINK",
+  sentAt: new Date().toISOString(),
+  shareUrl: `https://botem.me/thank-cards/mock-${contributionId}`,
+});
+
 const errorResponse = (status: number, code: string, message: string) =>
   HttpResponse.json({ success: false, data: null, error: { code, message } }, { status });
 
@@ -293,18 +305,43 @@ export const contributionHandlers = [
       if (message.length === 0 || [...message].length > THANK_CARD_MESSAGE_MAX_LENGTH)
         return errorResponse(400, "COMMON_001", "감사카드 메시지는 1~50자로 입력해주세요.");
       const contributionId = Number(params.contributionId);
-      return HttpResponse.json({
-        success: true,
-        data: {
-          thankCardId: contributionId,
-          contributionId,
-          message,
-          paperColor: body.paperColor ?? "LIME",
-          sentAt: new Date().toISOString(),
-          shareUrl: `https://botem.me/thank-cards/mock-${contributionId}`,
-        },
-        error: null,
-      });
+      // 같은 보탬에 다시 보내면 서버는 최초 카드를 그대로 돌려준다
+      const card = sentThankCards.get(contributionId) ?? {
+        ...toMockThankCard(contributionId),
+        message,
+        paperColor: body.paperColor ?? "LIME",
+      };
+      sentThankCards.set(contributionId, card);
+      return HttpResponse.json({ success: true, data: card, error: null });
+    },
+  ),
+  http.get(
+    "*/api/fundings/:fundingId/contributions/:contributionId/thank-card",
+    async ({ params }) => {
+      await delay(300);
+      const contributionId = Number(params.contributionId);
+      // mock 펀딩은 thankCardSent가 항상 false라, 보낸 적 없는 보탬도 예시 카드로 응답한다
+      const card = sentThankCards.get(contributionId) ?? toMockThankCard(contributionId);
+      return HttpResponse.json({ success: true, data: card, error: null });
+    },
+  ),
+  http.put(
+    "*/api/fundings/:fundingId/contributions/:contributionId/thank-card",
+    async ({ params, request }) => {
+      await delay(300);
+      const body = (await request.json()) as { message?: string; paperColor?: string };
+      const message = body.message?.trim() ?? "";
+      if (message.length === 0 || [...message].length > THANK_CARD_MESSAGE_MAX_LENGTH)
+        return errorResponse(400, "COMMON_001", "감사카드 메시지는 1~50자로 입력해주세요.");
+      if (!body.paperColor) return errorResponse(400, "COMMON_001", "편지지 색상을 선택해주세요.");
+      const contributionId = Number(params.contributionId);
+      const card = {
+        ...(sentThankCards.get(contributionId) ?? toMockThankCard(contributionId)),
+        message,
+        paperColor: body.paperColor,
+      };
+      sentThankCards.set(contributionId, card);
+      return HttpResponse.json({ success: true, data: card, error: null });
     },
   ),
 ];

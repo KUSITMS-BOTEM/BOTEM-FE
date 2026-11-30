@@ -280,30 +280,23 @@ describe("BotemPopup 펀딩 주인", () => {
     expect(screen.queryByRole("button", { name: "메세지 보태기" })).not.toBeInTheDocument();
   });
 
-  it("친구별 확인 날짜를 보여주고 감사카드를 안 보낸 친구에게만 배지를 띄운다", () => {
+  it("친구별 확인 날짜를 보여주고 입금 확인된 친구에게 감사카드 배지를 띄운다", () => {
     renderPopup({ isOwner: true, friends: OWNER_FRIENDS });
 
     expect(screen.getByText("2026.10.13 확인")).toBeInTheDocument();
     expect(screen.getByText("2026.10.11 확인")).toBeInTheDocument();
-    expect(screen.getAllByText("감사카드 보내기")).toHaveLength(1);
+    expect(screen.getAllByText("감사카드 보내기")).toHaveLength(2);
     expect(screen.getByText("이동현").closest("li")).toHaveTextContent("감사카드 보내기");
   });
 
-  it("감사카드 배지는 '{이름}에게 감사카드 보내기' 이름의 버튼이고 안 보낸 친구에게만 있다", () => {
-    renderPopup({ isOwner: true, friends: OWNER_FRIENDS });
+  it("감사카드를 이미 보낸 친구도 '{이름}에게 감사카드 보내기' 버튼을 그대로 보여준다", () => {
+    const onThankCardClick = vi.fn();
+    renderPopup({ isOwner: true, friends: OWNER_FRIENDS, onThankCardClick });
 
-    expect(screen.getByRole("button", { name: "이동현에게 감사카드 보내기" })).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "김서진에게 감사카드 보내기" }),
-    ).not.toBeInTheDocument();
-  });
+    fireEvent.click(screen.getByRole("button", { name: "김서진에게 감사카드 보내기" }));
 
-  it("감사카드를 보낸 친구에게는 '카드 전송 완료' 배지를 버튼이 아닌 표시로 보여준다", () => {
-    renderPopup({ isOwner: true, friends: OWNER_FRIENDS });
-
-    expect(screen.getAllByText("카드 전송 완료")).toHaveLength(1);
-    expect(screen.getByText("김서진").closest("li")).toHaveTextContent("카드 전송 완료");
-    expect(screen.queryByRole("button", { name: /카드 전송 완료/ })).not.toBeInTheDocument();
+    expect(screen.queryByText("카드 전송 완료")).not.toBeInTheDocument();
+    expect(onThankCardClick).toHaveBeenCalledWith(OWNER_FRIENDS[1]);
   });
 
   it("입금 확인된 보탬이 없는 친구에게는 감사카드 배지를 보여주지 않는다", () => {
@@ -311,7 +304,6 @@ describe("BotemPopup 펀딩 주인", () => {
 
     const row = screen.getByText("박준희").closest("li");
     expect(row).not.toHaveTextContent("감사카드 보내기");
-    expect(row).not.toHaveTextContent("카드 전송 완료");
   });
 
   it("감사카드 배지를 클릭하면 onThankCardClick이 해당 친구로 호출된다", () => {

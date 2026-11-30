@@ -186,6 +186,9 @@ export type SendContributionThankCardRequest = {
   paperColor?: ThankCardPaperColor;
 };
 
+// 수정은 메시지와 편지지 색상을 모두 보내야 한다
+export type UpdateContributionThankCardRequest = Required<SendContributionThankCardRequest>;
+
 export type ContributionThankCardResponse = {
   thankCardId: number;
   contributionId: number;

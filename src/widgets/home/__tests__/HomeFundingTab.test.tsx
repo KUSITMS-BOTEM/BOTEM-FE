@@ -27,6 +27,13 @@ vi.mock("@/widgets/home/SurpriseSendNowDialog", () => ({
   default: ({ fundingId }: { fundingId: number | null }) =>
     fundingId !== null ? <div role="alertdialog">지금 보낼까요 {fundingId}</div> : null,
 }));
+vi.mock("@/widgets/home/GiftPurchaseCheckDialog", () => ({
+  default: ({ fundingId, productName }: { fundingId: number; productName: string }) => (
+    <div role="dialog" aria-label="구매 확인">
+      {productName} {fundingId}
+    </div>
+  ),
+}));
 vi.mock("@/hooks/queries/user/useMyProfileQuery");
 vi.mock("@/apis/funding/fundingService", () => ({
   fundingService: { getResult: vi.fn() },
@@ -576,6 +583,34 @@ describe("HomeFundingTab", () => {
     });
   });
 
+  describe("공개 후 선물 인증 전 카드", () => {
+    const verifyCard: HomeFundingCardResponse = {
+      ...fundingCard,
+      fundingId: 7,
+      cardType: "OPENED_UNVERIFIED",
+      remainingDays: null,
+      confirmedPercentage: 100,
+    };
+
+    it("카드에 선물 인증 버튼과 구매 여부 말풍선을 보여준다", () => {
+      mockQueries({ data: fundingList([verifyCard]) });
+      renderTab();
+
+      expect(screen.getByText("선물 인증하러가기")).toBeInTheDocument();
+      expect(screen.getByText("선물을 구매했나요?")).toBeInTheDocument();
+    });
+
+    it("카드를 누르면 펑 연출 없이 그 펀딩의 구매 확인 모달을 연다", async () => {
+      mockQueries({ data: fundingList([verifyCard]) });
+      renderTab();
+
+      await userEvent.click(screen.getByRole("button", { name: "지유님의 펀딩" }));
+
+      expect(screen.getByRole("dialog", { name: "구매 확인" })).toHaveTextContent("무선 헤드폰 7");
+      expect(push).not.toHaveBeenCalled();
+    });
+  });
+
   describe("서프라이즈 공개 배너", () => {
     it("공개된 서프라이즈가 있으면 배너를 보여주고 열어보기를 누르면 받는 사람 공개 화면으로 이동한다", async () => {
       mockSurpriseReveals([revealCard]);
@@ -606,29 +641,6 @@ describe("HomeFundingTab", () => {
       renderTab();
 
       await userEvent.click(screen.getByRole("button", { name: "서프라이즈 선물 안내 닫기" }));
-
-      expect(
-        screen.queryByRole("region", { name: "서프라이즈 선물 안내" }),
-      ).not.toBeInTheDocument();
-    });
-
-    it("선물 인증 배너가 떠 있는 동안에는 서프라이즈 배너를 보여주지 않는다", () => {
-      mockSurpriseReveals([revealCard]);
-      mockQueries({ data: fundingList([fundingCard]) });
-
-      renderTab(vi.fn(), { banner: <div>선물 인증 배너</div>, showSurpriseBanner: false });
-
-      expect(screen.getByText("선물 인증 배너")).toBeInTheDocument();
-      expect(
-        screen.queryByRole("region", { name: "서프라이즈 선물 안내" }),
-      ).not.toBeInTheDocument();
-    });
-
-    it("상단 고정형 선물 인증 배너가 떠 있어 showSurpriseBanner가 false면 카드 배너도 없다", () => {
-      mockSurpriseReveals([revealCard]);
-      mockQueries({ data: fundingList([fundingCard]) });
-
-      renderTab(vi.fn(), { showSurpriseBanner: false });
 
       expect(
         screen.queryByRole("region", { name: "서프라이즈 선물 안내" }),

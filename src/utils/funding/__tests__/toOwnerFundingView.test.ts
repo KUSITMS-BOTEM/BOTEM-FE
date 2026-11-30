@@ -213,4 +213,16 @@ describe("toOwnerFundingView", () => {
       { id: 4, thankCardSent: true, thankCardContributionId: 5 },
     ]);
   });
+
+  it("이미 보냈으면 첫 입금 확인 보탬이 아니라 카드가 달린 보탬을 고른다", () => {
+    const view = toOwnerFundingView(
+      detail({
+        participants: [participant(1, 1), { ...participant(2, 1), thankCardSent: true }],
+      }),
+    );
+
+    expect(view.friends).toMatchObject([
+      { id: 1, thankCardSent: true, thankCardContributionId: 2 },
+    ]);
+  });
 });

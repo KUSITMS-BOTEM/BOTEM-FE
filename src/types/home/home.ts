@@ -1,4 +1,5 @@
-export type HomeFundingCardType = "CLOSED_UNOPENED" | "IN_PROGRESS";
+// OPENED_UNVERIFIED: 펑 공개를 마쳤지만 선물 인증 전인 생일 펀딩. 인증을 마치면 홈에서 빠진다
+export type HomeFundingCardType = "CLOSED_UNOPENED" | "IN_PROGRESS" | "OPENED_UNVERIFIED";
 
 export type FundingType = "BIRTHDAY" | "SURPRISE";
 
@@ -36,11 +37,6 @@ export type HomeFundingListResponse = {
   fundingCards: HomeFundingCardResponse[];
   activeFundingCount: number;
   canOpenFunding: boolean;
-};
-
-export type GiftVerificationBannerResponse = {
-  visible: boolean;
-  pendingCount: number;
 };
 
 export type GiftVerificationTargetResponse = {

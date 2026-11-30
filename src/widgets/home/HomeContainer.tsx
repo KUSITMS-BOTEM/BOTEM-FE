@@ -7,7 +7,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import ToastMessage from "@/components/ToastMessage";
 import { useHomeWishesQuery } from "@/hooks/queries/wish/useHomeWishesQuery";
 import { useHomeFundingsQuery } from "@/hooks/queries/home/useHomeFundingsQuery";
-import { useGiftVerificationBannerVariant } from "@/hooks/useGiftVerificationBannerSession";
 import { usePendingToast } from "@/hooks/usePendingToast";
 import { ERROR_MESSAGES } from "@/constants/errorMessages";
 import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
@@ -20,7 +19,6 @@ import { getHomePath } from "@/utils/home/getHomePath";
 import { isValidUrl } from "@/utils/isValidUrl";
 import FundingOpenSheet from "@/widgets/funding/FundingOpenSheet";
 import FloatingButton from "@/widgets/home/FloatingButton";
-import GiftVerificationBannerLayer from "@/widgets/home/GiftVerificationBannerLayer";
 import HomeFundingTab from "@/widgets/home/HomeFundingTab";
 import HomeHeader from "@/widgets/home/HomeHeader";
 import HomeMyMenuSheet from "@/widgets/home/HomeMyMenuSheet";
@@ -51,7 +49,6 @@ export default function HomeContainer({ autoOpenFunding = false }: HomeContainer
   const [fundingSheetOpen, setFundingSheetOpen] = useState(false);
   // 추천 위시 카드에서 열면 위시 선택을 건너뛰고 이 위시의 펀딩 정보부터 시작한다
   const [fundingWish, setFundingWish] = useState<FundingWish | null>(null);
-  const giftVerificationBannerVariant = useGiftVerificationBannerVariant();
   const openErrorDialog = useErrorDialogStore(state => state.openErrorDialog);
   const showClosedToast = usePendingToast(useFundingCloseToastStore);
 
@@ -117,16 +114,7 @@ export default function HomeContainer({ autoOpenFunding = false }: HomeContainer
       />
       <main className="flex w-full flex-col px-5">
         {segment === "funding" ? (
-          <GiftVerificationBannerLayer variant={giftVerificationBannerVariant}>
-            {(banner, giftBannerActive) => (
-              <HomeFundingTab
-                onAddWish={goToRecommendedWish}
-                onOpenFunding={openWishFunding}
-                banner={banner}
-                showSurpriseBanner={!giftBannerActive}
-              />
-            )}
-          </GiftVerificationBannerLayer>
+          <HomeFundingTab onAddWish={goToRecommendedWish} onOpenFunding={openWishFunding} />
         ) : (
           <HomeWishTab onAddWish={goToRecommendedWish} />
         )}

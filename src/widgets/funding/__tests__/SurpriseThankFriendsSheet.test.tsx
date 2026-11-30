@@ -109,13 +109,16 @@ describe("SurpriseThankFriendsSheet", () => {
     expect(screen.getByText("민준 (준비한 친구)")).toBeInTheDocument();
   });
 
-  it("감사카드를 이미 보낸 친구는 '보냈어요'만 보이고 보내기 버튼이 없다", () => {
-    mockQuery({ friends: [makeFriend({ thankCardSent: true })] });
+  it("감사카드를 이미 보낸 친구도 보내기 버튼을 그대로 보여준다", async () => {
+    const friend = makeFriend({ thankCardSent: true });
+    const onThankCardClick = vi.fn();
+    mockQuery({ friends: [friend] });
+    renderSheet({ onThankCardClick });
 
-    renderSheet();
+    await userEvent.click(screen.getByRole("button", { name: /감사카드 보내기/ }));
 
-    expect(screen.getByText("보냈어요")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /감사카드 보내기/ })).not.toBeInTheDocument();
+    expect(screen.queryByText("보냈어요")).not.toBeInTheDocument();
+    expect(onThankCardClick).toHaveBeenCalledWith(friend);
   });
 
   it("감사카드 보내기를 누르면 그 친구로 onThankCardClick을 호출한다", async () => {

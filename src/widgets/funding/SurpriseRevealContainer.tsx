@@ -133,6 +133,7 @@ export default function SurpriseRevealContainer({ fundingId }: SurpriseRevealCon
           fundingId={id}
           contributionId={thankFriend.contributionId}
           recipientName={thankFriend.name}
+          thankCardSent={thankFriend.thankCardSent}
           onClose={backToFriends}
           onDepositUnconfirmed={backToFriends}
         />

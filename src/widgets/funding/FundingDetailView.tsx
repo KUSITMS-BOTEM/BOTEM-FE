@@ -493,6 +493,7 @@ export default function FundingDetailView({
             fundingId={Number(fundingId)}
             contributionId={thankCardFriend.thankCardContributionId}
             recipientName={thankCardFriend.name}
+            thankCardSent={thankCardFriend.thankCardSent ?? false}
             onClose={() => setThankCardFriend(null)}
             onDepositUnconfirmed={() => {
               setThankCardFriend(null);
