@@ -4,8 +4,6 @@ import { fn } from "storybook/test";
 import FundingLimitNotice from "@/components/FundingLimitNotice";
 import ProductDetailView from "@/components/ProductDetailView";
 import TextButton from "@/components/TextButton";
-import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
-import { cn } from "@/utils/cn";
 import SampleProduct from "@/assets/images/samples/sample-product.png";
 import IconDelete from "@/assets/icons/icon-delete.svg?react";
 
@@ -19,7 +17,7 @@ const meta = {
   decorators: [
     // transform으로 containing block을 만들어 fixed 헤더·CTA가 뷰포트 대신 이 박스에 붙게 한다(autodocs 겹침 방지)
     Story => (
-      <div className={cn("mx-auto w-full [transform:translateZ(0)]", APP_MAX_WIDTH_CLASS)}>
+      <div className="max-w-app mx-auto w-full [transform:translateZ(0)]">
         <Story />
       </div>
     ),
