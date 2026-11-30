@@ -37,6 +37,8 @@ const VALUE_CLASS = "max-w-36";
 export default function MyProfileContainer() {
   const router = useRouter();
   const { mutate: withdraw } = useWithdrawMutation();
+  // 탈퇴에 성공해도 랜딩으로 바뀌기 전까지 잠가 둔다. 실패 때만 푼다
+  const [isWithdrawing, setIsWithdrawing] = useState(false);
   const { data: profile } = useMyProfileQuery();
   const wishProfileUrl = profile?.wishProfileUrl ?? "";
   const [accountSheetOpen, setAccountSheetOpen] = useState(false);
@@ -140,7 +142,11 @@ export default function MyProfileContainer() {
                 size="medium"
                 label="회원 탈퇴"
                 rightIcon={false}
-                onClick={() => handleWithdrawClick(withdraw, router)}
+                disabled={isWithdrawing}
+                onClick={() => {
+                  setIsWithdrawing(true);
+                  handleWithdrawClick(withdraw, router, () => setIsWithdrawing(false));
+                }}
                 className="text-semantic-text-secondary"
               />
             </div>

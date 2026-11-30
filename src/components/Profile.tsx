@@ -129,6 +129,7 @@ export default function Profile({
             ref={inputRef}
             type="file"
             accept="image/*"
+            aria-label="프로필 이미지 파일"
             className="sr-only"
             onChange={handleFileChange}
           />

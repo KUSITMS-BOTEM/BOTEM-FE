@@ -5,7 +5,7 @@ import IconWishAdd from "@/assets/icons/multicolor/icon-wish-add.svg?react";
 import IconFundingOpen from "@/assets/icons/multicolor/icon-funding-open.svg?react";
 
 const meta = {
-  title: "Widgets/Main/FloatingButton",
+  title: "Widgets/Home/FloatingButton",
   component: FloatingButton,
   parameters: {
     layout: "fullscreen",

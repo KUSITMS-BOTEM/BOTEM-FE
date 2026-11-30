@@ -3,3 +3,5 @@ out
 build
 next-env.d.ts
 pnpm-lock.yaml
+src/assets/fonts/Pretendard/pretendard.css
+src/assets/fonts/A2Z/a2z.css

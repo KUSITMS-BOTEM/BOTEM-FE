@@ -12,12 +12,14 @@ type FundingLockedViewProps = {
   revealDateLabel?: string;
   // 있으면 홈 버튼 대신 카카오 로그인 버튼을 보여준다 (아직 로그인하지 않은 방문자)
   onKakaoLogin?: () => void;
+  isLoginPending?: boolean;
 };
 
 // 서프라이즈를 받는 당사자가 링크로 들어왔을 때 펀딩 내용 대신 보여주는 화면
 export default function FundingLockedView({
   revealDateLabel,
   onKakaoLogin,
+  isLoginPending,
 }: FundingLockedViewProps) {
   const router = useRouter();
   const description = onKakaoLogin
@@ -36,7 +38,12 @@ export default function FundingLockedView({
         <LockedMotion />
       </div>
       {onKakaoLogin ? (
-        <BottomCTA type="kakao" label="로그인하고 보태기" onClick={onKakaoLogin} />
+        <BottomCTA
+          type="kakao"
+          label="로그인하고 보태기"
+          isLoading={isLoginPending}
+          onClick={onKakaoLogin}
+        />
       ) : (
         <BottomCTA>
           <Button size="xlarge" onClick={() => router.push("/home")}>

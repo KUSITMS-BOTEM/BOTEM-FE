@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
 import { cn } from "@/utils/cn";
+import LoadingAnimation from "@/components/LoadingAnimation";
 import Satets from "@/components/Satets";
 import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
 import LogoKakao from "@/assets/icons/multicolor/logo-kakao.svg?react";
@@ -10,12 +11,14 @@ type DefaultButtonAreaProps = {
   direction?: "horizontal" | "vertical";
   onClick?: never;
   label?: never;
+  isLoading?: never;
 };
 
 type KakaoButtonAreaProps = {
   type: "kakao";
   onClick: () => void;
   label?: string;
+  isLoading?: boolean;
   children?: never;
   direction?: never;
 };
@@ -54,12 +57,23 @@ export default function BottomCTA({ upper, tooltip, lower, className, ...props }
             <button
               type="button"
               onClick={props.onClick}
-              className="group relative inline-flex h-14 cursor-pointer items-center justify-center gap-[5px] rounded-full bg-[#fee500] px-6 [letter-spacing:var(--letter-spacing-default)] whitespace-nowrap text-black/80 transition-transform [font:var(--semantic-label-medium)] active:scale-95">
+              disabled={props.isLoading}
+              aria-busy={props.isLoading}
+              className="group relative inline-flex h-14 cursor-pointer items-center justify-center gap-[5px] rounded-full bg-[#fee500] px-6 [letter-spacing:var(--letter-spacing-default)] whitespace-nowrap text-black/80 transition-transform [font:var(--semantic-label-medium)] active:scale-95 disabled:pointer-events-none">
               <Satets color="black" className="rounded-full" />
-              <span aria-hidden className="relative z-10 flex size-5 justify-center pt-1">
-                <LogoKakao />
+              {props.isLoading ? (
+                <span aria-hidden className="relative z-10">
+                  <LoadingAnimation size="large" color="black" />
+                </span>
+              ) : (
+                <span aria-hidden className="relative z-10 flex size-5 justify-center pt-1">
+                  <LogoKakao />
+                </span>
+              )}
+              {/* 로딩 중에도 접근 가능한 이름 유지를 위해 라벨은 시각적으로만 숨긴다 */}
+              <span className={cn("relative z-10", props.isLoading && "sr-only")}>
+                {props.label ?? "카카오로 이용하기"}
               </span>
-              <span className="relative z-10">{props.label ?? "카카오로 이용하기"}</span>
             </button>
           ) : (
             props.children

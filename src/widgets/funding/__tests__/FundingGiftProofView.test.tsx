@@ -68,7 +68,11 @@ describe("FundingGiftProofView", () => {
     ).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "카카오로 이용하기" }));
 
-    expect(handleKakaoLoginClick).toHaveBeenCalledWith(expect.any(Function), "/home?open=funding");
+    expect(handleKakaoLoginClick).toHaveBeenCalledWith(
+      expect.any(Function),
+      "/home?open=funding",
+      expect.any(Function),
+    );
   });
 
   it("닫기는 /home으로 이동한다", async () => {

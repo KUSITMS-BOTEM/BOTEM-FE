@@ -26,7 +26,9 @@ export default function WishDetailContainer() {
   const { data: wish, error, isLoading, refetch } = useWishQuery(wishId);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [fundingSheetOpen, setFundingSheetOpen] = useState(false);
-  const { mutate: deleteWish, isPending: isDeletePending } = useDeleteWishMutation(wishId);
+  const { mutate: deleteWish } = useDeleteWishMutation(wishId);
+  // 삭제에 성공해도 다음 화면으로 바뀌기 전까지 잠가 둔다. 실패 때만 푼다
+  const [isDeleting, setIsDeleting] = useState(false);
   const errorAction = resolveWishErrorAction(error);
   const showAddedToast = useWishToast("added");
   const {
@@ -109,8 +111,11 @@ export default function WishDetailContainer() {
         title="내 위시에서 제거할까요?"
         description="위시 추가는 다시 할 수 있어요"
         confirmColor="danger"
-        isPending={isDeletePending}
-        onConfirm={() => deleteWish()}
+        isPending={isDeleting}
+        onConfirm={() => {
+          setIsDeleting(true);
+          deleteWish(undefined, { onError: () => setIsDeleting(false) });
+        }}
         onCancel={() => setIsDeleteDialogOpen(false)}
       />
       <ToastMessage

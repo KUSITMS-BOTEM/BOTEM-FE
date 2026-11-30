@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import PageIndicator from "@/widgets/home/PageIndicator";
 
 const meta = {
-  title: "Widgets/Main/PageIndicator",
+  title: "Widgets/Home/PageIndicator",
   component: PageIndicator,
   parameters: {
     layout: "centered",

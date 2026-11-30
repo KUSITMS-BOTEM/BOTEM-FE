@@ -2,21 +2,17 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 
-import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 
 import BottomCTA from "@/components/BottomCTA";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
 import PageExitMotion from "@/components/effects/PageExitMotion";
+import HeroMotionLazy from "@/components/effects/hero-motion/HeroMotionLazy";
 import Title from "@/components/Title";
 import IconClose from "@/assets/icons/icon-close.svg?react";
 import { WISH_REQUEST_SENT_KEY } from "@/constants/wishRequest";
 import { usePageExit } from "@/hooks/usePageExit";
-
-const HeroMotion = dynamic(() => import("@/components/effects/hero-motion/HeroMotion"), {
-  ssr: false,
-});
 
 export default function WishRequestCompleteContainer() {
   const router = useRouter();
@@ -70,7 +66,7 @@ export default function WishRequestCompleteContainer() {
           description={"쿠팡에 있는 상품이면\n확인 후 위시 상품에 추가해드려요"}
         />
         <div className="flex flex-1 items-center justify-center pb-40">
-          <HeroMotion />
+          <HeroMotionLazy />
         </div>
       </main>
       <BottomCTA

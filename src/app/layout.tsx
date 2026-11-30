@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 
@@ -9,16 +8,6 @@ import QueryProvider from "@/lib/QueryProvider";
 import GlobalErrorDialog from "@/lib/GlobalErrorDialog";
 import InAppTopInset from "@/lib/InAppTopInset";
 import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 const gaId =
   process.env.NEXT_PUBLIC_VERCEL_ENV === "production" ? process.env.NEXT_PUBLIC_GA_ID : undefined;
@@ -40,10 +29,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // 브라우저 확장(번역·색상 추출 등)이 html·body에 속성을 주입해 생기는 hydration 경고를 막는다
-    <html
-      lang="ko"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-      suppressHydrationWarning>
+    <html lang="ko" className="h-full antialiased" suppressHydrationWarning>
       <body
         className="flex min-h-full flex-col pt-[calc(env(safe-area-inset-top)+var(--app-top-offset,0px))]"
         suppressHydrationWarning>
