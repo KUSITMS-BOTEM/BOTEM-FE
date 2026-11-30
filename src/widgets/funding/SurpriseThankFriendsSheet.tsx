@@ -67,17 +67,14 @@ export default function SurpriseThankFriendsSheet({
                       {formatDeadlineShort(friend.contributedDate)} 보탬
                     </span>
                   </div>
-                  {friend.thankCardSent ? (
-                    <Badge color="neutral" variant="weak" label="보냈어요" />
-                  ) : (
-                    <button
-                      type="button"
-                      aria-label={`${friend.name}에게 감사카드 보내기`}
-                      onClick={() => onThankCardClick(friend)}
-                      className="shrink-0 cursor-pointer rounded-lg focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none">
-                      <Badge color="brand" variant="fill" label="감사카드 보내기" />
-                    </button>
-                  )}
+                  {/* 이미 보낸 친구도 배지를 눌러 보낸 카드를 다시 보고 고칠 수 있다 */}
+                  <button
+                    type="button"
+                    aria-label={`${friend.name}에게 감사카드 보내기`}
+                    onClick={() => onThankCardClick(friend)}
+                    className="shrink-0 cursor-pointer rounded-lg focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none">
+                    <Badge color="brand" variant="fill" label="감사카드 보내기" />
+                  </button>
                 </li>
               ))}
             </ul>

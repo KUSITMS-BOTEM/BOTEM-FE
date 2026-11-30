@@ -16,6 +16,7 @@ import type {
   PendingContributionListResponse,
   SendContributionThankCardRequest,
   UndoContributionDecisionsRequest,
+  UpdateContributionThankCardRequest,
   UpdatedGuestContributionResponse,
   UpdateGuestContributionRequest,
   UpdateMyContributionRequest,
@@ -77,6 +78,19 @@ export const contributionService = {
     body: SendContributionThankCardRequest,
   ) =>
     clientApi.post<ContributionThankCardResponse>(
+      `${ownerPath(fundingId)}/${contributionId}/thank-card`,
+      body,
+    ),
+  getSentThankCard: (fundingId: number, contributionId: number) =>
+    clientApi.get<ContributionThankCardResponse>(
+      `${ownerPath(fundingId)}/${contributionId}/thank-card`,
+    ),
+  updateThankCard: (
+    fundingId: number,
+    contributionId: number,
+    body: UpdateContributionThankCardRequest,
+  ) =>
+    clientApi.put<ContributionThankCardResponse>(
       `${ownerPath(fundingId)}/${contributionId}/thank-card`,
       body,
     ),
