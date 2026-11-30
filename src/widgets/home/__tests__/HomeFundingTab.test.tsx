@@ -175,6 +175,36 @@ describe("HomeFundingTab", () => {
     expect(useHomeNoFundingQuery).toHaveBeenCalledWith({ enabled: false });
   });
 
+  it("서버가 내려준 순서 그대로 카드를 보여준다", async () => {
+    const user = userEvent.setup();
+    mockQueries({
+      data: fundingList([
+        {
+          ...fundingCard,
+          fundingId: 3,
+          cardType: "CLOSED_UNOPENED",
+          productName: "마감 카드",
+          participantCount: 2,
+          remainingDays: null,
+        },
+        { ...fundingCard, fundingId: 1, productName: "먼저 연 진행 중 카드" },
+        { ...fundingCard, fundingId: 2, productName: "나중에 연 진행 중 카드" },
+      ]),
+    });
+
+    renderTab();
+
+    expect(screen.getByRole("group", { name: "3개 중 1번째" })).toHaveTextContent("마감 카드");
+    await user.click(screen.getByRole("button", { name: "다음 카드" }));
+    expect(screen.getByRole("group", { name: "3개 중 2번째" })).toHaveTextContent(
+      "먼저 연 진행 중 카드",
+    );
+    await user.click(screen.getByRole("button", { name: "다음 카드" }));
+    expect(screen.getByRole("group", { name: "3개 중 3번째" })).toHaveTextContent(
+      "나중에 연 진행 중 카드",
+    );
+  });
+
   it("펀딩이 없고 위시 추천 상태면 닉네임 제목과 위시 카드를 보여준다", () => {
     mockQueries({ data: fundingList([]) }, { data: makeNoFunding("WISH_RECOMMENDATION") });
 
