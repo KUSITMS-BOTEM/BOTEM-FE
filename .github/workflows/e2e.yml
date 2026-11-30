@@ -36,7 +36,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - run: pnpm e2e:typecheck
-      - run: pnpm e2e
+      - name: E2E 실행
+        id: e2e
+        run: pnpm e2e
 
       - name: Playwright 리포트 업로드
         if: failure()
@@ -53,3 +55,18 @@ jobs:
           name: test-results
           path: test-results
           if-no-files-found: ignore
+
+      - name: 결과 요약 + 디스코드 알림
+        # 테스트가 실패해도 알림은 보내고, 새 커밋으로 취소된 실행은 건너뛴다 (ci.yml 단위 테스트 알림과 같은 기준)
+        if: ${{ !cancelled() }}
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.BOTEM_DISCORD_PR_ISSUE_WEBHOOK_URL }}
+          BOT_NAME: BOTEM 알림봇 💰
+          E2E_OUTCOME: ${{ steps.e2e.outcome }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_BRANCH: ${{ github.head_ref || github.ref_name }}
+          ACTOR: ${{ github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node .github/scripts/notifyE2eResult.mjs

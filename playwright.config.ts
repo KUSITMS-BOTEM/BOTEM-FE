@@ -25,7 +25,8 @@ export default defineConfig({
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: "html",
+  // CI는 디스코드 알림 요약(.github/scripts/notifyE2eResult.mjs)용 JSON 결과를 함께 남긴다
+  reporter: process.env.CI ? [["html"], ["json", { outputFile: "e2e-results.json" }]] : "html",
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
