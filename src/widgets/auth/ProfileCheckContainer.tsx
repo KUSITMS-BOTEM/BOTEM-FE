@@ -14,6 +14,10 @@ import Profile from "@/components/Profile";
 import SelectBox from "@/components/SelectBox";
 import TextField from "@/components/TextField";
 import Title from "@/components/Title";
+import {
+  ALLOWED_PROFILE_IMAGE_TYPES,
+  MAX_PROFILE_IMAGE_SIZE_BYTES,
+} from "@/constants/profileImage";
 import { useLogoutMutation } from "@/hooks/mutations/auth/useLogoutMutation";
 import { useUploadProfileImageMutation } from "@/hooks/mutations/user/useUploadProfileImageMutation";
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
@@ -30,9 +34,6 @@ import IconLeft from "@/assets/icons/icon-left.svg?react";
 const EASE_STANDARD = [0.2, 0, 0, 1] as const;
 const TITLE_TRANSITION = { delay: 0.3, duration: 0.45, ease: EASE_STANDARD };
 const FIELD_TRANSITION = { delay: 0.8, duration: 0.4, ease: EASE_STANDARD };
-
-export const ALLOWED_PROFILE_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-export const MAX_PROFILE_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 
 export default function ProfileCheckContainer() {
   const router = useRouter();

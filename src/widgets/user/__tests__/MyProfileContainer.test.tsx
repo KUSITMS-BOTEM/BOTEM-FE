@@ -78,11 +78,23 @@ describe("MyProfileContainer", () => {
     expect(screen.getByRole("button", { name: "링크 복사" })).toBeDisabled();
   });
 
+  it("열기 전에는 수정·연결된 계정 시트를 마운트하지 않는다", () => {
+    render(<MyProfileContainer />);
+
+    expect(
+      screen.queryByRole("dialog", { name: "이름 수정", hidden: true }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("dialog", { name: "생일 수정", hidden: true }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/연결된 계정 시트/)).not.toBeInTheDocument();
+  });
+
   it("이름·생일 행 전체를 누르면 각 수정 시트를 연다", async () => {
     render(<MyProfileContainer />);
 
     await userEvent.click(screen.getByRole("button", { name: /이름.*지유/ }));
-    expect(screen.getByRole("dialog", { name: "이름 수정" })).toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "이름 수정" })).toBeInTheDocument();
     await userEvent.click(
       within(screen.getByRole("dialog", { name: "이름 수정" })).getByRole("button", {
         name: "뒤로 가기",
@@ -90,7 +102,7 @@ describe("MyProfileContainer", () => {
     );
 
     await userEvent.click(screen.getByRole("button", { name: /생일.*10월 13일/ }));
-    expect(screen.getByRole("dialog", { name: "생일 수정" })).toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "생일 수정" })).toBeInTheDocument();
   });
 
   it("연결된 계정을 누르면 연결된 계정 시트가 열린다", async () => {
@@ -98,7 +110,7 @@ describe("MyProfileContainer", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "연결된 계정" }));
 
-    expect(screen.getByText("연결된 계정 시트 jiyu@kakao.com")).toBeInTheDocument();
+    expect(await screen.findByText("연결된 계정 시트 jiyu@kakao.com")).toBeInTheDocument();
   });
 
   it("뒤로 가기를 누르면 닫히는 슬라이드가 끝난 뒤 이전 페이지로 돌아간다", async () => {
