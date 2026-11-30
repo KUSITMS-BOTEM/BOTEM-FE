@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 
 import { notFound, useParams, useRouter } from "next/navigation";
 
@@ -19,19 +19,14 @@ export default function RecommendedProductDetailContainer() {
   const router = useRouter();
   const { productId } = useParams<{ productId: string }>();
   const { data: product, error, isLoading, refetch } = useRecommendedProductQuery(productId);
-  const {
-    mutate: addWish,
-    isPending: isAddWishPending,
-    isSuccess: isAddWishSuccess,
-  } = useAddWishMutation();
+  const { mutate: addWish, isPending: isAddWishPending } = useAddWishMutation();
   const errorAction = resolveRecommendedProductErrorAction(error);
-  // isPending은 렌더 이후에야 true가 되고 성공 직후엔 이동 전에 false로 풀려, 그 틈의 재클릭이 중복 요청이 된다 — 동기 잠금으로 막는다
-  const isAddWishLockedRef = useRef(false);
+  // 담기에 성공해도 다음 화면으로 바뀌기 전까지 잠가 둔다. 실패 때만 푼다
+  const [isAdding, setIsAdding] = useState(false);
 
   const handleAddWish = (recommendedProductId: number) => {
-    if (isAddWishLockedRef.current) return;
-    isAddWishLockedRef.current = true;
-    addWish({ recommendedProductId }, { onError: () => (isAddWishLockedRef.current = false) });
+    setIsAdding(true);
+    addWish({ recommendedProductId }, { onError: () => setIsAdding(false) });
   };
 
   const showDeletedToast = useWishToast("deleted");
@@ -71,7 +66,7 @@ export default function RecommendedProductDetailContainer() {
     );
   }
 
-  // 판매 종료 전용 디자인이 아직 없어 "불러오지 못했을 때"와 동일한 안내 레이아웃을 쓴다 — 재시도는 의미가 없어 버튼은 뺀다
+  // 판매 종료는 전용 디자인 없이 "불러오지 못했을 때"와 같은 안내 레이아웃을 쓴다 — 재시도는 의미가 없어 버튼은 뺀다
   if (product.status === "DISCONTINUED") {
     return (
       <ProductDetailFallback
@@ -93,7 +88,7 @@ export default function RecommendedProductDetailContainer() {
         onBack={() => router.back()}
         ctaLabel="위시에 담기"
         ctaColor="neutral"
-        ctaPending={isAddWishPending || isAddWishSuccess}
+        ctaPending={isAdding || isAddWishPending}
         onCtaClick={() => handleAddWish(product.id)}
       />
       {deletedToast}
