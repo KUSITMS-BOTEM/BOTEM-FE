@@ -6,7 +6,7 @@ import { fn } from "storybook/test";
 import SegmentControl, { type SegmentValue } from "@/widgets/home/SegmentControl";
 
 const meta = {
-  title: "Widgets/Main/SegmentControl",
+  title: "Widgets/Home/SegmentControl",
   component: SegmentControl,
   parameters: {
     layout: "centered",
