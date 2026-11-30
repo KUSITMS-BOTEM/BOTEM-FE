@@ -17,6 +17,7 @@ type ThankCardWriteStepProps = {
   onColorChange: (color: Color) => void;
   message: string;
   onMessageChange: (message: string) => void;
+  submitLabel: string;
   isSending: boolean;
   onSend: () => void;
 };
@@ -36,6 +37,7 @@ export default function ThankCardWriteStep({
   onColorChange,
   message,
   onMessageChange,
+  submitLabel,
   isSending,
   onSend,
 }: ThankCardWriteStepProps) {
@@ -93,7 +95,7 @@ export default function ThankCardWriteStep({
           disabled={message.trim() === ""}
           states={isSending ? "loading" : "default"}
           onClick={onSend}>
-          보내기
+          {submitLabel}
         </Button>
       </BottomCTA>
     </>
