@@ -114,7 +114,6 @@ const toHostFundingView = (ownerDetail: OwnerFundingDetailResponse) => {
   return {
     ...view,
     hostName: ownerDetail.celebrantName,
-    // 보태기 버튼·시트는 참여자 화면에만 있어 개설자 응답에는 없다. canParticipate는 서프라이즈 주최자의 확인 대기 툴팁을 띄우는 조건이라 true로 둔다
     canContributeAmount: false,
     canParticipate: true,
     recommendedAmount: undefined,
@@ -305,6 +304,7 @@ export default function FundingDetailView({
               type="button"
               onClick={() => setIsPopupOpen(true)}
               className="flex cursor-pointer items-center gap-2 self-end">
+              {/* 입금 확인 주체(개설자)는 확인 대기 안내, 그 외 참여자는 마감 상태별 참여 안내 */}
               {confirmsDeposits
                 ? unconfirmedCount > 0 && (
                     <Tooltip tone="dark">{`확인 대기 ${unconfirmedCount}건이 있어요`}</Tooltip>
