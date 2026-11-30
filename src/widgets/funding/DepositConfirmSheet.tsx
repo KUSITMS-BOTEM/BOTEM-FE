@@ -22,7 +22,7 @@ import {
 } from "@/utils/funding/depositConfirm";
 import { formatWon } from "@/utils/funding/giftChangeAmount";
 import { openTossApp } from "@/utils/funding/openTossApp";
-import PendingContributionItem from "@/widgets/home/PendingContributionItem";
+import PendingContributionItem from "@/widgets/funding/PendingContributionItem";
 import IconRight from "@/assets/icons/icon-right.svg?react";
 import IconDeposit from "@/assets/icons/multicolor/icon-deposit.svg?react";
 

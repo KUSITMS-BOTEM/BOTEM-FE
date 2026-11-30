@@ -7,7 +7,7 @@ import FundingCardCompleteFx from "@/widgets/home/FundingCardCompleteFx";
 import FundingCardExpiredFx from "@/widgets/home/FundingCardExpiredFx";
 import type { FundingCardFxPhase } from "@/widgets/home/fundingCardFxMotion";
 import ProfileBox, { type ProfileBoxItem } from "@/components/ProfileBox";
-import ProgressBar from "@/widgets/home/ProgressBar";
+import ProgressBar from "@/components/ProgressBar";
 import IconLock from "@/assets/icons/icon-lock.svg?react";
 
 export type FundingCardType =

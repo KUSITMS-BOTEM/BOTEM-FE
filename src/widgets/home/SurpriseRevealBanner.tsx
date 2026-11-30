@@ -3,7 +3,7 @@
 import { motion, MotionConfig } from "framer-motion";
 
 import IconButton from "@/components/IconButton";
-import { CARD_BANNER_MOTION } from "@/widgets/home/giftVerificationBannerMotion";
+import { CARD_BANNER_MOTION } from "@/widgets/home/surpriseRevealBannerMotion";
 import IconClose from "@/assets/icons/icon-close.svg?react";
 import IconRight from "@/assets/icons/icon-right.svg?react";
 
