@@ -330,11 +330,24 @@ describe("FundingDetailView", () => {
       />,
     );
 
-    await user.click(await screen.findByRole("button", { name: /확인 대기 0건이 있어요/ }));
+    await user.click(await screen.findByRole("button", { name: /참여자/ }));
     await user.click(screen.getByRole("button", { name: "보태기" }));
     await user.type(await screen.findByRole("textbox", { name: "보탬 금액" }), "800000");
 
     expect(screen.getByText("최대 750,000원까지 보탤 수 있어요")).toBeInTheDocument();
+  });
+
+  it("확인 대기가 없으면 서프라이즈 개설자 화면에 안내 Tooltip을 보여주지 않는다", async () => {
+    render(
+      <FundingDetailView
+        ownerDetail={{ ...ownerDetail, pendingContributionCount: 0 }}
+        fundingId="1"
+        variant="surprise"
+      />,
+    );
+
+    await screen.findByRole("button", { name: /참여자/ });
+    expect(screen.queryByText(/확인 대기 \d+건이 있어요/)).not.toBeInTheDocument();
   });
 
   it("서프라이즈 개설자와 펀딩 주인 화면에는 하단 CTA 버튼이 없다", () => {

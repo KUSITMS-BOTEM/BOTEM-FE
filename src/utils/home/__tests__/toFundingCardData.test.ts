@@ -123,11 +123,20 @@ describe("toFundingCardData", () => {
     expect(result.isSurprise).toBe(false);
   });
 
-  it("서프라이즈 펀딩은 '{닉네임}님의 펀딩' 제목이고 서프라이즈로 표시한다", () => {
+  it("서프라이즈 펀딩은 '{받는 사람}의 서프라이즈 펀딩' 제목이고 서프라이즈로 표시한다", () => {
+    const result = toFundingCardData(
+      makeCard({ fundingType: "SURPRISE", recipientName: "하린" }),
+      "지유",
+    );
+
+    expect(result.title).toBe("하린의 서프라이즈 펀딩");
+    expect(result.isSurprise).toBe(true);
+  });
+
+  it("서프라이즈인데 받는 사람 이름이 없으면 '{닉네임}님의 펀딩' 제목으로 대체한다", () => {
     const result = toFundingCardData(makeCard({ fundingType: "SURPRISE" }), "지유");
 
     expect(result.title).toBe("지유님의 펀딩");
-    expect(result.isSurprise).toBe(true);
   });
 
   it("목표 금액을 그대로 넘긴다", () => {

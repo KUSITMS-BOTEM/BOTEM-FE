@@ -19,7 +19,7 @@ export const loginToHome = async (page: Page, scenario: MockHomeScenario) => {
 };
 
 // 캐러셀은 현재 카드만 누를 수 있어, 상품명이 맞는 카드가 나올 때까지 키보드로 넘긴 뒤 누른다
-// (카드 제목은 모두 "{닉네임}님의 펀딩"이라 상품명으로 구분한다)
+// (카드 제목은 "{닉네임}님의 펀딩" 또는 "{받는 사람}의 서프라이즈 펀딩"으로 겹치므로 상품명으로 구분한다)
 export const clickFundingCard = async (page: Page, productName: string) => {
   const carousel = page.getByRole("region", { name: "펀딩 카드" });
   const firstSlide = carousel.getByRole("group").first();
@@ -28,7 +28,7 @@ export const clickFundingCard = async (page: Page, productName: string) => {
 
   for (let index = 1; index <= total; index += 1) {
     const slide = carousel.getByRole("group", { name: `${total}개 중 ${index}번째` });
-    const cardButton = slide.getByRole("button", { name: /님의 펀딩$/ });
+    const cardButton = slide.getByRole("button", { name: /펀딩$/ });
     // 상품명은 카드 버튼과 같은 FundingCard 안에 그려지므로, 버튼이 보인 뒤에 확인해야 덜 그려진 카드를 건너뛰지 않는다
     await expect(cardButton).toBeVisible();
     if ((await slide.filter({ hasText: productName }).count()) > 0) {

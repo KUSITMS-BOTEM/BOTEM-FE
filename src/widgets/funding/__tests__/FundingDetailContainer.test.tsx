@@ -308,7 +308,13 @@ describe("FundingDetailContainer", () => {
     render(<FundingDetailContainer fundingId="1" friendId="7" />);
 
     expect(await screen.findByRole("heading", { name: "지유의 생일" })).toBeInTheDocument();
-    expect(screen.queryByText(/확인 대기 \d+건이 있어요/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/서프라이즈 펀딩/)).not.toBeInTheDocument();
+  });
+
+  it("일반 펀딩 개설자도 확인 대기가 있으면 안내 Tooltip을 보여준다", async () => {
+    render(<FundingDetailContainer fundingId="1" />);
+
+    expect(await screen.findByText("확인 대기 2건이 있어요")).toBeInTheDocument();
   });
 
   it("친구 id가 없는 일반 펀딩도 뒤로가기가 있고, 누르면 이전 화면으로 돌아간다", async () => {
