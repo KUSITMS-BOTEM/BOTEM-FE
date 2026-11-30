@@ -8,7 +8,7 @@ import List from "@/components/List";
 import TextArea from "@/components/TextArea";
 import Title from "@/components/Title";
 import { withDirectionalParticle, withObjectParticle } from "@/utils/withSubjectParticle";
-import AddImage from "@/widgets/wish/AddImage";
+import AddImage from "@/widgets/funding/AddImage";
 
 // 선물 인증 이미지 업로드 API가 허용하는 형식·용량
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];

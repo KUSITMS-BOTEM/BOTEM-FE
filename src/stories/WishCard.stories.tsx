@@ -5,10 +5,16 @@ import WishCard from "@/widgets/wish/WishCard";
 import SampleProduct from "@/assets/images/samples/sample-product.png";
 
 const meta = {
-  title: "Widgets/Home/WishCard",
+  title: "Widgets/Wish/WishCard",
   component: WishCard,
   parameters: {
     layout: "centered",
+    docs: {
+      description: {
+        component:
+          "위시 상품의 이미지·이름·가격을 보여주는 카드입니다. `funding`은 이미지 위에 `펀딩 중` 배지를, `button`은 더 큰 카드에 `펀딩 열기` 버튼을 보여줍니다.",
+      },
+    },
   },
   tags: ["autodocs"],
   decorators: [

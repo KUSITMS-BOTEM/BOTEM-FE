@@ -50,11 +50,10 @@ const mockProductQuery = (value: Partial<ReturnType<typeof useRecommendedProduct
   } as ReturnType<typeof useRecommendedProductQuery>);
 };
 
-const mockAddWishMutation = (value: { isPending?: boolean; isSuccess?: boolean } = {}) => {
+const mockAddWishMutation = (value: { isPending?: boolean } = {}) => {
   vi.mocked(useAddWishMutation).mockReturnValue({
     mutate: addWish,
     isPending: false,
-    isSuccess: false,
     ...value,
   } as unknown as ReturnType<typeof useAddWishMutation>);
 };
@@ -132,13 +131,24 @@ describe("RecommendedProductDetailContainer", () => {
     expect(addWish).toHaveBeenCalledWith({ recommendedProductId: 3 }, expect.any(Object));
   });
 
-  it("담기 요청이 처리 중이거나 성공한 뒤에는 버튼이 비활성화된다", () => {
+  it("담기 요청이 처리 중이면 버튼이 비활성화된다", () => {
     mockProductQuery({ data: mockProduct });
-    mockAddWishMutation({ isSuccess: true });
+    mockAddWishMutation({ isPending: true });
 
     render(<RecommendedProductDetailContainer />);
 
     expect(screen.getByRole("button", { name: "위시에 담기" })).toBeDisabled();
+  });
+
+  it("누른 뒤에는 요청 상태가 풀려도 화면이 바뀌기 전까지 버튼이 잠겨 있다", async () => {
+    const user = userEvent.setup();
+    mockProductQuery({ data: mockProduct });
+
+    render(<RecommendedProductDetailContainer />);
+    const button = screen.getByRole("button", { name: "위시에 담기" });
+    await user.click(button);
+
+    expect(button).toBeDisabled();
   });
 
   it("isPending이 반영되기 전에 빠르게 연타해도 addWish는 한 번만 호출된다", async () => {

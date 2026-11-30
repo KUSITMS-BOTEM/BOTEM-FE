@@ -99,11 +99,15 @@ describe("RecommendedWishContainer", () => {
     );
   });
 
-  it("로딩 중이면 상품 카드를 렌더하지 않는다", () => {
+  it("로딩 중에도 제목과 카테고리 칩은 보여주고 상품 카드 자리에는 스켈레톤을 렌더한다", () => {
     mockProductsQuery({ isLoading: true });
 
-    render(<RecommendedWishContainer />);
+    const { container } = render(<RecommendedWishContainer />);
 
+    expect(container.querySelector(".grid-cols-2")).toBeInTheDocument();
+
+    expect(screen.getByText("이런 선물은 어때요?")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "전체" })).toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
