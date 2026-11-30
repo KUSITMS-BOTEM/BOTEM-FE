@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -18,12 +19,20 @@ import HomeEmptyView from "@/widgets/home/HomeEmptyView";
 import FundingCardCarousel from "@/widgets/home/FundingCardCarousel";
 import HomeLoadError from "@/widgets/home/HomeLoadError";
 import HomeWishRecommendation from "@/widgets/home/HomeWishRecommendation";
-import DepositConfirmSheet from "@/widgets/funding/DepositConfirmSheet";
-import GiftPurchaseCheckDialog from "@/widgets/home/GiftPurchaseCheckDialog";
 import SurpriseRevealBanner from "@/widgets/home/SurpriseRevealBanner";
-import SurpriseSendNowDialog from "@/widgets/home/SurpriseSendNowDialog";
 import HomeFundingTabSkeleton from "@/widgets/home/skeleton/HomeFundingTabSkeleton";
 import type { HomeWishCardResponse } from "@/types/home/home";
+
+// 카드를 눌러야 열리는 시트·다이얼로그는 초기 번들에서 빼서, 홈 API·첫 카드 사진 요청이 JS 실행에 덜 밀리게 한다
+const DepositConfirmSheet = dynamic(() => import("@/widgets/funding/DepositConfirmSheet"), {
+  ssr: false,
+});
+const SurpriseSendNowDialog = dynamic(() => import("@/widgets/home/SurpriseSendNowDialog"), {
+  ssr: false,
+});
+const GiftPurchaseCheckDialog = dynamic(() => import("@/widgets/home/GiftPurchaseCheckDialog"), {
+  ssr: false,
+});
 
 const REVEAL_PREFETCH_TIMEOUT_MS = 1500;
 const IMAGE_WAIT_TIMEOUT_MS = 3000;
@@ -159,20 +168,22 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
           {banner}
           <FundingCardCarousel cards={cards} />
         </section>
-        <DepositConfirmSheet
-          variant="preReveal"
-          revealLabel={isSheetSurprise ? "선물 준비하기" : undefined}
-          open={isSheetOpen}
-          fundingId={sheetFundingId}
-          enterTransition={PENDING_SHEET_ENTER}
-          onClose={() => setIsSheetOpen(false)}
-          onReveal={() => {
-            if (sheetFundingId === null) return;
-            // 서프라이즈는 팡 열기 대신 선물 준비 화면으로 간다
-            if (isSheetSurprise) router.push(`/funding/${sheetFundingId}/surprise-gift`);
-            else openReveal(sheetFundingId);
-          }}
-        />
+        {/* 카드를 처음 눌러 펀딩이 정해질 때 마운트한다. 이후엔 닫힘 애니메이션을 위해 계속 둔다 */}
+        {sheetFundingId !== null && (
+          <DepositConfirmSheet
+            variant="preReveal"
+            revealLabel={isSheetSurprise ? "선물 준비하기" : undefined}
+            open={isSheetOpen}
+            fundingId={sheetFundingId}
+            enterTransition={PENDING_SHEET_ENTER}
+            onClose={() => setIsSheetOpen(false)}
+            onReveal={() => {
+              // 서프라이즈는 팡 열기 대신 선물 준비 화면으로 간다
+              if (isSheetSurprise) router.push(`/funding/${sheetFundingId}/surprise-gift`);
+              else openReveal(sheetFundingId);
+            }}
+          />
+        )}
         <SurpriseSendNowDialog
           fundingId={sendNowFundingId}
           onClose={() => setSendNowFundingId(null)}

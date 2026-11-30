@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import ToastMessage from "@/components/ToastMessage";
@@ -16,16 +17,20 @@ import type { HomeWishCardResponse } from "@/types/home/home";
 import { cn } from "@/utils/cn";
 import { getHomePath } from "@/utils/home/getHomePath";
 import { isValidUrl } from "@/utils/isValidUrl";
-import FundingOpenSheet from "@/widgets/funding/FundingOpenSheet";
 import FloatingButton from "@/widgets/home/FloatingButton";
 import HomeFundingTab from "@/widgets/home/HomeFundingTab";
 import HomeHeader from "@/widgets/home/HomeHeader";
-import HomeMyMenuSheet from "@/widgets/home/HomeMyMenuSheet";
 import HomeWishTab from "@/widgets/home/HomeWishTab";
 import type { MenuDropdownItem } from "@/widgets/home/MenuDropdown";
 import type { SegmentValue } from "@/widgets/home/SegmentControl";
 import IconFundingOpen from "@/assets/icons/multicolor/icon-funding-open.svg?react";
 import IconWishAdd from "@/assets/icons/multicolor/icon-wish-add.svg?react";
+
+// 첫 화면에서 닫혀 있는 시트는 초기 번들에서 빼서, 홈 API·첫 카드 사진 요청이 JS 실행에 덜 밀리게 한다
+const FundingOpenSheet = dynamic(() => import("@/widgets/funding/FundingOpenSheet"), {
+  ssr: false,
+});
+const HomeMyMenuSheet = dynamic(() => import("@/widgets/home/HomeMyMenuSheet"), { ssr: false });
 
 const WISH_ADD_LABEL = "위시 추가";
 const RECOMMENDED_WISH_PATH = "/wish/recommended";
@@ -46,6 +51,9 @@ export default function HomeContainer({ autoOpenFunding = false }: HomeContainer
   const searchParams = useSearchParams();
   const segment: SegmentValue = searchParams.get("tab") === "wish" ? "wish" : "funding";
   const [fundingSheetOpen, setFundingSheetOpen] = useState(false);
+  // 처음 열 때까지는 마운트하지 않아 시트 코드를 받지 않는다. 한 번 열면 닫힘 애니메이션을 위해 계속 둔다
+  const [fundingSheetMounted, setFundingSheetMounted] = useState(false);
+  if (fundingSheetOpen && !fundingSheetMounted) setFundingSheetMounted(true);
   // 추천 위시 카드에서 열면 위시 선택을 건너뛰고 이 위시의 펀딩 정보부터 시작한다
   const [fundingWish, setFundingWish] = useState<FundingWish | null>(null);
   const openErrorDialog = useErrorDialogStore(state => state.openErrorDialog);
@@ -127,13 +135,15 @@ export default function HomeContainer({ autoOpenFunding = false }: HomeContainer
         )}>
         <ToastMessage show={showClosedToast} state text="펀딩을 마감했어요." />
       </div>
-      <FundingOpenSheet
-        // 시트는 initialWish를 처음 마운트할 때만 읽으므로 위시가 바뀌면 새로 마운트한다
-        key={fundingWish?.id ?? "select"}
-        open={fundingSheetOpen}
-        initialWish={fundingWish ?? undefined}
-        onClose={() => setFundingSheetOpen(false)}
-      />
+      {fundingSheetMounted && (
+        <FundingOpenSheet
+          // 시트는 initialWish를 처음 마운트할 때만 읽으므로 위시가 바뀌면 새로 마운트한다
+          key={fundingWish?.id ?? "select"}
+          open={fundingSheetOpen}
+          initialWish={fundingWish ?? undefined}
+          onClose={() => setFundingSheetOpen(false)}
+        />
+      )}
       <Suspense fallback={null}>
         <HomeMyMenuSheet />
       </Suspense>
