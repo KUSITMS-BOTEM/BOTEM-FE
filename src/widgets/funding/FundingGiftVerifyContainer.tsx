@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -10,6 +9,7 @@ import Header from "@/components/Header";
 import LoadingAnimation from "@/components/LoadingAnimation";
 import Title from "@/components/Title";
 import PageExitMotion from "@/components/effects/PageExitMotion";
+import HeroMotionLazy from "@/components/effects/hero-motion/HeroMotionLazy";
 import { useCompleteGiftVerificationMutation } from "@/hooks/mutations/gift-verification/useCompleteGiftVerificationMutation";
 import { useGiftVerificationTargetsQuery } from "@/hooks/queries/home/useGiftVerificationTargetsQuery";
 import { usePageExit } from "@/hooks/usePageExit";
@@ -18,10 +18,6 @@ import FundingGiftVerifyView, {
 } from "@/widgets/funding/FundingGiftVerifyView";
 import GiftVerifyShareSheet from "@/widgets/funding/GiftVerifyShareSheet";
 import IconClose from "@/assets/icons/icon-close.svg?react";
-
-const HeroMotion = dynamic(() => import("@/components/effects/hero-motion/HeroMotion"), {
-  ssr: false,
-});
 
 const HOME_PATH = "/home";
 
@@ -59,7 +55,7 @@ export default function FundingGiftVerifyContainer() {
           <div className="flex flex-1 flex-col gap-2 px-5">
             <Title type="a2z" title={"보태준 친구들에게\n선물 도착 인증을 보냈어요!"} />
             <div className="flex flex-1 items-center justify-center pb-40">
-              <HeroMotion />
+              <HeroMotionLazy />
             </div>
           </div>
           <BottomCTA>

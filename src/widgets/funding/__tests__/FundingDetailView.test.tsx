@@ -1,7 +1,14 @@
 import { createElement, type ReactElement, type ReactNode } from "react";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render as rtlRender, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render as rtlRender,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MotionGlobalConfig } from "framer-motion";
 import { http, HttpResponse } from "msw";
@@ -363,7 +370,27 @@ describe("FundingDetailView", () => {
       expect(kakaoLoginMock).toHaveBeenCalledWith(
         expect.anything(),
         "/share/share-key-1?member=myBotem",
+        expect.any(Function),
       );
+    });
+
+    it("로그인 요청 중에는 하단 두 버튼을 다시 누를 수 없고, 실패하면 풀린다", async () => {
+      const user = userEvent.setup();
+      render(<FundingDetailView detail={DETAIL} fundingId="1" />);
+      await user.click(screen.getByRole("button", { name: "보태러 가기" }));
+
+      await user.click(screen.getByRole("button", { name: "예" }));
+
+      const myBotem = screen.getByRole("button", { name: "내 보탬 확인" });
+      const contribute = screen.getByRole("button", { name: "보태러 가기" });
+      expect(myBotem).toBeDisabled();
+      expect(contribute).toBeDisabled();
+      expect(contribute).toHaveAttribute("aria-busy", "true");
+
+      act(() => kakaoLoginMock.mock.calls[0][2]());
+
+      expect(myBotem).toBeEnabled();
+      expect(contribute).toBeEnabled();
     });
 
     it("'보태러가기'에서 예를 누르면 보태러가기 복귀 경로로 카카오 로그인을 요청한다", async () => {
@@ -376,6 +403,7 @@ describe("FundingDetailView", () => {
       expect(kakaoLoginMock).toHaveBeenCalledWith(
         expect.anything(),
         "/share/share-key-1?member=contribute",
+        expect.any(Function),
       );
     });
   });

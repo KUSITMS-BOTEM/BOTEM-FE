@@ -15,10 +15,9 @@ import { usePendingToast } from "@/hooks/usePendingToast";
 import { useFundingExtendToastStore } from "@/store/fundingExtendToastStore";
 import { useShareLink } from "@/hooks/useShareLink";
 import { usePageExit } from "@/hooks/usePageExit";
-import { useKakaoLoginUriMutation } from "@/hooks/mutations/auth/useKakaoLoginUriMutation";
+import { useKakaoLogin } from "@/hooks/mutations/auth/useKakaoLogin";
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
 import { useGuestBotemStore } from "@/store/guestBotemStore";
-import { handleKakaoLoginClick } from "@/utils/auth/handleKakaoLoginClick";
 import { getShareReturnPath, type ShareMemberIntent } from "@/utils/funding/shareMemberIntent";
 import { cn } from "@/utils/cn";
 import type { FundingDetailResponse } from "@/types/funding/fundingDetail";
@@ -156,7 +155,9 @@ export default function FundingDetailView({
   // 하단 CTA 버튼을 누르면 회원/비회원 구분 Dialog를 띄운다. 값은 어느 버튼에서 왔는지
   // 어느 버튼에서 왔는지에 따라 '예'(로그인 후 복귀 경로)·'아니오'(비회원 플로우)가 갈린다
   const [memberCheckFrom, setMemberCheckFrom] = useState<ShareMemberIntent | null>(null);
-  const { mutate: requestKakaoLogin } = useKakaoLoginUriMutation();
+  const { login, isLocked: isLoginLocked } = useKakaoLogin();
+  // 로그인을 요청한 버튼에만 로딩을 표시하고 다른 버튼은 비활성으로 둔다
+  const [loginFrom, setLoginFrom] = useState<ShareMemberIntent | null>(null);
   const [isGuestFindOpen, setIsGuestFindOpen] = useState(false);
   // 확인에 성공해도 시트가 닫히기 전까지 잠가 둔다. 실패하거나 다시 열 때 푼다
   const [isGuestFinding, setIsGuestFinding] = useState(false);
@@ -365,13 +366,20 @@ export default function FundingDetailView({
               </>
             ) : (
               <>
-                <Button size="xlarge" variant="weak" onClick={() => setMemberCheckFrom("myBotem")}>
+                <Button
+                  size="xlarge"
+                  variant="weak"
+                  disabled={isLoginLocked && loginFrom !== "myBotem"}
+                  states={isLoginLocked && loginFrom === "myBotem" ? "loading" : "default"}
+                  onClick={() => setMemberCheckFrom("myBotem")}>
                   내 보탬 확인
                 </Button>
                 {funding.canParticipate && (
                   <Button
                     size="xlarge"
                     variant="fill"
+                    disabled={isLoginLocked && loginFrom !== "contribute"}
+                    states={isLoginLocked && loginFrom === "contribute" ? "loading" : "default"}
                     onClick={() => setMemberCheckFrom("contribute")}>
                     보태러 가기
                   </Button>
@@ -429,10 +437,8 @@ export default function FundingDetailView({
           }}
           onConfirm={() => {
             if (memberCheckFrom) {
-              handleKakaoLoginClick(
-                requestKakaoLogin,
-                getShareReturnPath(shareKey, memberCheckFrom),
-              );
+              setLoginFrom(memberCheckFrom);
+              login(getShareReturnPath(shareKey, memberCheckFrom));
             }
             setMemberCheckFrom(null);
           }}
