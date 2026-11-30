@@ -254,6 +254,36 @@ describe("HomeFundingTab", () => {
     expect(fundingsRefetch).not.toHaveBeenCalled();
   });
 
+  it("펀딩 카드가 있는데 프로필 조회가 실패하면 다시 시도로 프로필을 다시 요청한다", async () => {
+    const profileRefetch = vi.fn();
+    vi.mocked(useMyProfileQuery).mockReturnValue({
+      data: undefined,
+      isError: true,
+      refetch: profileRefetch,
+    } as unknown as ReturnType<typeof useMyProfileQuery>);
+    mockQueries({ data: fundingList([fundingCard]) });
+
+    renderTab();
+    await userEvent.click(screen.getByRole("button", { name: "다시 시도" }));
+
+    expect(profileRefetch).toHaveBeenCalledTimes(1);
+    expect(fundingsRefetch).not.toHaveBeenCalled();
+  });
+
+  it("펀딩 카드가 없으면 프로필 조회가 실패해도 빈 화면을 보여준다", () => {
+    vi.mocked(useMyProfileQuery).mockReturnValue({
+      data: undefined,
+      isError: true,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useMyProfileQuery>);
+    mockQueries({ data: fundingList([]) }, { data: makeNoFunding("EMPTY") });
+
+    renderTab();
+
+    expect(screen.getByText("갖고 싶은걸 먼저 담아볼까요?")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "다시 시도" })).not.toBeInTheDocument();
+  });
+
   it("펀딩 카드가 있으면 이전에 실패한 펀딩 없는 홈 조회 에러는 무시하고 카드를 보여준다", () => {
     mockQueries({ data: fundingList([fundingCard]) }, { isError: true });
 
@@ -284,12 +314,17 @@ describe("HomeFundingTab", () => {
     expect(screen.queryByRole("button", { name: "다시 시도" })).not.toBeInTheDocument();
   });
 
-  it("조회 중에는 어떤 분기 화면도 보여주지 않는다", () => {
+  it("조회 중에는 분기 화면 대신 스켈레톤을 보여준다", () => {
     mockQueries({});
 
-    const { container } = renderTab();
+    renderTab();
 
-    expect(container).toBeEmptyDOMElement();
+    expect(screen.getByRole("region", { name: "펀딩 불러오는 중" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    expect(screen.queryByRole("button", { name: "다시 시도" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "위시 추가하기" })).not.toBeInTheDocument();
   });
   it("확인 대기 보탬이 있는 마감 카드를 누르면 해당 펀딩 id로 입금 확인 시트가 열린다", async () => {
     mockQueries({

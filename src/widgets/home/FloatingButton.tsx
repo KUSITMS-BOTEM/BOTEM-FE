@@ -6,7 +6,6 @@ import { cn } from "@/utils/cn";
 import Asset from "@/components/Asset";
 import Satets from "@/components/Satets";
 import MenuDropdown, { type MenuDropdownItem } from "@/widgets/home/MenuDropdown";
-import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
 import IconPlus from "@/assets/icons/icon-plus.svg?react";
 
 type FloatingButtonProps = {
@@ -41,7 +40,7 @@ export default function FloatingButton({ items, onSelect, className }: FloatingB
       <div
         className={cn(
           "pointer-events-none fixed inset-x-0 bottom-0 z-10 mx-auto flex w-full items-center justify-end px-5 pb-5",
-          APP_MAX_WIDTH_CLASS,
+          "max-w-app",
           className,
         )}>
         <button

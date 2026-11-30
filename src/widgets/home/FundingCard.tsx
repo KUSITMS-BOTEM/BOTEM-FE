@@ -7,7 +7,7 @@ import FundingCardCompleteFx from "@/widgets/home/FundingCardCompleteFx";
 import FundingCardExpiredFx from "@/widgets/home/FundingCardExpiredFx";
 import type { FundingCardFxPhase } from "@/widgets/home/fundingCardFxMotion";
 import ProfileBox, { type ProfileBoxItem } from "@/components/ProfileBox";
-import ProgressBar from "@/widgets/home/ProgressBar";
+import ProgressBar from "@/components/ProgressBar";
 import IconLock from "@/assets/icons/icon-lock.svg?react";
 
 export type FundingCardType =
@@ -41,6 +41,8 @@ export type FundingCardProps = {
   isSurprise?: boolean;
   animate?: boolean;
   fxPaused?: boolean;
+  // 첫 화면의 LCP 카드면 사진을 지연 로딩하지 않고 우선 받는다
+  highPriorityImage?: boolean;
   onClick?: () => void;
   className?: string;
 };
@@ -61,9 +63,13 @@ export default function FundingCard({
   isSurprise = false,
   animate = true,
   fxPaused = false,
+  highPriorityImage = false,
   onClick,
   className,
 }: FundingCardProps) {
+  const imageLoading = highPriorityImage
+    ? ({ loading: "eager", fetchPriority: "high" } as const)
+    : undefined;
   const fxLabel = FX_LABEL[type] && (fxLabelText ?? FX_LABEL[type](pendingCount));
   const titleId = useId();
   const fxLabelId = useId();
@@ -91,6 +97,7 @@ export default function FundingCard({
             alt={productName}
             fill
             unoptimized
+            {...imageLoading}
             className="object-cover"
           />
           <div
@@ -155,7 +162,14 @@ export default function FundingCard({
   return (
     <article className={cn("relative flex w-80 flex-col items-center", className)}>
       <div className="absolute inset-x-[8.13%] -bottom-7 h-40.5 overflow-hidden rounded-full opacity-40 blur-[18.484px]">
-        <Image src={productImageUrl} alt="" fill unoptimized className="object-cover" />
+        <Image
+          src={productImageUrl}
+          alt=""
+          fill
+          unoptimized
+          {...imageLoading}
+          className="object-cover"
+        />
       </div>
       {type === "open" && fxLabel ? (
         <FundingCardExpiredFx

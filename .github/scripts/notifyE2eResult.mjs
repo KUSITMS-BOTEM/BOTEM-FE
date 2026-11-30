@@ -1,6 +1,6 @@
 // E2E 결과(playwright.config.ts의 CI용 JSON 리포터 출력)를 Actions 요약과 디스코드로 보낸다.
 // 형식은 ci.yml의 단위 테스트 알림과 맞춘다. Playwright 이미지에 jq가 없을 수 있어 Node로 만든다.
-import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const {
   RESULTS_FILE = "e2e-results.json",
@@ -14,6 +14,7 @@ const {
   ACTOR,
   RUN_URL,
   GITHUB_STEP_SUMMARY,
+  COMMENT_FILE,
 } = process.env;
 
 const MAX_LISTED = 5;
@@ -97,8 +98,9 @@ const fields = [
   },
 ];
 
-if (GITHUB_STEP_SUMMARY) {
-  const summary = [`### ${status}`, `- 테스트: ${counts}`];
+// 같은 내용을 Actions 요약과 PR 코멘트 파일(COMMENT_FILE)에 함께 쓴다
+{
+  const summary = [`### 🎭 ${status}`, `- 테스트: ${counts}`, `- [실행 로그](${RUN_URL})`];
   if (failed.length > 0) summary.push("- 실패한 테스트:", ...failed.map(spec => `  - ${spec}`));
   if (flaky.length > 0) summary.push("- 재시도 후 통과:", ...flaky.map(spec => `  - ${spec}`));
   if (rows.length > 0) {
@@ -115,7 +117,9 @@ if (GITHUB_STEP_SUMMARY) {
       "상세 리포트(단계별 로그·실패 스크린샷·trace)는 이 실행의 Artifacts에서 `playwright-report`를 받아 `npx playwright show-report <압축 푼 폴더>`로 연다.",
     );
   }
-  appendFileSync(GITHUB_STEP_SUMMARY, `${summary.join("\n")}\n`);
+  const markdown = `${summary.join("\n")}\n`;
+  if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, markdown);
+  if (COMMENT_FILE) writeFileSync(COMMENT_FILE, markdown);
 }
 
 if (!DISCORD_WEBHOOK_URL) {

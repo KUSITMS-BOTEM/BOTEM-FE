@@ -13,7 +13,6 @@ import {
   type LetterPaperStyle,
 } from "@/constants/letterPaperStyle";
 import Profile from "@/components/Profile";
-import { PHOTO_ALLOWED_TYPES, PHOTO_MAX_BYTES } from "@/constants/rollingPaperAttachment";
 import AssetSlot from "@/widgets/letter-paper/AssetSlot";
 import VoiceMessage from "@/widgets/letter-paper/VoiceMessage";
 
@@ -55,6 +54,10 @@ export type LetterPaperProps = {
   forceSmallText?: boolean;
   className?: string;
 };
+
+// 서버 업로드 허용 형식·용량(롤링페이퍼 첨부). 사진은 선택 시점에, 음성은 녹음 길이로 제한되어 업로드 전에 걸러진다
+const PHOTO_ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 
 // 슬롯을 비껴가는 계단형 영역의 폭과 모양 (좌상단 기준 px, Figma 슬롯 bbox 기준). border-box 기준이라 float에 음수 마진을 줘도 도형 위치가 밀리지 않는다
 const LETTER_SLOT_SHAPE_CLASS =

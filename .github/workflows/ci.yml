@@ -36,6 +36,9 @@ jobs:
 
   unit-test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -131,12 +134,14 @@ jobs:
             end
           ' "$RESULTS")
 
+          # 같은 내용을 Actions 요약과 PR 코멘트에 함께 쓴다
           {
-            echo "### $STATUS"
+            echo "### 🧪 단위 테스트 — $STATUS"
             echo "- 범위: $SCOPE"
             echo "- 테스트: $TESTS"
             echo "- 커버리지: $COVERAGE"
-          } >> "$GITHUB_STEP_SUMMARY"
+            echo "- [실행 로그]($RUN_URL)"
+          } | tee "$RUNNER_TEMP/pr-comment.md" >> "$GITHUB_STEP_SUMMARY"
 
           if [ -z "$DISCORD_WEBHOOK_URL" ]; then
             echo "웹훅 secret이 없어 디스코드 알림을 건너뜁니다"
@@ -165,3 +170,12 @@ jobs:
                 footer: {text: "BOTEM Frontend 💰 CI"}
               }]
             }' | curl -sf -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK_URL"
+
+      # 새 커밋이 올라오면 새로 쌓지 않고 같은 코멘트(header로 구분)를 갱신한다.
+      # 포크 PR은 토큰이 읽기 전용이라 건너뛴다 — unit-test는 필수 체크라 이 단계로 실패하면 안 된다
+      - name: PR 코멘트
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: unit-test
+          path: ${{ runner.temp }}/pr-comment.md

@@ -12,7 +12,7 @@ import { formatDeadlineShort } from "@/utils/funding/formatDeadline";
 import { getDDayLabel } from "@/utils/funding/getDDayLabel";
 import { isValidUrl } from "@/utils/isValidUrl";
 import FriendSurpriseInfoButton from "@/widgets/friend/FriendSurpriseInfoButton";
-import ProgressBar from "@/widgets/home/ProgressBar";
+import ProgressBar from "@/components/ProgressBar";
 import IconSurprise from "@/assets/icons/multicolor/icon-surprise.svg?react";
 
 type FriendFundingItemProps = {

@@ -13,4 +13,12 @@ describe("HomeLoadError", () => {
     expect(screen.getByText("홈 정보를 불러오지 못했어요")).toBeInTheDocument();
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
+
+  it("재시도 중이면 '다시 시도' 버튼을 로딩 상태로 잠근다", () => {
+    render(<HomeLoadError message="홈 정보를 불러오지 못했어요" onRetry={vi.fn()} isRetrying />);
+
+    const button = screen.getByRole("button", { name: "다시 시도" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("aria-busy", "true");
+  });
 });

@@ -15,6 +15,9 @@ permissions:
 jobs:
   e2e:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     timeout-minutes: 20
     # 브라우저·시스템 라이브러리·글꼴이 든 Playwright 공식 이미지에서 실행해 매번 설치하지 않음
     # 태그는 package.json의 @playwright/test 버전과 일치해야 함(다르면 브라우저 실행 파일을 못 찾아 실패)
@@ -71,4 +74,13 @@ jobs:
           HEAD_BRANCH: ${{ github.head_ref || github.ref_name }}
           ACTOR: ${{ github.actor }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMENT_FILE: ${{ runner.temp }}/pr-comment.md
         run: node .github/scripts/notifyE2eResult.mjs
+
+      # 새 커밋이 올라오면 새로 쌓지 않고 같은 코멘트(header로 구분)를 갱신한다. 포크 PR은 토큰이 읽기 전용이라 건너뛴다
+      - name: PR 코멘트
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: e2e
+          path: ${{ runner.temp }}/pr-comment.md

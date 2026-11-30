@@ -14,7 +14,6 @@ import Title from "@/components/Title";
 import ToastMessage from "@/components/ToastMessage";
 import IconLeft from "@/assets/icons/icon-left.svg?react";
 import { ERROR_MESSAGES } from "@/constants/errorMessages";
-import { WISH_REQUEST_SENT_KEY } from "@/constants/wishRequest";
 import { usePageExit } from "@/hooks/usePageExit";
 import { useRequestProductMutation } from "@/hooks/mutations/product-request/useRequestProductMutation";
 import { ApiError } from "@/types/api";
@@ -23,6 +22,9 @@ import { isCoupangProductUrl } from "@/utils/product-request/isCoupangProductUrl
 
 const TOAST_DURATION_MS = 2500;
 const INVALID_LINK_MESSAGE = "잘못된 형식의 링크예요";
+
+// 요청 성공 직후에만 완료 화면을 보이기 위한 sessionStorage 플래그
+export const WISH_REQUEST_SENT_KEY = "wishRequestSent";
 
 export default function WishRequestContainer() {
   const router = useRouter();

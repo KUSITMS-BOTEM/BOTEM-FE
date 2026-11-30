@@ -10,7 +10,6 @@ import PageExitMotion from "@/components/effects/PageExitMotion";
 import ProfileBox from "@/components/ProfileBox";
 import ToastMessage from "@/components/ToastMessage";
 import Tooltip from "@/components/Tooltip";
-import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
 import { usePendingToast } from "@/hooks/usePendingToast";
 import { useFundingExtendToastStore } from "@/store/fundingExtendToastStore";
 import { useShareLink } from "@/hooks/useShareLink";
@@ -626,7 +625,7 @@ export default function FundingDetailView({
         <div
           className={cn(
             "pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 mx-auto flex w-full justify-center",
-            APP_MAX_WIDTH_CLASS,
+            "max-w-app",
           )}>
           <ToastMessage
             show={toast !== null}

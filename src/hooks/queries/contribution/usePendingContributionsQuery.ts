@@ -16,4 +16,6 @@ export const usePendingContributionsQuery = ({
     queryKey: pendingContributionsQueryKey(fundingId),
     queryFn: () => contributionService.getPendingContributions(fundingId!),
     enabled: enabled && fundingId !== null,
+    // 입금 확인 시트가 실패 문구와 재시도를 직접 보여주므로 전역 에러 대화상자는 띄우지 않는다
+    meta: { skipGlobalError: true },
   });

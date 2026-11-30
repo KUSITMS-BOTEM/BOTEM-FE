@@ -85,6 +85,24 @@ describe("usePendingContributionsQuery", () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
   });
+
+  it("시트가 실패를 직접 안내하므로 전역 에러를 건너뛰도록 skipGlobalError를 단다", async () => {
+    vi.mocked(contributionService.getPendingContributions).mockRejectedValue(new Error("fail"));
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+    const { result } = renderHook(
+      () => usePendingContributionsQuery({ fundingId: 3, enabled: true }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) =>
+          createElement(QueryClientProvider, { client: queryClient }, children),
+      },
+    );
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(
+      queryClient.getQueryCache().find({ queryKey: pendingContributionsQueryKey(3) })?.meta,
+    ).toEqual({ skipGlobalError: true });
+  });
 });
 
 describe("pendingContributionsQueryKey", () => {

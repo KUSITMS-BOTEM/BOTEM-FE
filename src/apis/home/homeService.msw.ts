@@ -1,7 +1,7 @@
-import { faker } from "@faker-js/faker";
 import { delay, http, HttpResponse } from "msw";
 
 import { MOCK_RECOMMENDED_PRODUCTS } from "@/mocks/mockRecommendedProducts";
+import { mockStaticImageUrl } from "@/mocks/mockImageUrl";
 import { getMockContributionProgress } from "@/mocks/mockContributions";
 import { toMockShareKey } from "@/mocks/mockShareKey";
 import { getMockGiftVerificationTargets } from "@/mocks/mockGiftVerifications";
@@ -44,12 +44,12 @@ const MOCK_FUNDING_LIMIT = 5;
 const MOCK_PARTICIPANT_PREVIEWS = [
   {
     participantName: "민지",
-    profileImageUrl: faker.image.urlPicsumPhotos({ width: 48, height: 48, blur: 0 }),
+    profileImageUrl: mockStaticImageUrl("/mocks/profiles/profile-1.jpg"),
   },
   { participantName: "서준", profileImageUrl: null },
   {
     participantName: "하린",
-    profileImageUrl: faker.image.urlPicsumPhotos({ width: 48, height: 48, blur: 0 }),
+    profileImageUrl: mockStaticImageUrl("/mocks/profiles/profile-2.jpg"),
   },
 ];
 

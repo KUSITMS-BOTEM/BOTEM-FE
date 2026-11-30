@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import PendingContributionItem from "@/widgets/home/PendingContributionItem";
+import PendingContributionItem from "@/widgets/funding/PendingContributionItem";
 
 const baseProps = {
   senderName: "하린이",

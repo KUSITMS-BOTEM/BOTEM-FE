@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { motion, MotionConfig } from "framer-motion";
 
@@ -10,7 +11,7 @@ import Header from "@/components/Header";
 import List from "@/components/List";
 import Profile from "@/components/Profile";
 import TextButton from "@/components/TextButton";
-import { SLIDE_TRANSITION } from "@/constants/motion";
+import { SLIDE_TRANSITION } from "@/components/effects/PageExitMotion";
 import {
   ALLOWED_PROFILE_IMAGE_TYPES,
   MAX_PROFILE_IMAGE_SIZE_BYTES,
@@ -24,11 +25,20 @@ import { handleWithdrawClick } from "@/utils/auth/handleWithdrawClick";
 import { cn } from "@/utils/cn";
 import { formatBirthdayDisplay } from "@/utils/user/formatBirthdayDisplay";
 import { getDisplayName } from "@/utils/user/getDisplayName";
-import BirthdayEditContainer from "@/widgets/user/BirthdayEditContainer";
-import ConnectedAccountBottomSheet from "@/widgets/user/ConnectedAccountBottomSheet";
 import MenuTrailing from "@/widgets/user/MenuTrailing";
-import NameEditContainer from "@/widgets/user/NameEditContainer";
 import IconLeft from "@/assets/icons/icon-left.svg?react";
+
+// 첫 화면에서 닫혀 있는 시트는 초기 번들에서 뺀다. 생일 시트는 날짜 선택 라이브러리(react-day-picker·date-fns)까지 끌어온다
+const NameEditContainer = dynamic(() => import("@/widgets/user/NameEditContainer"), {
+  ssr: false,
+});
+const BirthdayEditContainer = dynamic(() => import("@/widgets/user/BirthdayEditContainer"), {
+  ssr: false,
+});
+const ConnectedAccountBottomSheet = dynamic(
+  () => import("@/widgets/user/ConnectedAccountBottomSheet"),
+  { ssr: false },
+);
 
 const removeProtocol = (url: string) => url.replace(/^https?:\/\//, "");
 
@@ -44,6 +54,13 @@ export default function MyProfileContainer() {
   const [accountSheetOpen, setAccountSheetOpen] = useState(false);
   const [nameSheetOpen, setNameSheetOpen] = useState(false);
   const [birthdaySheetOpen, setBirthdaySheetOpen] = useState(false);
+  // 처음 열 때까지는 마운트하지 않아 시트 코드를 받지 않는다. 한 번 열면 닫힘 애니메이션을 위해 계속 둔다
+  const [nameSheetMounted, setNameSheetMounted] = useState(false);
+  const [birthdaySheetMounted, setBirthdaySheetMounted] = useState(false);
+  const [accountSheetMounted, setAccountSheetMounted] = useState(false);
+  if (nameSheetOpen && !nameSheetMounted) setNameSheetMounted(true);
+  if (birthdaySheetOpen && !birthdaySheetMounted) setBirthdaySheetMounted(true);
+  if (accountSheetOpen && !accountSheetMounted) setAccountSheetMounted(true);
   const [isClosing, setIsClosing] = useState(false);
   const { mutate: uploadProfileImage, isPending: isUploadingImage } =
     useUploadProfileImageMutation();
@@ -151,12 +168,16 @@ export default function MyProfileContainer() {
               />
             </div>
           </main>
-          <NameEditContainer open={nameSheetOpen} onClose={() => setNameSheetOpen(false)} />
-          <BirthdayEditContainer
-            open={birthdaySheetOpen}
-            onClose={() => setBirthdaySheetOpen(false)}
-          />
-          {profile && (
+          {nameSheetMounted && (
+            <NameEditContainer open={nameSheetOpen} onClose={() => setNameSheetOpen(false)} />
+          )}
+          {birthdaySheetMounted && (
+            <BirthdayEditContainer
+              open={birthdaySheetOpen}
+              onClose={() => setBirthdaySheetOpen(false)}
+            />
+          )}
+          {accountSheetMounted && profile && (
             <ConnectedAccountBottomSheet
               open={accountSheetOpen}
               onClose={() => setAccountSheetOpen(false)}

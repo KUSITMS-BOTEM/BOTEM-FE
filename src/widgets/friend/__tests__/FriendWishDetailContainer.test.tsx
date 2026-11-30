@@ -186,7 +186,7 @@ describe("FriendWishDetailContainer", () => {
     expect(useFriendWishQuery).toHaveBeenCalledWith("5", "1");
     expect(screen.getByText("모자")).toBeInTheDocument();
     expect(screen.getByText("429,000원")).toBeInTheDocument();
-    expect(screen.getByText("쿠팡 Apple 공식 브랜드관")).toBeInTheDocument();
+    expect(screen.getByText("쿠팡")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "이 상품으로 펀딩 열기" })).toBeInTheDocument();
   });
 
@@ -194,7 +194,7 @@ describe("FriendWishDetailContainer", () => {
     mockQuery({ data: profile });
     render(<FriendWishDetailContainer friendId="5" wishId="1" />);
 
-    await userEvent.setup().click(screen.getByText("쿠팡 Apple 공식 브랜드관"));
+    await userEvent.setup().click(screen.getByText("쿠팡"));
 
     expect(windowOpen).toHaveBeenCalledWith(
       "https://link.coupang.com/a/example",
@@ -207,7 +207,7 @@ describe("FriendWishDetailContainer", () => {
     mockQuery({ data: profile }, { data: { ...wishDetail, productUrl: "javascript:alert(1)" } });
     render(<FriendWishDetailContainer friendId="5" wishId="1" />);
 
-    expect(screen.getByRole("button", { name: /쿠팡 Apple 공식 브랜드관/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /쿠팡/ })).toBeDisabled();
   });
 
   it("서프라이즈 CTA를 누르면 위시 선택 없이 금액 정보 단계가 열린다", async () => {

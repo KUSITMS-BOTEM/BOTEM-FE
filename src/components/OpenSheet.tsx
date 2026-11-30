@@ -4,8 +4,7 @@ import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { cn } from "@/utils/cn";
 import SheetHeader from "@/components/SheetHeader";
-import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
-import { SLIDE_TRANSITION } from "@/constants/motion";
+import { SLIDE_TRANSITION } from "@/components/effects/PageExitMotion";
 
 export type OpenSheetProps = {
   open: boolean;
@@ -94,7 +93,7 @@ export default function OpenSheet({
                 key="clip"
                 className={cn(
                   "fixed inset-x-0 top-[env(safe-area-inset-top)] bottom-0 mx-auto w-full overflow-clip",
-                  APP_MAX_WIDTH_CLASS,
+                  "max-w-app",
                 )}>
                 <motion.div
                   className={cn(

@@ -67,7 +67,8 @@ export default function WishDetailContainer() {
         productImageUrl={wish.productImageUrl}
         productName={wish.productName}
         price={wish.price}
-        sellerName={wish.sellerName}
+        // 임시: 현재 상품은 모두 쿠팡 링크라 서버 판매처 대신 쿠팡으로 고정한다
+        sellerName="쿠팡"
         // 서버 값이라도 javascript: 같은 스킴이면 열지 않는다
         sellerDisabled={!isValidUrl(wish.productUrl)}
         onSellerClick={() => window.open(wish.productUrl, "_blank", "noopener,noreferrer")}

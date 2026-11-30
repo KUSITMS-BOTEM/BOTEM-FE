@@ -9,11 +9,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
 import Logo from "@/components/Logo";
-import PageExitMotion from "@/components/effects/PageExitMotion";
+import PageExitMotion, { SLIDE_TRANSITION } from "@/components/effects/PageExitMotion";
 import ListHeader from "@/components/ListHeader";
 import ToastMessage from "@/components/ToastMessage";
-import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
-import { SLIDE_TRANSITION } from "@/constants/motion";
 import { usePageExit } from "@/hooks/usePageExit";
 import { useShareLink } from "@/hooks/useShareLink";
 import { useFriendsQuery } from "@/hooks/queries/friend/useFriendsQuery";
@@ -22,11 +20,10 @@ import { useFriendsEntryStore } from "@/store/friendsEntryStore";
 import type { FriendResponse } from "@/types/friend/friend";
 import { cn } from "@/utils/cn";
 import { toFriendItemProps } from "@/utils/friend/toFriendItemProps";
+import FriendExpandButton from "@/widgets/friend/FriendExpandButton";
 import FriendListItem from "@/widgets/friend/FriendListItem";
 import FriendsSkeleton from "@/widgets/friend/skeleton/FriendsSkeleton";
-import IconDown from "@/assets/icons/icon-down.svg?react";
 import IconLeft from "@/assets/icons/icon-left.svg?react";
-import IconUp from "@/assets/icons/icon-up.svg?react";
 import IconSurprise from "@/assets/icons/multicolor/icon-surprise.svg?react";
 
 const COLLAPSED_COUNT = 2;
@@ -140,13 +137,10 @@ export default function FriendsContainer() {
                         )}
                       </AnimatePresence>
                       {upcoming.length > COLLAPSED_COUNT && (
-                        <Button
-                          variant="ghost"
-                          rightIcon={expanded ? <IconUp /> : <IconDown />}
-                          className="w-full"
-                          onClick={() => setExpanded(prev => !prev)}>
-                          {expanded ? "접기" : "전체보기"}
-                        </Button>
+                        <FriendExpandButton
+                          expanded={expanded}
+                          onToggle={() => setExpanded(prev => !prev)}
+                        />
                       )}
                     </section>
                     <div aria-hidden className="bg-semantic-border-weak -mx-5 h-px" />
@@ -166,7 +160,7 @@ export default function FriendsContainer() {
         <div
           className={cn(
             "pointer-events-none fixed inset-x-0 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-20 mx-auto flex w-full justify-center",
-            APP_MAX_WIDTH_CLASS,
+            "max-w-app",
           )}>
           <ToastMessage
             show={toast !== null}

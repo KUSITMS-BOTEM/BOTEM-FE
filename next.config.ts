@@ -53,4 +53,6 @@ export default withSentryConfig(nextConfig, {
   authToken: process.env.SENTRY_AUTH_TOKEN,
   silent: !process.env.CI,
   widenClientFileUpload: true,
+  // SDK 자체 디버그 로그 코드만 번들에서 뺀다. excludeTracing은 Web Vitals 수집까지 꺼져 쓰지 않는다
+  bundleSizeOptimizations: { excludeDebugStatements: true },
 });

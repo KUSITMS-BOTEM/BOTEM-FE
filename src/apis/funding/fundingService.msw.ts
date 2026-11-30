@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { delay, http, HttpResponse } from "msw";
 
 import { MOCK_FUNDING_CARDS, MOCK_SURPRISE_REVEAL_ID } from "@/apis/home/homeService.msw";
@@ -6,6 +5,7 @@ import { getMockContributionProgress, getMockContributionRecords } from "@/mocks
 import { getMockCompletedGiftVerification } from "@/mocks/mockGiftVerifications";
 import { fromMockShareKey, toMockShareKey } from "@/mocks/mockShareKey";
 import { MOCK_RECOMMENDED_PRODUCTS } from "@/mocks/mockRecommendedProducts";
+import { mockPicsumUrl } from "@/mocks/mockImageUrl";
 import type { ClosedFundingListResponse } from "@/types/funding/closedFunding";
 import type {
   FundingResultContributionResponse,
@@ -40,7 +40,7 @@ const toContributions = (names: string[]): FundingResultContributionResponse[] =
 
 const MOCK_PRODUCT = {
   productName: "소니 WH-1000XM5",
-  productImageUrl: faker.image.urlPicsumPhotos({ width: 160, height: 160, blur: 0 }),
+  productImageUrl: mockPicsumUrl(160, 160),
   targetAmount: 364000,
   pendingContributionCount: 0,
   pendingCleanupRequired: false,
@@ -233,7 +233,7 @@ const MOCK_CLOSED_FUNDINGS: ClosedFundingListResponse = {
           celebrantName: "서준",
           deadline: "2025-10-13T23:59:59",
           productName: "에어팟 프로 2",
-          productImageUrl: faker.image.urlPicsumPhotos({ width: 160, height: 160, blur: 0 }),
+          productImageUrl: mockPicsumUrl(160, 160),
           rollingPaperCount: 8,
           representativeMessage: {
             writerName: "하린",
@@ -251,7 +251,7 @@ const MOCK_CLOSED_FUNDINGS: ClosedFundingListResponse = {
           celebrantName: "지유",
           deadline: "2025-10-10T23:59:59",
           productName: "에어팟 프로 2",
-          productImageUrl: faker.image.urlPicsumPhotos({ width: 160, height: 160, blur: 0 }),
+          productImageUrl: mockPicsumUrl(160, 160),
           rollingPaperCount: null,
           representativeMessage: null,
         },
@@ -263,7 +263,7 @@ const MOCK_CLOSED_FUNDINGS: ClosedFundingListResponse = {
           celebrantName: "서준",
           deadline: "2025-10-10T23:59:59",
           productName: "에어팟 프로 2",
-          productImageUrl: faker.image.urlPicsumPhotos({ width: 160, height: 160, blur: 0 }),
+          productImageUrl: mockPicsumUrl(160, 160),
           rollingPaperCount: 6,
           representativeMessage: {
             writerName: "하린",
@@ -281,7 +281,7 @@ const MOCK_CLOSED_FUNDINGS: ClosedFundingListResponse = {
           celebrantName: "도윤",
           deadline: "2025-09-02T23:59:59",
           productName: "에어팟 프로 2",
-          productImageUrl: faker.image.urlPicsumPhotos({ width: 160, height: 160, blur: 0 }),
+          productImageUrl: mockPicsumUrl(160, 160),
           rollingPaperCount: 5,
           representativeMessage: {
             writerName: "하린",
@@ -307,7 +307,7 @@ const MOCK_FUNDING_DETAIL: FundingDetailResponse = {
   recommendedAmount: 15000,
   product: {
     name: "소니 WH-1000XM5",
-    imageUrl: faker.image.urlPicsumPhotos({ width: 160, height: 160, blur: 0 }),
+    imageUrl: mockPicsumUrl(160, 160),
     price: 300000,
     url: "https://www.coupang.com/vp/products/1",
   },
@@ -353,8 +353,7 @@ const getMockSurpriseReveal = (fundingId: number): SurpriseRevealResponse => {
     recipientName: "서준",
     organizerName: "하린",
     productName: changedProduct?.name ?? "에어팟 프로 2",
-    productImageUrl:
-      changedProduct?.imageUrl ?? faker.image.urlPicsumPhotos({ width: 160, height: 160, blur: 0 }),
+    productImageUrl: changedProduct?.imageUrl ?? mockPicsumUrl(160, 160),
     productUrl: changedProduct?.url ?? "https://www.coupang.com/vp/products/1",
     productPrice: changedProduct?.price ?? 459000,
     productChanged: changedProduct !== undefined,
@@ -386,8 +385,7 @@ const MOCK_SURPRISE_THANK_CARD_FRIENDS: SurpriseThankCardFriend[] = [
   messageTypes: friend.messageTypes as SurpriseThankCardFriend["messageTypes"],
   contributionId: 9600 + index,
   // 비로그인 참여자의 기본 이미지도 확인할 수 있게 마지막 친구는 null로 둔다
-  profileImageUrl:
-    index === 4 ? null : faker.image.urlPicsumPhotos({ width: 72, height: 72, blur: 0 }),
+  profileImageUrl: index === 4 ? null : mockPicsumUrl(72, 72),
   contributedDate: "2026-11-10",
   thankCardSent: false,
 }));

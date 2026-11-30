@@ -13,7 +13,6 @@ import List from "@/components/List";
 import ListText from "@/components/ListText";
 import Logo from "@/components/Logo";
 import PageExitMotion from "@/components/effects/PageExitMotion";
-import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
 import { usePageExit } from "@/hooks/usePageExit";
 import { cn } from "@/utils/cn";
 import IconInfo from "@/assets/icons/icon-info.svg?react";
@@ -81,8 +80,7 @@ export default function ProductDetailView({
   return (
     <PageExitMotion exit={pageExit}>
       <div className="flex flex-col">
-        <div
-          className={`bg-semantic-background-default fixed inset-x-0 top-0 z-10 mx-auto w-full ${APP_MAX_WIDTH_CLASS} pt-[env(safe-area-inset-top)]`}>
+        <div className="bg-semantic-background-default max-w-app fixed inset-x-0 top-0 z-10 mx-auto w-full pt-[env(safe-area-inset-top)]">
           <Header
             title="위시 상품"
             leftItem={{
