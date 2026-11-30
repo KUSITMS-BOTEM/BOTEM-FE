@@ -14,7 +14,23 @@ permissions:
 
 jobs:
   lighthouse:
+    name: Lighthouse (${{ matrix.label }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: 실제 빌드
+            config: lighthouserc.json
+            msw: ""
+          # 로그인 뒤 페이지는 실서버 데이터 없이 잴 수 없어 MSW를 켠 빌드로 잰다.
+          # 서비스워커 기동·목 지연이 섞여 절대값은 실제보다 나쁘므로 PR 전후 비교용으로만 본다
+          - label: MSW 빌드 · 전후 비교용
+            config: lighthouserc.mock.json
+            msw: "1"
+    env:
+      NEXT_PUBLIC_MSW_ENABLED: ${{ matrix.msw }}
+      NEXT_PUBLIC_MSW_LIGHTHOUSE: ${{ matrix.msw }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,7 +51,7 @@ jobs:
       # 점수 기준은 lighthouserc.json에서 warn으로만 두어 PR을 막지 않는다
       - name: Lighthouse 측정
         run: |
-          pnpm exec lhci autorun
+          pnpm exec lhci autorun --config=${{ matrix.config }}
           # temporary-public-storage 업로드는 links.json만 남기므로, 점수 요약용 manifest.json을 filesystem 타깃으로 따로 만든다
           pnpm exec lhci upload --target=filesystem --outputDir=.lighthouseci/fs
 
@@ -45,12 +61,12 @@ jobs:
           LINKS=".lighthouseci/links.json"
           MANIFEST=".lighthouseci/fs/manifest.json"
           if [ ! -f "$LINKS" ] || [ ! -f "$MANIFEST" ]; then
-            echo "### ⚠️ Lighthouse 리포트를 만들지 못했습니다" >> "$GITHUB_STEP_SUMMARY"
+            echo "### ⚠️ Lighthouse 리포트를 만들지 못했습니다 (${{ matrix.label }})" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
           {
-            echo "### 🔦 Lighthouse 결과"
+            echo "### 🔦 Lighthouse 결과 (${{ matrix.label }})"
             echo "| 페이지 | 성능 | 접근성 | 권장사항 | SEO | 리포트 |"
             echo "|---|---|---|---|---|---|"
             # 여러 번 측정한 결과 중 lhci가 대표로 고른 실행(isRepresentativeRun)의 점수를 쓴다
