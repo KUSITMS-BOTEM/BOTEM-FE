@@ -2,6 +2,7 @@ import type { useKakaoLoginUriMutation } from "@/hooks/mutations/auth/useKakaoLo
 import { createKakaoOauthState, setKakaoOauthState } from "@/utils/auth/kakaoOauthState";
 import { clearLoginReturnPath, setLoginReturnPath } from "@/utils/auth/loginReturnPathStorage";
 import { clearSignupFlow } from "@/utils/auth/signupFlowStorage";
+import { isValidUrl } from "@/utils/isValidUrl";
 
 type LoginUriMutate = ReturnType<typeof useKakaoLoginUriMutation>["mutate"];
 
@@ -20,7 +21,8 @@ export const handleKakaoLoginClick = (
   mutate(`${window.location.origin}/auth/callback`, {
     onError: () => onFail?.(),
     onSuccess: data => {
-      if (!data) return onFail?.();
+      // 여기서 던진 예외는 onError로 가지 않아, 파싱 전에 걸러야 버튼 잠금이 풀린다
+      if (!data || !isValidUrl(data.loginUri)) return onFail?.();
       const url = new URL(data.loginUri);
       // 같은 origin은 MSW가 돌려주는 mock 콜백 URL이다. 운영에서는 응답이 오염돼도 state 검증이 우회되지 않도록 카카오 host만 허용한다.
       const isMockCallback =

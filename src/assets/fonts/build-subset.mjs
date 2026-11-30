@@ -11,6 +11,7 @@ import subsetFont from "subset-font";
 import ts from "typescript";
 
 import { remapKernPairs, restoreKern } from "./legacyKern.mjs";
+import { renameFont } from "./renameFont.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../../..");
@@ -20,9 +21,11 @@ const upstream = join(root, "node_modules/pretendard/dist/web/static");
 const FAMILIES = [
   {
     family: "Pretendard",
+    // 서브셋은 OFL상 수정본이라 예약 이름 Pretendard를 쓸 수 없다. tokens의 이름(build-tokens.mjs)과 같아야 한다
+    webName: "BotemSans",
     sourcePath: name => join(upstream, `woff2-subset/Pretendard-${name}.subset.woff2`),
     useLocal: true,
-    note: " 라이선스: LICENSE.txt",
+    note: " Pretendard를 나눠 이름을 바꾼 수정본. 라이선스: LICENSE.txt",
     weights: [
       { weight: 400, name: "Regular" },
       { weight: 500, name: "Medium" },
@@ -94,11 +97,11 @@ function toUnicodeRange(codePoints) {
     .join(", ");
 }
 
-function fontFace({ family, useLocal }, { weight, name }, tier, range) {
+function fontFace({ family, webName = family, useLocal }, { weight, name }, tier, range) {
   const url = `url("./woff2/${family}-${name}.${tier}.woff2") format("woff2")`;
   const src = useLocal ? `\n    local("${family} ${name}"),\n    ${url}` : ` ${url}`;
   return `@font-face {
-  font-family: "${family}";
+  font-family: "${webName}";
   font-weight: ${weight};
   font-display: swap;
   src:${src};
@@ -111,7 +114,7 @@ const sourceCodePoints = collectSourceCodePoints();
 const isBase = codePoint => BASE_RANGES.some(([from, to]) => codePoint >= from && codePoint <= to);
 
 for (const group of FAMILIES) {
-  const { family } = group;
+  const { family, webName } = group;
   const dir = join(here, family);
   const faces = [];
   mkdirSync(join(dir, "woff2"), { recursive: true });
@@ -140,6 +143,7 @@ for (const group of FAMILIES) {
       const text = String.fromCodePoint(...codePoints);
       let output = await subsetFont(source, text, { targetFormat: "truetype" });
       if (kernCount) output = restoreKern(sourceFont, output);
+      if (webName) output = renameFont(output, family, webName);
       output = await fontverter.convert(output, "woff2", "truetype");
       const subset = fontkit.create(output);
       const included = new Set(subset.characterSet);
@@ -147,6 +151,10 @@ for (const group of FAMILIES) {
         codePoints.every(codePoint => included.has(codePoint)),
         `${label}.${tier}: 서브셋에 글자가 빠졌다`,
       );
+      if (webName) {
+        const names = [subset.familyName, subset.fullName, subset.postscriptName].join();
+        assert.ok(!names.includes(family), `${label}.${tier}: 예약 글꼴 이름이 남았다`);
+      }
       if (kernCount) keptKernCount += remapKernPairs(sourceFont, subset).length;
       writeFileSync(join(dir, `woff2/${label}.${tier}.woff2`), output);
     }

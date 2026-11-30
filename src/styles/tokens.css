@@ -122,7 +122,7 @@
   --color-semantic-shadow-weak: rgba(0, 0, 0, 0.05); /** 버튼·카드 */
   --color-semantic-shadow-default: rgba(0, 0, 0, 0.08); /** 드롭다운·팝오버 */
   --color-semantic-shadow-strong: rgba(0, 0, 0, 0.12); /** 모달·다이얼로그 */
-  --font-family-pretendard: Pretendard;
+  --font-family-pretendard: BotemSans;
   --font-family-a2-z: A2Z;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
@@ -161,34 +161,34 @@
   --space-56: 56px; /** 4pt 기본 */
   --space-64: 64px; /** 4pt 기본 */
   --space-80: 80px; /** 4pt 기본 */
-  --semantic-display-small: 700 26px/1.35 Pretendard; /** Pretendard Bold · 26px · LH 135% · LS -2% */
-  --semantic-display-medium: 700 28px/1.35 Pretendard; /** Pretendard Bold · 28px · LH 135% · LS -2% */
-  --semantic-display-large: 700 30px/1.35 Pretendard; /** Pretendard Bold · 30px · LH 135% · LS -2% */
-  --semantic-title-x-small-x-weak: 500 17px/1.35 Pretendard; /** Pretendard Medium · 17px · LH 135% · LS -2% */
-  --semantic-title-x-small-weak: 600 17px/1.35 Pretendard; /** Pretendard SemiBold · 17px · LH 135% · LS -2% */
-  --semantic-title-x-small: 700 17px/1.35 Pretendard; /** Pretendard Bold · 17px · LH 135% · LS -2% */
-  --semantic-title-small-x-weak: 500 20px/1.35 Pretendard; /** Pretendard Medium · 20px · LH 135% · LS -2% */
-  --semantic-title-small-weak: 600 20px/1.35 Pretendard; /** Pretendard SemiBold · 20px · LH 135% · LS -2% */
-  --semantic-title-small: 700 20px/1.35 Pretendard; /** Pretendard Bold · 20px · LH 135% · LS -2% */
-  --semantic-title-medium: 700 22px/1.35 Pretendard; /** Pretendard Bold · 22px · LH 135% · LS -2% */
-  --semantic-title-large: 700 24px/1.35 Pretendard; /** Pretendard Bold · 24px · LH 135% · LS -2% */
-  --semantic-body-x-small: 400 13px/1.5 Pretendard; /** Pretendard Regular · 13px · LH 150% · LS -2% */
-  --semantic-body-medium: 400 17px/1.5 Pretendard; /** Pretendard Regular · 17px · LH 150% · LS -2% */
-  --semantic-body-medium-strong: 500 17px/1.5 Pretendard; /** Pretendard Medium · 17px · LH 150% · LS -2% */
-  --semantic-body-large: 400 19px/1.5 Pretendard; /** Pretendard Regular · 19px · LH 150% · LS -2% */
-  --semantic-subtext-small: 400 12px/1.35 Pretendard; /** Pretendard Regular · 12px · LH 135% · LS -2% */
-  --semantic-subtext-medium: 400 13px/1.35 Pretendard; /** Pretendard Regular · 13px · LH 135% · LS -2% */
-  --semantic-subtext-medium-strong: 500 13px/1.35 Pretendard; /** Pretendard Medium · 13px · LH 135% · LS -2% */
-  --semantic-subtext-large: 400 15px/1.35 Pretendard; /** Pretendard Regular · 15px · LH 135% · LS -2% */
-  --semantic-label-x-small-weak: 500 13px/1.252 Pretendard; /** Pretendard Medium · 13px · LH 125.2% · LS -2% */
-  --semantic-label-x-small: 600 13px/1.252 Pretendard; /** Pretendard SemiBold · 13px · LH 125.2% · LS -2% */
-  --semantic-label-small-weak: 500 15px/1.252 Pretendard; /** Pretendard Medium · 15px · LH 125.2% · LS -2% */
-  --semantic-label-small: 600 15px/1.252 Pretendard; /** Pretendard SemiBold · 15px · LH 125.2% · LS -2% */
-  --semantic-label-small-strong: 700 15px/1.252 Pretendard; /** Pretendard Bold · 15px · LH 125.2% · LS -2% */
-  --semantic-label-medium-weak: 500 17px/1.252 Pretendard; /** Pretendard Medium · 17px · LH 125.2% · LS -2% */
-  --semantic-label-medium: 600 17px/1.252 Pretendard; /** Pretendard SemiBold · 17px · LH 125.2% · LS -2% */
-  --semantic-label-medium-strong: 700 17px/1.252 Pretendard; /** Pretendard Bold · 17px · LH 125.2% · LS -2% */
-  --semantic-label-large: 600 19px/1.252 Pretendard; /** Pretendard SemiBold · 19px · LH 125.2% · LS -2% */
+  --semantic-display-small: 700 26px/1.35 BotemSans; /** Pretendard Bold · 26px · LH 135% · LS -2% */
+  --semantic-display-medium: 700 28px/1.35 BotemSans; /** Pretendard Bold · 28px · LH 135% · LS -2% */
+  --semantic-display-large: 700 30px/1.35 BotemSans; /** Pretendard Bold · 30px · LH 135% · LS -2% */
+  --semantic-title-x-small-x-weak: 500 17px/1.35 BotemSans; /** Pretendard Medium · 17px · LH 135% · LS -2% */
+  --semantic-title-x-small-weak: 600 17px/1.35 BotemSans; /** Pretendard SemiBold · 17px · LH 135% · LS -2% */
+  --semantic-title-x-small: 700 17px/1.35 BotemSans; /** Pretendard Bold · 17px · LH 135% · LS -2% */
+  --semantic-title-small-x-weak: 500 20px/1.35 BotemSans; /** Pretendard Medium · 20px · LH 135% · LS -2% */
+  --semantic-title-small-weak: 600 20px/1.35 BotemSans; /** Pretendard SemiBold · 20px · LH 135% · LS -2% */
+  --semantic-title-small: 700 20px/1.35 BotemSans; /** Pretendard Bold · 20px · LH 135% · LS -2% */
+  --semantic-title-medium: 700 22px/1.35 BotemSans; /** Pretendard Bold · 22px · LH 135% · LS -2% */
+  --semantic-title-large: 700 24px/1.35 BotemSans; /** Pretendard Bold · 24px · LH 135% · LS -2% */
+  --semantic-body-x-small: 400 13px/1.5 BotemSans; /** Pretendard Regular · 13px · LH 150% · LS -2% */
+  --semantic-body-medium: 400 17px/1.5 BotemSans; /** Pretendard Regular · 17px · LH 150% · LS -2% */
+  --semantic-body-medium-strong: 500 17px/1.5 BotemSans; /** Pretendard Medium · 17px · LH 150% · LS -2% */
+  --semantic-body-large: 400 19px/1.5 BotemSans; /** Pretendard Regular · 19px · LH 150% · LS -2% */
+  --semantic-subtext-small: 400 12px/1.35 BotemSans; /** Pretendard Regular · 12px · LH 135% · LS -2% */
+  --semantic-subtext-medium: 400 13px/1.35 BotemSans; /** Pretendard Regular · 13px · LH 135% · LS -2% */
+  --semantic-subtext-medium-strong: 500 13px/1.35 BotemSans; /** Pretendard Medium · 13px · LH 135% · LS -2% */
+  --semantic-subtext-large: 400 15px/1.35 BotemSans; /** Pretendard Regular · 15px · LH 135% · LS -2% */
+  --semantic-label-x-small-weak: 500 13px/1.252 BotemSans; /** Pretendard Medium · 13px · LH 125.2% · LS -2% */
+  --semantic-label-x-small: 600 13px/1.252 BotemSans; /** Pretendard SemiBold · 13px · LH 125.2% · LS -2% */
+  --semantic-label-small-weak: 500 15px/1.252 BotemSans; /** Pretendard Medium · 15px · LH 125.2% · LS -2% */
+  --semantic-label-small: 600 15px/1.252 BotemSans; /** Pretendard SemiBold · 15px · LH 125.2% · LS -2% */
+  --semantic-label-small-strong: 700 15px/1.252 BotemSans; /** Pretendard Bold · 15px · LH 125.2% · LS -2% */
+  --semantic-label-medium-weak: 500 17px/1.252 BotemSans; /** Pretendard Medium · 17px · LH 125.2% · LS -2% */
+  --semantic-label-medium: 600 17px/1.252 BotemSans; /** Pretendard SemiBold · 17px · LH 125.2% · LS -2% */
+  --semantic-label-medium-strong: 700 17px/1.252 BotemSans; /** Pretendard Bold · 17px · LH 125.2% · LS -2% */
+  --semantic-label-large: 600 19px/1.252 BotemSans; /** Pretendard SemiBold · 19px · LH 125.2% · LS -2% */
   --semantic-title-a2-z-x-small-x-weak: 500 17px/1.35 A2Z; /** Pretendard Medium · 17px · LH 135% · LS -2% */
   --semantic-title-a2-z-x-small-weak: 600 17px/1.35 A2Z; /** Pretendard SemiBold · 17px · LH 135% · LS -2% */
   --semantic-title-a2-z-x-small: 700 17px/1.35 A2Z; /** Pretendard Bold · 17px · LH 135% · LS -2% */

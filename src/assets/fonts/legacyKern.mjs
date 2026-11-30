@@ -60,8 +60,8 @@ function checksum(data) {
   return sum;
 }
 
-// sfnt(TTF)의 테이블 목록에 하나를 더해 파일을 다시 조립한다
-function addTable(ttf, tag, data) {
+// sfnt(TTF)의 테이블 하나를 더하거나 바꿔 파일을 다시 조립한다
+export function setTable(ttf, tag, data) {
   const tables = Array.from({ length: ttf.readUInt16BE(4) }, (_, index) => {
     const record = 12 + index * 16;
     const offset = ttf.readUInt32BE(record + 8);
@@ -69,7 +69,7 @@ function addTable(ttf, tag, data) {
       tag: ttf.toString("latin1", record, record + 4),
       data: Buffer.from(ttf.subarray(offset, offset + ttf.readUInt32BE(record + 12))),
     };
-  });
+  }).filter(table => table.tag !== tag);
   tables.push({ tag, data });
   tables.sort((a, b) => (a.tag < b.tag ? -1 : 1));
 
@@ -104,5 +104,5 @@ function addTable(ttf, tag, data) {
 /** ttf에 원본의 kern 쌍을 넣는다. 남은 쌍이 없으면 그대로 돌려준다 */
 export function restoreKern(source, ttf) {
   const pairs = remapKernPairs(source, fontkit.create(ttf));
-  return pairs.length ? addTable(ttf, "kern", buildKernTable(pairs)) : ttf;
+  return pairs.length ? setTable(ttf, "kern", buildKernTable(pairs)) : ttf;
 }

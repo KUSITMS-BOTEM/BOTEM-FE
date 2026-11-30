@@ -97,6 +97,7 @@ describe("handleKakaoLoginClick", () => {
   it.each([
     ["응답 데이터가 없으면", null],
     ["카카오가 아닌 host의 URI면", { loginUri: "https://evil.com/oauth/authorize" }],
+    ["URL로 읽을 수 없는 URI면", { loginUri: "/oauth/authorize" }],
   ])("%s 실패 콜백을 호출한다", (_, data) => {
     const onFail = vi.fn();
 

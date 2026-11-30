@@ -158,7 +158,7 @@ export default function FundingProgressCard({
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={percent}
-                className="whitespace-nowrap [font:900_72px/0.79_Pretendard]">
+                className="whitespace-nowrap [font:900_72px/0.79_var(--font-family-pretendard)]">
                 {percent}%
               </p>
               <p className="px-0.5 [letter-spacing:var(--letter-spacing-default)] [font:var(--semantic-subtext-large)]">
