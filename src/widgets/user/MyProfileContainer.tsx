@@ -10,7 +10,7 @@ import Header from "@/components/Header";
 import List from "@/components/List";
 import Profile from "@/components/Profile";
 import TextButton from "@/components/TextButton";
-import { SLIDE_TRANSITION } from "@/constants/motion";
+import { SLIDE_TRANSITION } from "@/components/effects/PageExitMotion";
 import {
   ALLOWED_PROFILE_IMAGE_TYPES,
   MAX_PROFILE_IMAGE_SIZE_BYTES,

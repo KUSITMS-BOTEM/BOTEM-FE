@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 
 import Button from "@/components/Button";
 import ListHeader from "@/components/ListHeader";
-import { SLIDE_TRANSITION } from "@/constants/motion";
+import { SLIDE_TRANSITION } from "@/components/effects/PageExitMotion";
 import type { FriendFundingResponse } from "@/types/friend/friend";
 import { cn } from "@/utils/cn";
 import FriendFundingItem from "@/widgets/friend/FriendFundingItem";

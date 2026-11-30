@@ -4,9 +4,10 @@ import { type ReactNode } from "react";
 import { motion, MotionConfig } from "framer-motion";
 
 import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
-import { SLIDE_TRANSITION } from "@/constants/motion";
 import type { PageExit, PageExitType } from "@/hooks/usePageExit";
 import { cn } from "@/utils/cn";
+
+export const SLIDE_TRANSITION = { duration: 0.3, ease: "easeOut" } as const;
 
 const EXIT_TARGET: Record<PageExitType, { x: string } | { opacity: number }> = {
   slide: { x: "100%" },

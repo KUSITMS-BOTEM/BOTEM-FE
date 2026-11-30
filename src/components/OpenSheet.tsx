@@ -5,7 +5,7 @@ import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { cn } from "@/utils/cn";
 import SheetHeader from "@/components/SheetHeader";
 import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
-import { SLIDE_TRANSITION } from "@/constants/motion";
+import { SLIDE_TRANSITION } from "@/components/effects/PageExitMotion";
 
 export type OpenSheetProps = {
   open: boolean;
