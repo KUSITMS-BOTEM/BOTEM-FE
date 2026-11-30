@@ -199,6 +199,26 @@ describe("Dialog", () => {
     expect(screen.getByRole("dialog")).toHaveAttribute("open");
   });
 
+  it("onDismiss가 있으면 ESC(cancel 이벤트) 시 onCancel 대신 onDismiss를 호출한다", () => {
+    const handleCancel = vi.fn();
+    const handleDismiss = vi.fn();
+    render(
+      <Dialog
+        open
+        kind="confirm"
+        title="타이틀"
+        onConfirm={vi.fn()}
+        onCancel={handleCancel}
+        onDismiss={handleDismiss}
+      />,
+    );
+
+    fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
+
+    expect(handleDismiss).toHaveBeenCalledTimes(1);
+    expect(handleCancel).not.toHaveBeenCalled();
+  });
+
   it("ESC(cancel 이벤트) 시 confirm은 onCancel을 호출하고 브라우저 기본 닫힘을 막는다", () => {
     const handleConfirm = vi.fn();
     const handleCancel = vi.fn();

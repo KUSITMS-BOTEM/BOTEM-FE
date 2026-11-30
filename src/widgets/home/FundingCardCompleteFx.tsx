@@ -4,9 +4,10 @@ import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { motion, PresenceContext } from "framer-motion";
 import { cn } from "@/utils/cn";
+import Tooltip from "@/components/Tooltip";
+import FundingCardButtonShine from "@/widgets/home/FundingCardButtonShine";
 import {
   BUTTON,
-  BUTTON_SHINE,
   CARD_BURST,
   CARD_IDLE,
   CARD_PRESS,
@@ -16,6 +17,7 @@ import {
   play,
   RIPPLES,
   SPARKLES,
+  TOOLTIP_FLOAT,
   WHITEOUT_FADE,
   type FundingCardFxPhase,
 } from "@/widgets/home/fundingCardFxMotion";
@@ -26,6 +28,8 @@ type FundingCardCompleteFxProps = {
   labelId: string;
   phase: FundingCardFxPhase;
   animate: boolean;
+  // 있으면 공개를 마친 카드로 보고 흔들림·칩 대신 가운데 큰 버튼과 말풍선을 띄운다
+  tooltip?: string;
   onPressEnd: () => void;
   onBurstEnd: () => void;
   children: ReactNode;
@@ -39,6 +43,7 @@ export default function FundingCardCompleteFx({
   labelId,
   phase,
   animate,
+  tooltip,
   onPressEnd,
   onBurstEnd,
   children,
@@ -56,11 +61,12 @@ export default function FundingCardCompleteFx({
         className="bg-semantic-fill-brand pointer-events-none absolute top-3.5 left-3 h-[372px] w-[296px] rounded-3xl blur-[17px]"
       />
       <motion.div
-        {...play(cardPreset, animate)}
+        {...play(cardPreset, animate && !tooltip)}
         onAnimationComplete={phase === "press" ? onPressEnd : undefined}
         className="relative w-full">
         {children}
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-clip rounded-3xl">
+          {tooltip && <div className="bg-semantic-fill-default/50 absolute inset-0" />}
           <div className="bg-semantic-fill-default absolute inset-0 opacity-6" />
           <div className="absolute -top-[150.5px] -left-[322px] flex h-[699px] w-[404px] items-center justify-center">
             <div className="-rotate-25">
@@ -75,34 +81,43 @@ export default function FundingCardCompleteFx({
             className="bg-semantic-fill-default absolute inset-0"
           />
         </div>
-        <div className="pointer-events-none absolute inset-x-0 top-44 flex justify-center">
-          <div className="relative">
-            {RIPPLES.map((ripple, index) => (
-              <motion.div
-                key={index}
-                aria-hidden
-                {...play(ripple, looping)}
-                className="border-semantic-fill-brand absolute -inset-x-1 inset-y-0 rounded-full border-2"
-              />
-            ))}
-            <motion.p
-              id={labelId}
-              {...play(buttonPreset, animate && phase !== "burst")}
-              className="bg-semantic-fill-brand text-semantic-text-on-fill relative flex h-8 items-center overflow-clip rounded-full px-3 [letter-spacing:var(--letter-spacing-default)] whitespace-nowrap [font:var(--semantic-subtext-small)]">
-              {label}
-              <span
-                aria-hidden
-                className="absolute -top-[9.58px] -left-[56.84px] flex h-[39.65px] w-[37.26px] items-center justify-center">
-                <span className="-rotate-20">
-                  <motion.span
-                    {...play(BUTTON_SHINE, looping)}
-                    className="via-semantic-fill-default/55 block h-8 w-7 bg-linear-to-r from-transparent to-transparent"
-                  />
-                </span>
-              </span>
-            </motion.p>
+        {tooltip ? (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div className="relative">
+              <div className="absolute inset-x-0 bottom-full mb-3.5 flex justify-center">
+                <motion.div id={`${labelId}-tooltip`} {...play(TOOLTIP_FLOAT, looping)}>
+                  <Tooltip direction="down">{tooltip}</Tooltip>
+                </motion.div>
+              </div>
+              <p
+                id={labelId}
+                className="bg-semantic-fill-brand text-semantic-text-on-fill relative flex h-12 items-center overflow-clip rounded-full px-4 [letter-spacing:var(--letter-spacing-default)] whitespace-nowrap [font:var(--semantic-label-medium)]">
+                {label}
+                <FundingCardButtonShine active={looping} />
+              </p>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="pointer-events-none absolute inset-x-0 top-44 flex justify-center">
+            <div className="relative">
+              {RIPPLES.map((ripple, index) => (
+                <motion.div
+                  key={index}
+                  aria-hidden
+                  {...play(ripple, looping)}
+                  className="border-semantic-fill-brand absolute -inset-x-1 inset-y-0 rounded-full border-2"
+                />
+              ))}
+              <motion.p
+                id={labelId}
+                {...play(buttonPreset, animate && phase !== "burst")}
+                className="bg-semantic-fill-brand text-semantic-text-on-fill relative flex h-8 items-center overflow-clip rounded-full px-3 [letter-spacing:var(--letter-spacing-default)] whitespace-nowrap [font:var(--semantic-subtext-small)]">
+                {label}
+                <FundingCardButtonShine active={looping} />
+              </motion.p>
+            </div>
+          </div>
+        )}
         {SPARKLES.map(({ position, preset }) => (
           <motion.span
             key={position}

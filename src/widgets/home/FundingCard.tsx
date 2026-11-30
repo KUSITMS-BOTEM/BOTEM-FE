@@ -10,14 +10,18 @@ import ProfileBox, { type ProfileBoxItem } from "@/components/ProfileBox";
 import ProgressBar from "@/widgets/home/ProgressBar";
 import IconLock from "@/assets/icons/icon-lock.svg?react";
 
-export type FundingCardType = "default" | "notification" | "complete" | "earlyComplete" | "open";
+export type FundingCardType =
+  "default" | "notification" | "complete" | "earlyComplete" | "open" | "verify";
 
 const FX_LABEL: Partial<Record<FundingCardType, (pendingCount: number) => string>> = {
   notification: count => `확인 대기 ${count}건을 확인하면 열어볼 수 있어요`,
   complete: () => "다 모였어요. 팡! 열어볼까요?",
   earlyComplete: () => "마감일이 아직 안지났지만 지금 펑! 열까요?",
   open: () => "기간이 만료되었어요.",
+  verify: () => "선물 인증하러가기",
 };
+
+const VERIFY_TOOLTIP = "선물을 구매했나요?";
 
 export type FundingCardProps = {
   type?: FundingCardType;
@@ -68,7 +72,8 @@ export default function FundingCard({
   const fxAnimate = animate && !reduceMotion;
 
   const handleClick = () => {
-    if (!fxLabel || !fxAnimate) return onClick?.();
+    // 이미 펑 공개를 마친 카드라 눌림·폭발 연출 없이 바로 구매 확인으로 넘어간다
+    if (type === "verify" || !fxLabel || !fxAnimate) return onClick?.();
     if (fxPhase !== "idle") return;
     if (type === "complete" || type === "earlyComplete") return setFxPhase("burst");
     if (type === "open") return setFxPhase("press");
@@ -167,6 +172,7 @@ export default function FundingCard({
           labelId={fxLabelId}
           phase={fxPhase}
           animate={fxAnimate && !(fxPaused && fxPhase === "idle")}
+          tooltip={type === "verify" ? VERIFY_TOOLTIP : undefined}
           onPressEnd={() => setFxPhase("idle")}
           onBurstEnd={() => onClick?.()}>
           {card}
@@ -178,7 +184,13 @@ export default function FundingCard({
         <button
           type="button"
           aria-labelledby={titleId}
-          aria-describedby={fxLabel ? fxLabelId : undefined}
+          aria-describedby={
+            type === "verify"
+              ? `${fxLabelId}-tooltip ${fxLabelId}`
+              : fxLabel
+                ? fxLabelId
+                : undefined
+          }
           onClick={handleClick}
           className="focus-visible:ring-semantic-border-strong absolute inset-0 cursor-pointer rounded-3xl focus-visible:ring-2 focus-visible:outline-none"
         />

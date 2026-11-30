@@ -1,6 +1,5 @@
 import { clientApi } from "@/apis/client";
 import type {
-  GiftVerificationBannerResponse,
   GiftVerificationTargetListResponse,
   HomeFundingListResponse,
   HomeNoFundingResponse,
@@ -10,8 +9,6 @@ import type {
 export const homeService = {
   getFundings: () => clientApi.get<HomeFundingListResponse>("/api/home/fundings"),
   getNoFunding: () => clientApi.get<HomeNoFundingResponse>("/api/home/no-funding"),
-  getGiftVerificationBanner: () =>
-    clientApi.get<GiftVerificationBannerResponse>("/api/home/gift-verifications/banner"),
   getGiftVerificationTargets: () =>
     clientApi.get<GiftVerificationTargetListResponse>("/api/home/gift-verifications"),
   getSurpriseReveals: () =>

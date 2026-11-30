@@ -5,8 +5,8 @@ import { renderHook, waitFor } from "@testing-library/react";
 
 import { giftVerificationService } from "@/apis/gift-verification/giftVerificationService";
 import { useCompleteGiftVerificationMutation } from "@/hooks/mutations/gift-verification/useCompleteGiftVerificationMutation";
-import { giftVerificationBannerQueryKey } from "@/hooks/queries/home/useGiftVerificationBannerQuery";
 import { giftVerificationTargetsQueryKey } from "@/hooks/queries/home/useGiftVerificationTargetsQuery";
+import { homeFundingsQueryKey } from "@/hooks/queries/home/useHomeFundingsQuery";
 
 vi.mock("@/apis/gift-verification/giftVerificationService", () => ({
   giftVerificationService: {
@@ -119,7 +119,6 @@ describe("useCompleteGiftVerificationMutation", () => {
     const queryClient = new QueryClient();
     const targetsFn = vi.fn().mockResolvedValue({ pendingCount: 1, targets: [] });
     await queryClient.fetchQuery({ queryKey: giftVerificationTargetsQueryKey, queryFn: targetsFn });
-    queryClient.setQueryData(giftVerificationBannerQueryKey, { visible: true, pendingCount: 1 });
     // 인증 화면처럼 목록을 구독 중인(active) 상태를 만든다 — 기본 무효화라면 이때 바로 다시 받는다
     const unsubscribe = new QueryObserver(queryClient, {
       queryKey: giftVerificationTargetsQueryKey,
@@ -136,20 +135,19 @@ describe("useCompleteGiftVerificationMutation", () => {
     unsubscribe();
     expect(targetsFn).toHaveBeenCalledTimes(1);
     expect(queryClient.getQueryState(giftVerificationTargetsQueryKey)?.isInvalidated).toBe(true);
-    expect(queryClient.getQueryState(giftVerificationBannerQueryKey)?.isInvalidated).toBe(true);
   });
 
-  it("성공 시 홈에 배너가 떠 있으면(업로드 중 닫기로 먼저 돌아온 경우) 배너를 바로 다시 받는다", async () => {
+  it("성공 시 홈 펀딩 카드를 구독 중이면(업로드 중 닫기로 먼저 돌아온 경우) 바로 다시 받아 인증 대기 카드를 뺀다", async () => {
     vi.mocked(giftVerificationService.createImageUploadUrl).mockResolvedValue(uploadUrlResult);
     vi.mocked(giftVerificationService.uploadImage).mockResolvedValue(undefined);
     vi.mocked(giftVerificationService.complete).mockResolvedValue(null);
     const queryClient = new QueryClient();
-    const bannerFn = vi.fn().mockResolvedValue({ visible: true, pendingCount: 1 });
-    await queryClient.fetchQuery({ queryKey: giftVerificationBannerQueryKey, queryFn: bannerFn });
-    // 홈처럼 배너를 구독 중인(active) 상태를 만든다
+    const fundingsFn = vi.fn().mockResolvedValue({ fundingCards: [] });
+    await queryClient.fetchQuery({ queryKey: homeFundingsQueryKey, queryFn: fundingsFn });
+    // 홈처럼 펀딩 카드를 구독 중인(active) 상태를 만든다
     const unsubscribe = new QueryObserver(queryClient, {
-      queryKey: giftVerificationBannerQueryKey,
-      queryFn: bannerFn,
+      queryKey: homeFundingsQueryKey,
+      queryFn: fundingsFn,
       staleTime: Infinity,
     }).subscribe(() => {});
     const wrapper = ({ children }: { children: ReactNode }) =>
@@ -159,7 +157,7 @@ describe("useCompleteGiftVerificationMutation", () => {
     result.current.mutate(variables);
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    await waitFor(() => expect(bannerFn).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(fundingsFn).toHaveBeenCalledTimes(2));
     unsubscribe();
   });
 });
