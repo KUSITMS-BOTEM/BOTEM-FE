@@ -37,5 +37,4 @@ export const FUNDING_DETAIL: FundingDetailResponse = {
   canParticipate: true,
   ownerPreview: false,
   giftVerification: null,
-  thankCard: null,
 };

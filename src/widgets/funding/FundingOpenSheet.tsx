@@ -134,7 +134,6 @@ export default function FundingOpenSheet({
       setSubmitting(false);
       return;
     }
-    // TODO(디자인): 일반 펀딩 개설 완료 화면 Figma가 나오면 FundingOpenCompleteSheet로 교체한다 (docs/todos/funding_open_complete_screen.md)
     router.push("/home");
     // 이동만으로는 이 화면이 언마운트되지 않아 시트가 /home 위에 남으므로 직접 닫는다
     handleClose();

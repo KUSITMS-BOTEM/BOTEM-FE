@@ -572,7 +572,6 @@ export default function FundingDetailView({
           onCancel={cancelAmountConfirm}
           onConfirm={confirmAmount}
         />
-        {/* TODO: 쿠키가 httpOnly라 로그인 여부를 클라이언트에서 못 읽어, 공유 화면에서 로그인해 돌아온 경우(memberIntent)만 회원으로 본다 */}
         <LetterWriteSheet
           key={`letter-${flowKey}`}
           open={isLetterOpen}

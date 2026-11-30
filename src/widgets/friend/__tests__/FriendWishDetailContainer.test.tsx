@@ -97,9 +97,7 @@ describe("FriendWishDetailContainer", () => {
     render(<FriendWishDetailContainer friendId="5" wishId="1" />);
 
     expect(screen.queryByText("모자")).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "친구 몰래 서프라이즈 열기" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "이 상품으로 펀딩 열기" })).not.toBeInTheDocument();
   });
 
   it("위시 상세 조회에 실패하면 안내 문구를 보여주고 다시 시도하면 실패한 조회만 refetch한다", async () => {
@@ -124,16 +122,14 @@ describe("FriendWishDetailContainer", () => {
     expect(notFound).toHaveBeenCalled();
   });
 
-  it("진행 중인 서프라이즈가 있으면 CTA가 '같이 보태기'가 되어 그 펀딩으로 이동한다", async () => {
+  it("진행 중인 서프라이즈가 있어도 같은 CTA로 개설 시트를 연다", async () => {
     mockQuery({ data: profile }, { data: { ...wishDetail, activeSurpriseFundingId: 77 } });
     render(<FriendWishDetailContainer friendId="5" wishId="1" />);
 
-    expect(
-      screen.queryByRole("button", { name: "친구 몰래 서프라이즈 열기" }),
-    ).not.toBeInTheDocument();
-    await userEvent.setup().click(screen.getByRole("button", { name: "같이 보태기" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "이 상품으로 펀딩 열기" }));
 
-    expect(push).toHaveBeenCalledWith("/share/77");
+    expect(await screen.findByText("금액 정보")).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
   });
 
   it("개설 한도에 걸리면 서프라이즈 CTA를 비활성화하고 안내 문구를 보여준다", () => {
@@ -141,17 +137,8 @@ describe("FriendWishDetailContainer", () => {
     mockQuery({ data: profile });
     render(<FriendWishDetailContainer friendId="5" wishId="1" />);
 
-    expect(screen.getByRole("button", { name: "친구 몰래 서프라이즈 열기" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "이 상품으로 펀딩 열기" })).toBeDisabled();
     expect(screen.getByText("펀딩은 최대 5개까지만 열 수 있어요")).toBeInTheDocument();
-  });
-
-  it("개설 한도에 걸려도 '같이 보태기'는 막지 않는다", () => {
-    useHomeFundingsQuery.mockReturnValue({ data: { canOpenFunding: false }, isPending: false });
-    mockQuery({ data: profile }, { data: { ...wishDetail, activeSurpriseFundingId: 77 } });
-    render(<FriendWishDetailContainer friendId="5" wishId="1" />);
-
-    expect(screen.getByRole("button", { name: "같이 보태기" })).toBeEnabled();
-    expect(screen.queryByText("펀딩은 최대 5개까지만 열 수 있어요")).not.toBeInTheDocument();
   });
 
   it("개설 가능 여부를 조회하는 동안에는 서프라이즈 CTA를 비활성화한다", () => {
@@ -159,7 +146,7 @@ describe("FriendWishDetailContainer", () => {
     mockQuery({ data: profile });
     render(<FriendWishDetailContainer friendId="5" wishId="1" />);
 
-    expect(screen.getByRole("button", { name: "친구 몰래 서프라이즈 열기" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "이 상품으로 펀딩 열기" })).toBeDisabled();
   });
 
   it("개설 가능 여부 조회에 실패하면 서프라이즈 CTA를 막지 않는다", () => {
@@ -167,7 +154,7 @@ describe("FriendWishDetailContainer", () => {
     mockQuery({ data: profile });
     render(<FriendWishDetailContainer friendId="5" wishId="1" />);
 
-    expect(screen.getByRole("button", { name: "친구 몰래 서프라이즈 열기" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "이 상품으로 펀딩 열기" })).toBeEnabled();
     expect(screen.queryByText("펀딩은 최대 5개까지만 열 수 있어요")).not.toBeInTheDocument();
   });
 
@@ -180,7 +167,7 @@ describe("FriendWishDetailContainer", () => {
     mockQuery({ data: profile });
     render(<FriendWishDetailContainer friendId="5" wishId="1" />);
 
-    expect(screen.getByRole("button", { name: "친구 몰래 서프라이즈 열기" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "이 상품으로 펀딩 열기" })).toBeEnabled();
     expect(screen.queryByText("펀딩은 최대 5개까지만 열 수 있어요")).not.toBeInTheDocument();
   });
 
@@ -200,7 +187,7 @@ describe("FriendWishDetailContainer", () => {
     expect(screen.getByText("모자")).toBeInTheDocument();
     expect(screen.getByText("429,000원")).toBeInTheDocument();
     expect(screen.getByText("쿠팡 Apple 공식 브랜드관")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "친구 몰래 서프라이즈 열기" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "이 상품으로 펀딩 열기" })).toBeInTheDocument();
   });
 
   it("판매처를 누르면 상품 링크를 새 탭으로 연다", async () => {
@@ -227,9 +214,7 @@ describe("FriendWishDetailContainer", () => {
     mockQuery({ data: profile });
     render(<FriendWishDetailContainer friendId="5" wishId="1" />);
 
-    await userEvent
-      .setup()
-      .click(screen.getByRole("button", { name: "친구 몰래 서프라이즈 열기" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "이 상품으로 펀딩 열기" }));
 
     expect(await screen.findByText("금액 정보")).toBeInTheDocument();
     expect(screen.getByText("목표 금액은 얼마인가요?")).toBeInTheDocument();

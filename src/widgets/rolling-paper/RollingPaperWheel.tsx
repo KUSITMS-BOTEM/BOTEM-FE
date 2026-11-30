@@ -212,7 +212,6 @@ export default function RollingPaperWheel({ letters, voices = [] }: RollingPaper
             />
           ))}
         </motion.div>
-        {/* TODO: 디자이너의 VoicePlayer 컴포넌트가 나오면 분리 예정. 그 전까지는 문구·크기를 하드코딩한다 */}
         <motion.div
           data-testid="voice-player"
           aria-hidden={!showVoicePlayer}

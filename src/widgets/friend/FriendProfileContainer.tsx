@@ -42,9 +42,8 @@ export default function FriendProfileContainer({ friendId }: FriendProfileContai
     isError: isFundingLimitError,
   } = useHomeFundingsQuery();
 
+  // 조회 중에는 버튼을 비활성화한다(FriendWishSection). 조회에 실패하면(재조회 실패로 이전 값이 남아도) 개설 요청의 서버 판정에 맡긴다
   const handleSurpriseOpen = () => {
-    // 조회가 끝나기 전에는 개설 가능 여부를 알 수 없다. 조회에 실패하면(재조회 실패로 이전 값이 남아도) 개설 요청의 서버 판정에 맡긴다
-    if (isFundingLimitPending) return;
     if (!isFundingLimitError && homeFundings?.canOpenFunding === false) setLimitDialogOpen(true);
     else setWishSheetOpen(true);
   };
@@ -96,6 +95,7 @@ export default function FriendProfileContainer({ friendId }: FriendProfileContai
               <FriendWishSection
                 friendId={friendId}
                 wishes={data.wishes}
+                surpriseOpenDisabled={isFundingLimitPending}
                 onSurpriseOpen={handleSurpriseOpen}
               />
               <FriendSurpriseWishSheet

@@ -24,8 +24,8 @@ describe("withSubjectParticle", () => {
     expect(withSubjectParticle(name)).toBe(`${name}가`);
   });
 
-  it.each(["Tom", "Jin7"])("영문·숫자로 끝나는 이름 %s 뒤에는 '가'를 붙인다", name => {
-    expect(withSubjectParticle(name)).toBe(`${name}가`);
+  it("영문으로 끝나는 이름 뒤에는 '가'를 붙인다", () => {
+    expect(withSubjectParticle("Tom")).toBe("Tom가");
   });
 
   it("한글 범위의 처음('가', 받침 없음)과 끝('힣', 받침 있음)을 구분한다", () => {
@@ -62,4 +62,35 @@ describe("withDirectionalParticle", () => {
       expect(withDirectionalParticle(name)).toBe(`${name}로`);
     },
   );
+});
+
+describe("숫자로 끝나는 이름", () => {
+  it.each([
+    ["에어팟 프로 3", "을"],
+    ["Jin7", "을"],
+    ["아이폰 16", "을"],
+    ["갤럭시 S10", "을"],
+    ["WH-1000", "을"],
+    ["버전 0", "을"],
+    ["스위치 2", "를"],
+    ["PS5", "를"],
+    ["XM9", "를"],
+  ])("숫자를 읽는 소리의 받침으로 %s 뒤에 '%s'를 붙인다", (name, particle) => {
+    expect(withObjectParticle(name)).toBe(`${name}${particle}`);
+  });
+
+  it("주격 조사도 같은 기준을 따른다", () => {
+    expect(withSubjectParticle("에어팟 프로 3")).toBe("에어팟 프로 3이");
+    expect(withSubjectParticle("스위치 2")).toBe("스위치 2가");
+  });
+
+  it.each([
+    ["아이폰 17", "로"],
+    ["갤럭시 S8", "로"],
+    ["에어팟 프로 3", "으로"],
+    ["갤럭시 S10", "으로"],
+    ["PS5", "로"],
+  ])("ㄹ 받침(일·칠·팔)은 '로', 그 밖의 받침은 '으로'를 붙인다: %s → '%s'", (name, particle) => {
+    expect(withDirectionalParticle(name)).toBe(`${name}${particle}`);
+  });
 });

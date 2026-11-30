@@ -14,7 +14,7 @@ import { isValidUrl } from "@/utils/isValidUrl";
 import IconClose from "@/assets/icons/icon-close.svg?react";
 
 type FundingGiftProofViewProps = {
-  imageUrl: string;
+  imageUrl: string | null;
   contributorCount: number;
   productName: string;
   isLoggedIn: boolean;
@@ -50,7 +50,7 @@ export default function FundingGiftProofView({
         />
         <div className="flex flex-col gap-4 px-5 pb-6">
           <div className="border-semantic-border-default rounded-xxx-large relative aspect-square w-full overflow-hidden border">
-            {isValidUrl(imageUrl) && (
+            {imageUrl && isValidUrl(imageUrl) && (
               <Image
                 src={imageUrl}
                 alt="선물 도착 인증 사진"
