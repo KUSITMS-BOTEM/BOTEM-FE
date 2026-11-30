@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import ProgressBar from "@/widgets/home/ProgressBar";
+import ProgressBar from "@/components/ProgressBar";
 
 const meta = {
-  title: "Widgets/Main/ProgressBar",
+  title: "Components/ProgressBar",
   component: ProgressBar,
   parameters: {
     layout: "centered",
