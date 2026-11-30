@@ -113,7 +113,12 @@ export default function BotemEditSheet({
         </div>
         {/* 키보드가 올라온 터치 기기에서는 CTA가 키보드 위에 떠 입력을 가리므로 숨긴다 */}
         <BottomCTA className={cn(isTyping && "pointer-coarse:hidden")}>
-          <Button color="brand" size="xlarge" type="submit" disabled={!canSubmit || isPending}>
+          <Button
+            color="brand"
+            size="xlarge"
+            type="submit"
+            disabled={!canSubmit}
+            states={isPending ? "loading" : "default"}>
             확인
           </Button>
         </BottomCTA>

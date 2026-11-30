@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import { useRouter } from "next/navigation";
 
@@ -21,13 +21,17 @@ export default function NameEditContainer({ open = true, onClose }: NameEditCont
   const [nickname, setNickname] = useState("");
   const [synced, setSynced] = useState(false);
   const [prevOpen, setPrevOpen] = useState(open);
-  const isSavingRef = useRef(false);
+  // 저장에 성공해도 시트가 닫히거나 이전 화면으로 바뀌기 전까지 잠가 둔다. 실패하거나 다시 열 때 푼다
+  const [isSaving, setIsSaving] = useState(false);
   const close = onClose ?? (() => router.back());
 
   // 시트는 닫혀도 언마운트되지 않아, 다시 열 때 저장하지 않은 입력을 버리고 현재 프로필로 맞춘다
   if (open !== prevOpen) {
     setPrevOpen(open);
-    if (open) setSynced(false);
+    if (open) {
+      setSynced(false);
+      setIsSaving(false);
+    }
   }
 
   if (profile && !synced) {
@@ -36,14 +40,13 @@ export default function NameEditContainer({ open = true, onClose }: NameEditCont
   }
 
   const handleSave = () => {
-    if (!profile?.birthday || isSavingRef.current) return;
-    isSavingRef.current = true;
+    if (!profile?.birthday || isSaving) return;
+    setIsSaving(true);
     updateProfile(
       { name: nickname.trim(), birthday: profile.birthday },
       {
         onSuccess: close,
-        // 시트는 닫혀도 언마운트되지 않아, 다음에 다시 열었을 때 저장할 수 있게 성공 후에도 잠금을 푼다
-        onSettled: () => (isSavingRef.current = false),
+        onError: () => setIsSaving(false),
       },
     );
   };
@@ -62,7 +65,7 @@ export default function NameEditContainer({ open = true, onClose }: NameEditCont
           size="xlarge"
           // 수정 API가 생일을 필수로 받는다. 온보딩에서 생일을 필수로 받아 실제로는 비어 있지 않다
           disabled={!nickname.trim() || !profile?.birthday}
-          states={isPending ? "loading" : "default"}
+          states={isSaving || isPending ? "loading" : "default"}
           onClick={handleSave}>
           수정 완료
         </Button>

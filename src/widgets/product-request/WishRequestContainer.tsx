@@ -114,9 +114,8 @@ export default function WishRequestContainer() {
           <Button
             color="brand"
             size="xlarge"
-            disabled={
-              !canSubmitWishRequest({ productUrl }) || isUrlInvalid || isLocked || isPending
-            }
+            disabled={!canSubmitWishRequest({ productUrl }) || isUrlInvalid}
+            states={isLocked || isPending ? "loading" : "default"}
             onClick={handleSubmit}>
             요청 보내기
           </Button>

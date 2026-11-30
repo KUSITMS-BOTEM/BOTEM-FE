@@ -35,7 +35,10 @@ export function useContributionFlow({
   const createMessage = useCreateMessageContributionMutation(shareKey);
   const createContribution = useCreateContributionMutation(shareKey);
   const markTransferSent = useMarkTransferSentMutation(shareKey);
-  const isSubmitting = createMessage.isPending || createContribution.isPending;
+  // 제출에 성공해도 완료 화면·송금 안내가 덮기 전까지 잠가 둔다. 실패하거나 플로우를 새로 시작할 때 푼다
+  const [isSubmitLocked, setIsSubmitLocked] = useState(false);
+  const isRequesting = createMessage.isPending || createContribution.isPending;
+  const isSubmitting = isSubmitLocked || isRequesting;
   // 금액 보태기를 저장한 응답. 송금 안내 시트의 계좌와 송금 확인 호출에 쓴다
   const [submitted, setSubmitted] = useState<{
     contributionId: number;
@@ -45,7 +48,7 @@ export function useContributionFlow({
   const requestKeyRef = useRef("");
   // 제출·송금 확인 중에 종료하면 입력이 초기화돼 이후 요청이 빈 비밀번호·이름으로 이어지므로 막는다
   const requestExit = () => {
-    if (!isSubmitting && !markTransferSent.isPending) setIsExitOpen(true);
+    if (!isRequesting && !markTransferSent.isPending) setIsExitOpen(true);
   };
   // 보태기를 마치면 돌아왔을 때 하단이 '내 보탬 확인'이 되도록 이 펀딩의 본인 확인을 기록한다 (회원은 비밀번호가 없다)
   const goToComplete = (password = "") => {
@@ -57,12 +60,14 @@ export function useContributionFlow({
   // 뒤로가기 등으로 플로우를 중간에 떠나 남은 값이 있으면 비우고 시작한다
   const startMessage = () => {
     reset();
+    setIsSubmitLocked(false);
     requestKeyRef.current = crypto.randomUUID();
     setIsMessageOnly(true);
     setIsLetterOpen(true);
   };
   const startContribute = () => {
     reset();
+    setIsSubmitLocked(false);
     setIsMessageOnly(false);
     setIsContributeOpen(true);
   };
@@ -84,8 +89,10 @@ export function useContributionFlow({
     const variables = { letter, requestKey: requestKeyRef.current, guestPassword: password };
     // 이름이 겹치면 비밀번호 시트를 닫아 편지 시트에서 이름을 고치게 한다
     const onError = (error: Error) => {
+      setIsSubmitLocked(false);
       if (error instanceof ApiError && error.code === "FUNDING_032") setIsPasswordOpen(false);
     };
+    setIsSubmitLocked(true);
     if (isMessageOnly) {
       createMessage.mutate(variables, { onSuccess: () => goToComplete(password), onError });
       return;
@@ -95,7 +102,7 @@ export function useContributionFlow({
       {
         onSuccess: response => {
           // 계좌 없이는 송금 안내를 열 수 없다
-          if (!response) return;
+          if (!response) return setIsSubmitLocked(false);
           const { contributionId, payoutAccount } = response;
           setSubmitted({
             contributionId,
@@ -128,6 +135,7 @@ export function useContributionFlow({
     setIsMemberGuideOpen(false);
     setPendingAmount(null);
     reset();
+    setIsSubmitLocked(false);
     setFlowKey(key => key + 1);
   };
 

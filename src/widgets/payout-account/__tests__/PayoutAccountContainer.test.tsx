@@ -76,12 +76,41 @@ describe("PayoutAccountContainer", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "시작하기" }));
 
-    expect(completeOnboarding).toHaveBeenCalledWith({
-      name: "보탬이",
-      birthday: "01-01",
-      bank: "TOSS_BANK",
-      accountNumber: "100159014821",
-    });
+    expect(completeOnboarding).toHaveBeenCalledWith(
+      {
+        name: "보탬이",
+        birthday: "01-01",
+        bank: "TOSS_BANK",
+        accountNumber: "100159014821",
+      },
+      { onError: expect.any(Function) },
+    );
+  });
+
+  it("성공해 화면이 바뀌기 전까지 잠금을 유지해 요청이 한 번만 나간다", async () => {
+    render(<PayoutAccountContainer />);
+    await fillAccount();
+    const startButton = screen.getByRole("button", { name: "시작하기" });
+
+    await userEvent.click(startButton);
+    await userEvent.click(startButton);
+
+    expect(completeOnboarding).toHaveBeenCalledTimes(1);
+    expect(startButton).toBeDisabled();
+    expect(startButton).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("button", { name: "이전" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "뒤로 가기" })).toBeDisabled();
+  });
+
+  it("온보딩에 실패하면 잠금을 푼다", async () => {
+    completeOnboarding.mockImplementationOnce((_body, options) => options.onError());
+    render(<PayoutAccountContainer />);
+    await fillAccount();
+
+    await userEvent.click(screen.getByRole("button", { name: "시작하기" }));
+
+    expect(screen.getByRole("button", { name: "시작하기" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "이전" })).toBeEnabled();
   });
 
   it("가입 흐름에 닉네임이 없으면 에러를 알리고 처음으로 돌려보낸다", async () => {

@@ -5,7 +5,7 @@ import WishCard from "@/widgets/wish/WishCard";
 import SampleProduct from "@/assets/images/samples/sample-product.png";
 
 const meta = {
-  title: "Widgets/Main/WishCard",
+  title: "Widgets/Home/WishCard",
   component: WishCard,
   parameters: {
     layout: "centered",

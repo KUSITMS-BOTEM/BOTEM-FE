@@ -9,6 +9,16 @@ import { useKakaoLoginMutation } from "@/hooks/mutations/auth/useKakaoLoginMutat
 
 import { handleKakaoCallback, redirectToLandingAfterFailure } from "@/utils/auth/kakaoCallback";
 
+const loadingView = (
+  <div
+    role="status"
+    aria-live="polite"
+    className="bg-semantic-background-dim fixed inset-0 flex items-center justify-center">
+    <LoadingAnimation size="large" color="white" />
+    <span className="sr-only">로그인 처리 중입니다</span>
+  </div>
+);
+
 function CallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -26,23 +36,17 @@ function CallbackContent() {
       return;
     }
 
+    // 로그인 응답을 기다리는 동안 신규 유저 화면을 미리 받는다. /home은 로그인 전에 받으면 proxy의 리다이렉트가 캐시될 수 있어 제외한다
+    router.prefetch("/auth/profile-check");
     handleKakaoCallback(code, searchParams.get("state"), mutate, router);
   }, [searchParams, mutate, router]);
 
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="bg-semantic-background-dim fixed inset-0 flex items-center justify-center">
-      <LoadingAnimation size="large" color="white" />
-      <span className="sr-only">로그인 처리 중입니다</span>
-    </div>
-  );
+  return loadingView;
 }
 
 export default function CallbackContainer() {
   return (
-    <Suspense>
+    <Suspense fallback={loadingView}>
       <CallbackContent />
     </Suspense>
   );

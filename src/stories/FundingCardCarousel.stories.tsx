@@ -17,7 +17,7 @@ const baseCard: Omit<FundingCardData, "id"> = {
 };
 
 const meta = {
-  title: "Widgets/Main/FundingCardCarousel",
+  title: "Widgets/Home/FundingCardCarousel",
   component: FundingCardCarousel,
   parameters: {
     layout: "centered",
