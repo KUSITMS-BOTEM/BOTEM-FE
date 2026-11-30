@@ -1,6 +1,6 @@
 import { setupServer } from "msw/node";
 
-import { createHomeHandlers } from "../homeService.msw";
+import { createHomeHandlers, MOCK_HOME_SCENARIO_COOKIE } from "../homeService.msw";
 
 describe("homeHandlers", () => {
   const server = setupServer(...createHomeHandlers("CLOSED_OPEN"));
@@ -47,6 +47,20 @@ describe("homeHandlers", () => {
     expect(body.data.fundingCards.map((card: { fundingId: number }) => card.fundingId)).toEqual([
       12, 13, 20, 21, 14, 15, 16, 17, 18, 19, 22, 23,
     ]);
+  });
+
+  it("시나리오 쿠키가 있으면 기본 시나리오 대신 쿠키의 시나리오로 응답한다", async () => {
+    document.cookie = `${MOCK_HOME_SCENARIO_COOKIE}=EMPTY; path=/`;
+
+    try {
+      const fundings = await (await fetch("http://localhost/api/home/fundings")).json();
+      const noFunding = await fetch("http://localhost/api/home/no-funding");
+
+      expect(fundings.data.fundingCards).toEqual([]);
+      expect(noFunding.status).toBe(200);
+    } finally {
+      document.cookie = `${MOCK_HOME_SCENARIO_COOKIE}=; path=/; max-age=0`;
+    }
   });
 
   it("펀딩이 있으면 GET /api/home/no-funding은 409와 HOME_001을 반환한다", async () => {
