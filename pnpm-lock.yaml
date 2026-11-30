@@ -141,6 +141,9 @@ importers:
       fontkit:
         specifier: ^2.0.4
         version: 2.0.4
+      fontverter:
+        specifier: ^2.1.0
+        version: 2.1.0
       husky:
         specifier: ^9.1.7
         version: 9.1.7
