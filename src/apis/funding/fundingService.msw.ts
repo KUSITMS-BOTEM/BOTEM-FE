@@ -520,7 +520,11 @@ const getMockOwnerFundingDetail = (fundingId: number): OwnerFundingDetailRespons
 
   const progress = getMockContributionProgress(fundingId);
   const confirmedPercentage = card.confirmedPercentage + progress.confirmedAddedPercentage;
-  const isClosed = card.cardType === "CLOSED_UNOPENED";
+  // 서프라이즈는 마감 뒤에도 홈 카드가 IN_PROGRESS라 단계로 마감 여부를 본다
+  const isClosed =
+    card.cardType === "CLOSED_UNOPENED" ||
+    (card.surpriseStage !== undefined && card.surpriseStage !== "IN_PROGRESS");
+  const remainingDays = isClosed ? null : card.remainingDays;
   const previewRows: OwnerFundingParticipantResponse[] = card.participantPreviews.map(
     (preview, index) => ({
       contributionId: fundingId * 100 + index,
@@ -571,9 +575,9 @@ const getMockOwnerFundingDetail = (fundingId: number): OwnerFundingDetailRespons
     productChanged: false,
     productChangedAt: null,
     targetAmount: card.targetAmount,
-    deadline: toMockDeadline(card.remainingDays),
+    deadline: toMockDeadline(remainingDays),
     revealAt: card.fundingType === "SURPRISE" ? "2026-12-25T00:00:00" : null,
-    remainingDays: card.remainingDays,
+    remainingDays,
     confirmedPercentage,
     pendingPercentage: progress.pendingPercentage,
     pendingContributionCount: progress.pendingContributionCount,

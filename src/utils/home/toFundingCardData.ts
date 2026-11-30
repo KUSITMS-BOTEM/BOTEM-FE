@@ -17,10 +17,14 @@ const TARGET_PERCENTAGE = 100;
 const isTargetReached = (card: HomeFundingCardResponse) =>
   card.confirmedPercentage >= TARGET_PERCENTAGE;
 
+export const isClosedSurprise = (card: HomeFundingCardResponse) =>
+  card.surpriseStage === "GIFT_PREPARING" || card.surpriseStage === "GIFT_PREPARED";
+
 // 서프라이즈는 생일 펀딩의 earlyOpenable·팡 열기를 쓰지 않는다.
 // 진행 중 목표를 채우면 지금 선물할지 묻고, 마감 뒤 선물 준비 전이면 칩으로 다음 할 일을 알린다. 준비를 마쳤으면 칩 없이 배지만 둔다
+// 서버는 공개 전 서프라이즈를 마감 뒤에도 cardType IN_PROGRESS로 내려주므로 마감 여부는 surpriseStage로 본다
 function toSurpriseCardType(card: HomeFundingCardResponse): FundingCardType {
-  if (card.cardType === "IN_PROGRESS") {
+  if (card.surpriseStage === "IN_PROGRESS") {
     return isTargetReached(card) && card.pendingContributionCount === 0
       ? "earlyComplete"
       : "default";
@@ -33,10 +37,10 @@ function toSurpriseCardType(card: HomeFundingCardResponse): FundingCardType {
 function toSurpriseFxLabel(card: HomeFundingCardResponse): string | undefined {
   if (card.surpriseStage === "GIFT_PREPARED") return undefined;
   const pending = card.pendingContributionCount;
-  if (card.cardType === "IN_PROGRESS") {
+  if (card.surpriseStage === "IN_PROGRESS") {
     return isTargetReached(card) && pending === 0 ? "다 모였어요. 선물을 준비할까요?" : undefined;
   }
-  if (card.cardType !== "CLOSED_UNOPENED") return undefined;
+  if (card.surpriseStage !== "GIFT_PREPARING") return undefined;
   if (isTargetReached(card)) {
     return pending > 0
       ? `확인 대기 ${pending}건을 확인하면 열어볼 수 있어요`
@@ -78,7 +82,8 @@ export function toFundingCardData(
     productName: card.productName,
     productImageUrl: card.productImageUrl,
     progress: Math.min(100, card.confirmedPercentage),
-    dDay: card.remainingDays,
+    // 마감된 서프라이즈도 서버는 공개일까지 남은 일수를 내려주지만 카드에는 마감으로 보인다
+    dDay: isClosedSurprise(card) ? null : card.remainingDays,
     targetAmount: card.targetAmount,
     participants: card.participantPreviews.map(toParticipant),
     extraParticipantCount: Math.max(card.participantCount - card.participantPreviews.length, 0),
