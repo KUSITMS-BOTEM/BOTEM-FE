@@ -78,7 +78,10 @@ export function toFundingCardData(
   return {
     id: card.fundingId,
     type,
-    title: `${nickname}님의 펀딩`,
+    title:
+      card.fundingType === "SURPRISE" && card.recipientName
+        ? `${card.recipientName}의 서프라이즈 펀딩`
+        : `${nickname}님의 펀딩`,
     productName: card.productName,
     productImageUrl: card.productImageUrl,
     progress: Math.min(100, card.confirmedPercentage),

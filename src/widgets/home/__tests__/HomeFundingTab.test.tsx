@@ -515,7 +515,7 @@ describe("HomeFundingTab", () => {
       });
 
       renderTab();
-      await userEvent.click(screen.getByRole("button", { name: "지유님의 펀딩" }));
+      await userEvent.click(screen.getByRole("button", { name: "하린의 서프라이즈 펀딩" }));
 
       expect(push).toHaveBeenCalledWith("/funding/42/surprise-gift");
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -528,7 +528,7 @@ describe("HomeFundingTab", () => {
       });
 
       renderTab();
-      await userEvent.click(screen.getByRole("button", { name: "지유님의 펀딩" }));
+      await userEvent.click(screen.getByRole("button", { name: "하린의 서프라이즈 펀딩" }));
 
       expect(screen.getByRole("alertdialog")).toHaveTextContent("지금 보낼까요 42");
       expect(push).not.toHaveBeenCalled();
@@ -540,7 +540,7 @@ describe("HomeFundingTab", () => {
       });
 
       renderTab();
-      await userEvent.click(screen.getByRole("button", { name: "지유님의 펀딩" }));
+      await userEvent.click(screen.getByRole("button", { name: "하린의 서프라이즈 펀딩" }));
 
       expect(push).toHaveBeenCalledWith("/funding/42");
       expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
@@ -554,7 +554,7 @@ describe("HomeFundingTab", () => {
       });
 
       renderTab();
-      await userEvent.click(screen.getByRole("button", { name: "지유님의 펀딩" }));
+      await userEvent.click(screen.getByRole("button", { name: "하린의 서프라이즈 펀딩" }));
       await userEvent.click(screen.getByRole("button", { name: "선물 준비하기" }));
 
       expect(push).toHaveBeenCalledWith("/funding/42/surprise-gift");
