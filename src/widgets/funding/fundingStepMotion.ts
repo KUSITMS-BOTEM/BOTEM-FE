@@ -1,4 +1,4 @@
-// 시트가 이미 떠 있는 상태에서 빈 화면 → Title → 입력 영역 순서로 나타난다 (AddWishBottomSheet 모션 기준)
+// 시트가 이미 떠 있는 상태에서 빈 화면 → Title → 입력 영역 순서로 나타난다
 export const EASE_STANDARD = [0.2, 0, 0, 1] as const;
 export const TITLE_TRANSITION = { delay: 0.15, duration: 0.45, ease: EASE_STANDARD };
 export const FIELD_TRANSITION = { delay: 0.4, duration: 0.4, ease: EASE_STANDARD };
