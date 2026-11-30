@@ -13,7 +13,8 @@
       ],
       "numberOfRuns": 2,
       "settings": {
-        "extraHeaders": "{\"Cookie\":\"isLoggedIn=true\"}"
+        "extraHeaders": "{\"Cookie\":\"isLoggedIn=true\"}",
+        "throttling": { "cpuSlowdownMultiplier": 1.1 }
       }
     },
     "assert": {
