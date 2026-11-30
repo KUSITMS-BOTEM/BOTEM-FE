@@ -2,12 +2,20 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { useSendThankCardMutation } from "@/hooks/mutations/contribution/useSendThankCardMutation";
+import { useUpdateThankCardMutation } from "@/hooks/mutations/contribution/useUpdateThankCardMutation";
+import { useSentThankCardQuery } from "@/hooks/queries/contribution/useSentThankCardQuery";
 import { ApiError } from "@/types/api";
 import { saveNodeAsImage } from "@/utils/saveNodeAsImage";
 import ThankCardSheet from "@/widgets/funding/ThankCardSheet";
 
 vi.mock("@/hooks/mutations/contribution/useSendThankCardMutation", () => ({
   useSendThankCardMutation: vi.fn(),
+}));
+vi.mock("@/hooks/mutations/contribution/useUpdateThankCardMutation", () => ({
+  useUpdateThankCardMutation: vi.fn(),
+}));
+vi.mock("@/hooks/queries/contribution/useSentThankCardQuery", () => ({
+  useSentThankCardQuery: vi.fn(),
 }));
 vi.mock("@/utils/saveNodeAsImage", () => ({ saveNodeAsImage: vi.fn() }));
 // 미리 만들기는 usePreparedImageSave 테스트가 맡는다. 여기선 어떤 노드·파일명으로 저장하는지만 본다
@@ -20,6 +28,8 @@ vi.mock("@/hooks/usePreparedImageSave", async () => {
 });
 
 const mutate = vi.fn();
+const updateMutate = vi.fn();
+const refetch = vi.fn();
 let isPending = false;
 
 const mockMutation = () => {
@@ -27,7 +37,23 @@ const mockMutation = () => {
     mutate,
     isPending,
   } as unknown as ReturnType<typeof useSendThankCardMutation>);
+  vi.mocked(useUpdateThankCardMutation).mockReturnValue({
+    mutate: updateMutate,
+    isPending: false,
+  } as unknown as ReturnType<typeof useUpdateThankCardMutation>);
 };
+
+const mockSentCard = (state: {
+  data?: { message: string; paperColor: string };
+  isError?: boolean;
+  isFetching?: boolean;
+}) =>
+  vi.mocked(useSentThankCardQuery).mockReturnValue({
+    data: state.data,
+    isError: state.isError ?? false,
+    isFetching: state.isFetching ?? false,
+    refetch,
+  } as unknown as ReturnType<typeof useSentThankCardQuery>);
 
 const buildSheet = (props: Partial<React.ComponentProps<typeof ThankCardSheet>> = {}) => (
   <ThankCardSheet
@@ -35,6 +61,7 @@ const buildSheet = (props: Partial<React.ComponentProps<typeof ThankCardSheet>> 
     fundingId={5}
     contributionId={31}
     recipientName="하린이"
+    thankCardSent={false}
     onClose={props.onClose ?? vi.fn()}
     onDepositUnconfirmed={props.onDepositUnconfirmed ?? vi.fn()}
     {...props}
@@ -64,8 +91,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   // clearAllMocks는 구현을 지우지 않아 성공 케이스의 mockImplementation이 다음 테스트로 새어 나간다
   mutate.mockReset();
+  updateMutate.mockReset();
   isPending = false;
   mockMutation();
+  mockSentCard({});
 });
 
 describe("ThankCardSheet 작성 단계", () => {
@@ -345,5 +374,74 @@ describe("ThankCardSheet 완료 단계", () => {
     failShare();
 
     await waitFor(() => expect(shareButton()).toBeEnabled());
+  });
+});
+
+describe("ThankCardSheet 이미 보낸 카드 수정", () => {
+  const SENT_CARD = { message: "덕분에 행복했어", paperColor: "PINK" };
+
+  it("보낸 카드를 불러오는 동안 스켈레톤을 보여준다", () => {
+    renderSheet({ thankCardSent: true });
+
+    expect(
+      screen.getByRole("status", { name: "보낸 감사 카드를 불러오는 중" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "감사 카드 내용" })).not.toBeInTheDocument();
+  });
+
+  it("불러오지 못하면 안내와 다시 시도 버튼을 보여주고 누르면 다시 조회한다", async () => {
+    mockSentCard({ isError: true });
+    renderSheet({ thankCardSent: true });
+
+    expect(screen.getByText("보낸 감사 카드를 불러오지 못했어요")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "다시 시도" }));
+
+    expect(refetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("다시 시도로 불러오는 중에는 에러 안내 대신 스켈레톤을 보여준다", () => {
+    mockSentCard({ isError: true, isFetching: true });
+    renderSheet({ thankCardSent: true });
+
+    expect(
+      screen.getByRole("status", { name: "보낸 감사 카드를 불러오는 중" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("보낸 감사 카드를 불러오지 못했어요")).not.toBeInTheDocument();
+  });
+
+  it("보낸 메시지와 편지지 색으로 채워 보여주고 버튼은 '수정하기'다", () => {
+    mockSentCard({ data: SENT_CARD });
+    renderSheet({ thankCardSent: true });
+
+    expect(textarea()).toHaveValue("덕분에 행복했어");
+    expect(screen.getByRole("button", { name: "핑크" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "수정하기" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "보내기" })).not.toBeInTheDocument();
+  });
+
+  it("수정하기를 누르면 보내기가 아닌 수정 요청을 보낸다", async () => {
+    mockSentCard({ data: SENT_CARD });
+    renderSheet({ thankCardSent: true });
+
+    await userEvent.click(screen.getByRole("button", { name: "파랑" }));
+    await userEvent.type(textarea(), "!");
+    await userEvent.click(screen.getByRole("button", { name: "수정하기" }));
+
+    expect(mutate).not.toHaveBeenCalled();
+    expect(updateMutate).toHaveBeenCalledWith(
+      { fundingId: 5, contributionId: 31, message: "덕분에 행복했어!", paperColor: "BLUE" },
+      expect.anything(),
+    );
+  });
+
+  it("수정에 성공하면 수정 완료 화면을 보여준다", async () => {
+    updateMutate.mockImplementation((_vars, options) => options.onSuccess());
+    mockSentCard({ data: SENT_CARD });
+    renderSheet({ thankCardSent: true });
+
+    await userEvent.click(screen.getByRole("button", { name: "수정하기" }));
+
+    expect(screen.getByText(/하린이에게\s*보낸 감사 카드를 수정했어요/)).toBeInTheDocument();
+    expect(shareButton()).toBeInTheDocument();
   });
 });
