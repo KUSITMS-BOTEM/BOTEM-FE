@@ -8,21 +8,25 @@ import { useHomeFundingsQuery } from "@/hooks/queries/home/useHomeFundingsQuery"
 import { useHomeNoFundingQuery } from "@/hooks/queries/home/useHomeNoFundingQuery";
 import { useHomeSurpriseRevealsQuery } from "@/hooks/queries/home/useHomeSurpriseRevealsQuery";
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
+import { useImagesReady } from "@/hooks/useImagesReady";
 import type { BottomSheetEnterTransition } from "@/components/BottomSheet";
 import Title from "@/components/Title";
 import { isClosedSurprise, toFundingCardData } from "@/utils/home/toFundingCardData";
+import { isValidUrl } from "@/utils/isValidUrl";
 import { getDisplayName } from "@/utils/user/getDisplayName";
-import GiftPurchaseCheckDialog from "@/widgets/home/GiftPurchaseCheckDialog";
 import HomeEmptyView from "@/widgets/home/HomeEmptyView";
 import FundingCardCarousel from "@/widgets/home/FundingCardCarousel";
 import HomeLoadError from "@/widgets/home/HomeLoadError";
 import HomeWishRecommendation from "@/widgets/home/HomeWishRecommendation";
 import DepositConfirmSheet from "@/widgets/funding/DepositConfirmSheet";
+import GiftPurchaseCheckDialog from "@/widgets/home/GiftPurchaseCheckDialog";
 import SurpriseRevealBanner from "@/widgets/home/SurpriseRevealBanner";
 import SurpriseSendNowDialog from "@/widgets/home/SurpriseSendNowDialog";
+import HomeFundingTabSkeleton from "@/widgets/home/skeleton/HomeFundingTabSkeleton";
 import type { HomeWishCardResponse } from "@/types/home/home";
 
 const REVEAL_PREFETCH_TIMEOUT_MS = 1500;
+const IMAGE_WAIT_TIMEOUT_MS = 3000;
 // Pending 카드 탭 전환 스펙: 카드 눌림(0–0.32s)이 먼저 보이도록 딤(0.25–0.6s)·시트(0.28–0.85s, 오버슈트 없음) 진입을 늦춘다
 const PENDING_SHEET_ENTER: BottomSheetEnterTransition = {
   dim: { delay: 0.25, duration: 0.35, ease: [0.4, 0, 0.2, 1] },
@@ -37,7 +41,8 @@ type HomeFundingTabProps = {
 type PurchaseCheck = { fundingId: number; productName: string };
 
 export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFundingTabProps) {
-  const { data: profile } = useMyProfileQuery();
+  const profileQuery = useMyProfileQuery();
+  const profile = profileQuery.data;
   const fundingsQuery = useHomeFundingsQuery();
   const fundingCards = fundingsQuery.data?.fundingCards;
   // 공개 카드는 실패해도 홈을 막지 않고 배너만 생략한다 (훅에서 전역 에러 토스트도 끈다)
@@ -48,6 +53,16 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
   const noFundingQuery = useHomeNoFundingQuery({ enabled: hasNoFunding });
   const fundingsFailed = fundingsQuery.isError && !fundingCards;
   const noFundingFailed = hasNoFunding && noFundingQuery.isError && !noFundingQuery.data;
+  // 프로필(닉네임)은 펀딩 카드 문구에만 쓰여, 카드가 있을 때만 실패를 화면에 드러낸다
+  const profileFailed = !!fundingCards?.length && profileQuery.isError && !profile;
+  // 첫 화면의 가장 큰 사진(첫 카드 또는 첫 추천 위시)만 받은 뒤 스켈레톤을 내린다.
+  // 참여자 프로필·옆 카드까지 기다리면 LCP가 그만큼 늦어진다 (Lighthouse MSW 빌드 측정)
+  const leadImageUrl =
+    fundingCards?.[0]?.productImageUrl ?? noFundingQuery.data?.wishes.content[0]?.productImageUrl;
+  const imagesReady = useImagesReady(
+    leadImageUrl && isValidUrl(leadImageUrl) ? [leadImageUrl] : [],
+    IMAGE_WAIT_TIMEOUT_MS,
+  );
   const router = useRouter();
   const queryClient = useQueryClient();
   const [sheetFundingId, setSheetFundingId] = useState<number | null>(null);
@@ -64,9 +79,19 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
     };
   }, []);
 
-  if (fundingsFailed || noFundingFailed) {
-    const handleRetry = () => (fundingsFailed ? fundingsQuery.refetch() : noFundingQuery.refetch());
-    return <HomeLoadError message="홈 정보를 불러오지 못했어요" onRetry={handleRetry} />;
+  if (fundingsFailed || noFundingFailed || profileFailed) {
+    const failedQuery = fundingsFailed
+      ? fundingsQuery
+      : noFundingFailed
+        ? noFundingQuery
+        : profileQuery;
+    return (
+      <HomeLoadError
+        message="홈 정보를 불러오지 못했어요"
+        onRetry={() => failedQuery.refetch()}
+        isRetrying={failedQuery.isFetching}
+      />
+    );
   }
 
   // 결과 화면에 로딩 상태가 끼지 않도록 데이터를 받아 둔 뒤 이동한다 (실패 시 결과 화면의 재시도 UI에 맡긴다)
@@ -95,7 +120,7 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
     ) : null;
 
   if (fundingCards && fundingCards.length > 0) {
-    if (!profile) return null;
+    if (!profile || !imagesReady) return <HomeFundingTabSkeleton />;
     // 마감된 카드 응답엔 마감일이 없어 정렬은 서버에 맡기고 받은 순서 그대로 보여준다
     const cards = fundingCards.map(card => {
       const data = toFundingCardData(card, getDisplayName(profile));
@@ -164,7 +189,7 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
   }
 
   const noFunding = noFundingQuery.data;
-  if (!noFunding) return null;
+  if (!noFunding || !imagesReady) return <HomeFundingTabSkeleton />;
   if (noFunding.state === "EMPTY") return <HomeEmptyView onAddWish={onAddWish} banner={banner} />;
   return (
     <HomeWishRecommendation

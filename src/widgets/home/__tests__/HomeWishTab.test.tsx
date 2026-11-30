@@ -229,6 +229,22 @@ describe("HomeWishTab", () => {
     expect(screen.queryByRole("button", { name: "다시 시도" })).not.toBeInTheDocument();
   });
 
+  it("프로필 조회가 실패하면 다시 시도로 프로필을 다시 요청한다", async () => {
+    const profileRefetch = vi.fn();
+    vi.mocked(useMyProfileQuery).mockReturnValue({
+      data: undefined,
+      isError: true,
+      refetch: profileRefetch,
+    } as unknown as ReturnType<typeof useMyProfileQuery>);
+    mockWishes({ content: [makeWish(1, "AVAILABLE")] });
+
+    render(<HomeWishTab onAddWish={vi.fn()} />);
+    await userEvent.click(screen.getByRole("button", { name: "다시 시도" }));
+
+    expect(profileRefetch).toHaveBeenCalledTimes(1);
+    expect(refetch).not.toHaveBeenCalled();
+  });
+
   it("조회가 실패하면 다시 시도로 위시를 다시 요청한다", async () => {
     mockWishes({ isError: true });
 

@@ -6,9 +6,11 @@ import ToastMessage from "@/components/ToastMessage";
 import { useHomeFundingsQuery } from "@/hooks/queries/home/useHomeFundingsQuery";
 import { useHomeWishesQuery } from "@/hooks/queries/wish/useHomeWishesQuery";
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
+import { useImagesReady } from "@/hooks/useImagesReady";
 import { useShareLink } from "@/hooks/useShareLink";
 import { cn } from "@/utils/cn";
 import { isClosedSurprise } from "@/utils/home/toFundingCardData";
+import { isValidUrl } from "@/utils/isValidUrl";
 import { getDisplayName } from "@/utils/user/getDisplayName";
 import HomeEmptyView from "@/widgets/home/HomeEmptyView";
 import HomeLoadError from "@/widgets/home/HomeLoadError";
@@ -16,17 +18,21 @@ import HomeWishTabSkeleton from "@/widgets/home/skeleton/HomeWishTabSkeleton";
 import WishCard from "@/widgets/wish/WishCard";
 import IconLink from "@/assets/icons/icon-link.svg?react";
 
+const IMAGE_WAIT_TIMEOUT_MS = 3000;
+
 type HomeWishTabProps = {
   onAddWish: () => void;
 };
 
 export default function HomeWishTab({ onAddWish }: HomeWishTabProps) {
-  const { data: profile } = useMyProfileQuery();
+  const profileQuery = useMyProfileQuery();
+  const profile = profileQuery.data;
   const { data: homeFundings } = useHomeFundingsQuery();
   const { toast, copyLink } = useShareLink();
   const {
     data,
     isError,
+    isFetching,
     refetch,
     fetchNextPage,
     hasNextPage,
@@ -34,6 +40,13 @@ export default function HomeWishTab({ onAddWish }: HomeWishTabProps) {
     isFetchNextPageError,
   } = useHomeWishesQuery();
   const wishes = data?.pages.flatMap(page => page?.content ?? []) ?? [];
+  // 더 보기로 붙는 페이지는 기다리지 않고, 첫 페이지 사진을 받은 뒤 스켈레톤을 내린다
+  const imagesReady = useImagesReady(
+    (data?.pages[0]?.content ?? [])
+      .map(wish => wish.productImageUrl)
+      .filter(url => !!url && isValidUrl(url)),
+    IMAGE_WAIT_TIMEOUT_MS,
+  );
   // 위시의 FUNDING status는 마감한 펀딩도 포함하므로(완료·취소 전까지) 진행 중 여부는 홈 펀딩 카드로 판정한다
   // 마감된 서프라이즈도 cardType이 IN_PROGRESS로 오므로 단계로 걸러낸다
   const inProgressFundingIds =
@@ -42,8 +55,23 @@ export default function HomeWishTab({ onAddWish }: HomeWishTabProps) {
       .map(card => card.fundingId) ?? [];
 
   if (isError && !data)
-    return <HomeLoadError message="위시를 불러오지 못했어요" onRetry={() => refetch()} />;
-  if (!data || !profile) return <HomeWishTabSkeleton />;
+    return (
+      <HomeLoadError
+        message="위시를 불러오지 못했어요"
+        onRetry={() => refetch()}
+        isRetrying={isFetching}
+      />
+    );
+  // 제목의 닉네임이 프로필에서 오므로, 프로필이 실패하면 스켈레톤에 머물지 않고 재시도를 연다
+  if (profileQuery.isError && !profile)
+    return (
+      <HomeLoadError
+        message="위시를 불러오지 못했어요"
+        onRetry={() => profileQuery.refetch()}
+        isRetrying={profileQuery.isFetching}
+      />
+    );
+  if (!data || !profile || !imagesReady) return <HomeWishTabSkeleton />;
   if (wishes.length === 0) return <HomeEmptyView onAddWish={onAddWish} />;
 
   return (
