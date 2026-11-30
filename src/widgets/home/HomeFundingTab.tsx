@@ -9,11 +9,12 @@ import { useHomeNoFundingQuery } from "@/hooks/queries/home/useHomeNoFundingQuer
 import { useHomeSurpriseRevealsQuery } from "@/hooks/queries/home/useHomeSurpriseRevealsQuery";
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
 import type { BottomSheetEnterTransition } from "@/components/BottomSheet";
+import Title from "@/components/Title";
 import { toFundingCardData } from "@/utils/home/toFundingCardData";
 import { getDisplayName } from "@/utils/user/getDisplayName";
 import GiftPurchaseCheckDialog from "@/widgets/home/GiftPurchaseCheckDialog";
 import HomeEmptyView from "@/widgets/home/HomeEmptyView";
-import HomeFundingView from "@/widgets/home/HomeFundingView";
+import FundingCardCarousel from "@/widgets/home/FundingCardCarousel";
 import HomeLoadError from "@/widgets/home/HomeLoadError";
 import HomeWishRecommendation from "@/widgets/home/HomeWishRecommendation";
 import DepositConfirmSheet from "@/widgets/funding/DepositConfirmSheet";
@@ -130,7 +131,11 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
     );
     return (
       <>
-        <HomeFundingView cards={cards} banner={banner} />
+        <section className="flex w-full flex-col items-center gap-1">
+          <Title type="a2z" title={"작은 보탬들이\n차곡차곡 쌓이고 있어요"} />
+          {banner}
+          <FundingCardCarousel cards={cards} />
+        </section>
         <DepositConfirmSheet
           variant="preReveal"
           revealLabel={isSheetSurprise ? "선물 준비하기" : undefined}
