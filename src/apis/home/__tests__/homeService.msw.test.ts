@@ -38,6 +38,17 @@ describe("homeHandlers", () => {
     expect(body.data.canOpenFunding).toBe(false);
   });
 
+  it("FUNDING 시나리오는 할 일 남은 마감 카드 → 기간 만료 → 진행 중(등록순) 순서로 반환한다", async () => {
+    server.use(...createHomeHandlers("FUNDING"));
+
+    const response = await fetch("http://localhost/api/home/fundings");
+    const body = await response.json();
+
+    expect(body.data.fundingCards.map((card: { fundingId: number }) => card.fundingId)).toEqual([
+      12, 13, 20, 21, 14, 15, 16, 17, 18, 19, 22, 23,
+    ]);
+  });
+
   it("펀딩이 있으면 GET /api/home/no-funding은 409와 HOME_001을 반환한다", async () => {
     const response = await fetch("http://localhost/api/home/no-funding");
     const body = await response.json();

@@ -140,7 +140,7 @@ const surpriseCard: HomeFundingCardResponse = {
   fundingId: 42,
   fundingType: "SURPRISE",
   recipientName: "하린",
-  surpriseStage: null,
+  surpriseStage: "IN_PROGRESS",
 };
 
 const fundingList = (cards: HomeFundingCardResponse[]) => ({
@@ -180,6 +180,36 @@ describe("HomeFundingTab", () => {
     expect(screen.getByText("작은 보탬들이 차곡차곡 쌓이고 있어요")).toBeInTheDocument();
     expect(screen.getByText("지유님의 펀딩")).toBeInTheDocument();
     expect(useHomeNoFundingQuery).toHaveBeenCalledWith({ enabled: false });
+  });
+
+  it("서버가 내려준 순서 그대로 카드를 보여준다", async () => {
+    const user = userEvent.setup();
+    mockQueries({
+      data: fundingList([
+        {
+          ...fundingCard,
+          fundingId: 3,
+          cardType: "CLOSED_UNOPENED",
+          productName: "마감 카드",
+          participantCount: 2,
+          remainingDays: null,
+        },
+        { ...fundingCard, fundingId: 1, productName: "먼저 연 진행 중 카드" },
+        { ...fundingCard, fundingId: 2, productName: "나중에 연 진행 중 카드" },
+      ]),
+    });
+
+    renderTab();
+
+    expect(screen.getByRole("group", { name: "3개 중 1번째" })).toHaveTextContent("마감 카드");
+    await user.click(screen.getByRole("button", { name: "다음 카드" }));
+    expect(screen.getByRole("group", { name: "3개 중 2번째" })).toHaveTextContent(
+      "먼저 연 진행 중 카드",
+    );
+    await user.click(screen.getByRole("button", { name: "다음 카드" }));
+    expect(screen.getByRole("group", { name: "3개 중 3번째" })).toHaveTextContent(
+      "나중에 연 진행 중 카드",
+    );
   });
 
   it("펀딩이 없고 위시 추천 상태면 닉네임 제목과 위시 카드를 보여준다", () => {
@@ -477,9 +507,11 @@ describe("HomeFundingTab", () => {
   });
 
   describe("서프라이즈", () => {
-    it("마감된 서프라이즈 카드를 누르면 선물 준비 화면으로 이동한다", async () => {
+    it("마감된 서프라이즈 카드(서버는 cardType IN_PROGRESS로 내려줌)를 누르면 지금 보낼지 묻지 않고 선물 준비 화면으로 이동한다", async () => {
       mockQueries({
-        data: fundingList([{ ...surpriseCard, cardType: "CLOSED_UNOPENED" }]),
+        data: fundingList([
+          { ...surpriseCard, surpriseStage: "GIFT_PREPARING", confirmedPercentage: 100 },
+        ]),
       });
 
       renderTab();
@@ -487,6 +519,7 @@ describe("HomeFundingTab", () => {
 
       expect(push).toHaveBeenCalledWith("/funding/42/surprise-gift");
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     });
 
     it("진행 중이고 100% 모인 서프라이즈 카드를 누르면 이동 없이 지금 보낼지 묻는 다이얼로그를 연다", async () => {
@@ -516,7 +549,7 @@ describe("HomeFundingTab", () => {
     it("서프라이즈의 입금 확인 시트에서 선물 준비하기를 누르면 결과 조회 없이 선물 준비 화면으로 이동한다", async () => {
       mockQueries({
         data: fundingList([
-          { ...surpriseCard, cardType: "CLOSED_UNOPENED", pendingContributionCount: 2 },
+          { ...surpriseCard, surpriseStage: "GIFT_PREPARING", pendingContributionCount: 2 },
         ]),
       });
 

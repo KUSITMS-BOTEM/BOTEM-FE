@@ -200,7 +200,12 @@ describe("toFundingCardData", () => {
 
   describe("서프라이즈 펀딩", () => {
     const surprise = (overrides: Partial<HomeFundingCardResponse> = {}) =>
-      makeCard({ fundingType: "SURPRISE", recipientName: "지유", ...overrides });
+      makeCard({
+        fundingType: "SURPRISE",
+        recipientName: "지유",
+        surpriseStage: "IN_PROGRESS",
+        ...overrides,
+      });
 
     it("진행 중 100%이고 확인 대기가 없으면 earlyOpenable이 false여도 earlyComplete다", () => {
       const result = toFundingCardData(
@@ -237,7 +242,7 @@ describe("toFundingCardData", () => {
 
     it("마감 후 확인 대기가 있으면 notification이다", () => {
       const result = toFundingCardData(
-        surprise({ cardType: "CLOSED_UNOPENED", pendingContributionCount: 2 }),
+        surprise({ surpriseStage: "GIFT_PREPARING", pendingContributionCount: 2 }),
         "민준",
       );
 
@@ -245,8 +250,34 @@ describe("toFundingCardData", () => {
     });
 
     it("마감 후 선물 준비 전이고 확인 대기가 없으면 complete다", () => {
+      const result = toFundingCardData(surprise({ surpriseStage: "GIFT_PREPARING" }), "민준");
+
+      expect(result.type).toBe("complete");
+    });
+
+    it.each(["GIFT_PREPARING", "GIFT_PREPARED"] as const)(
+      "서버가 cardType IN_PROGRESS로 내려줘도 %s 단계면 공개일까지 남은 일수 대신 마감으로 보인다",
+      surpriseStage => {
+        const result = toFundingCardData(
+          surprise({ cardType: "IN_PROGRESS", surpriseStage, remainingDays: 3 }),
+          "민준",
+        );
+
+        expect(result.dDay).toBeNull();
+      },
+    );
+
+    it("진행 중 서프라이즈는 남은 일수를 그대로 보여준다", () => {
+      expect(toFundingCardData(surprise({ remainingDays: 3 }), "민준").dDay).toBe(3);
+    });
+
+    it("서버가 cardType IN_PROGRESS로 내려줘도 선물 준비 전 마감 카드는 지금 보낼지 묻지 않고 complete다", () => {
       const result = toFundingCardData(
-        surprise({ cardType: "CLOSED_UNOPENED", surpriseStage: "GIFT_PREPARING" }),
+        surprise({
+          cardType: "IN_PROGRESS",
+          surpriseStage: "GIFT_PREPARING",
+          confirmedPercentage: 100,
+        }),
         "민준",
       );
 
@@ -256,7 +287,6 @@ describe("toFundingCardData", () => {
     it("선물 준비를 마친 카드는 확인 대기와 무관하게 칩 없는 default다", () => {
       const result = toFundingCardData(
         surprise({
-          cardType: "CLOSED_UNOPENED",
           surpriseStage: "GIFT_PREPARED",
           pendingContributionCount: 1,
         }),
@@ -277,7 +307,6 @@ describe("toFundingCardData", () => {
       (confirmedPercentage, pendingContributionCount, label) => {
         const result = toFundingCardData(
           surprise({
-            cardType: "CLOSED_UNOPENED",
             surpriseStage: "GIFT_PREPARING",
             confirmedPercentage,
             pendingContributionCount,
@@ -310,7 +339,6 @@ describe("toFundingCardData", () => {
     it("선물 준비를 마친 카드는 받침 없는 받는 사람 이름에 '가'를 붙여 아직 못받았다는 라벨을 만든다", () => {
       const result = toFundingCardData(
         surprise({
-          cardType: "CLOSED_UNOPENED",
           surpriseStage: "GIFT_PREPARED",
           recipientName: "지유",
         }),
@@ -323,7 +351,6 @@ describe("toFundingCardData", () => {
     it("선물 준비를 마친 카드는 받침 있는 받는 사람 이름에 '이'를 붙여 라벨을 만든다", () => {
       const result = toFundingCardData(
         surprise({
-          cardType: "CLOSED_UNOPENED",
           surpriseStage: "GIFT_PREPARED",
           recipientName: "민준",
         }),
@@ -334,10 +361,7 @@ describe("toFundingCardData", () => {
     });
 
     it("선물 준비 전 마감 카드에는 아직 못받았다는 라벨이 없다", () => {
-      const result = toFundingCardData(
-        surprise({ cardType: "CLOSED_UNOPENED", surpriseStage: "GIFT_PREPARING" }),
-        "민준",
-      );
+      const result = toFundingCardData(surprise({ surpriseStage: "GIFT_PREPARING" }), "민준");
 
       expect(result.statusLabel).toBeUndefined();
     });
@@ -345,7 +369,6 @@ describe("toFundingCardData", () => {
     it("받는 사람 이름이 null이면 라벨이 없다", () => {
       const result = toFundingCardData(
         surprise({
-          cardType: "CLOSED_UNOPENED",
           surpriseStage: "GIFT_PREPARED",
           recipientName: null,
         }),
@@ -358,7 +381,6 @@ describe("toFundingCardData", () => {
     it("받는 사람 이름이 빈 문자열이면 라벨이 없다", () => {
       const result = toFundingCardData(
         surprise({
-          cardType: "CLOSED_UNOPENED",
           surpriseStage: "GIFT_PREPARED",
           recipientName: "",
         }),

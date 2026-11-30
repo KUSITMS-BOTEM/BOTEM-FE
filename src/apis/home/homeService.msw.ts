@@ -43,6 +43,9 @@ const MOCK_PARTICIPANT_PREVIEWS = [
   },
 ];
 
+// 서버 정렬(할 일 남은 마감·선물 준비 전 서프라이즈 → 인증 전 → 기간 만료 → 진행 중 등록순)대로 둔다
+// 20~23은 서프라이즈 주최자 흐름 확인용 (20: 마감·달성, 21: 마감·미달, 22: 선물 준비 완료, 23: 마감 전 달성)
+// 서버처럼 서프라이즈는 공개 전까지 cardType IN_PROGRESS + surpriseStage로 두고, remainingDays는 공개일까지 남은 일수다
 export const MOCK_FUNDING_CARDS = [
   {
     fundingId: 12,
@@ -71,6 +74,38 @@ export const MOCK_FUNDING_CARDS = [
     confirmedPercentage: 100,
     pendingPercentage: 0,
     pendingContributionCount: 0,
+  },
+  {
+    fundingId: 20,
+    cardType: "IN_PROGRESS",
+    fundingType: "SURPRISE",
+    productName: product1.name,
+    productImageUrl: product1.imageUrl,
+    targetAmount: product1.price,
+    participantCount: 7,
+    participantPreviews: MOCK_PARTICIPANT_PREVIEWS,
+    remainingDays: 3,
+    confirmedPercentage: 100,
+    pendingPercentage: 0,
+    pendingContributionCount: 0,
+    recipientName: "지유",
+    surpriseStage: "GIFT_PREPARING",
+  },
+  {
+    fundingId: 21,
+    cardType: "IN_PROGRESS",
+    fundingType: "SURPRISE",
+    productName: product2.name,
+    productImageUrl: product2.imageUrl,
+    targetAmount: product2.price,
+    participantCount: 7,
+    participantPreviews: MOCK_PARTICIPANT_PREVIEWS,
+    remainingDays: 3,
+    confirmedPercentage: 60,
+    pendingPercentage: 0,
+    pendingContributionCount: 0,
+    recipientName: "지유",
+    surpriseStage: "GIFT_PREPARING",
   },
   {
     fundingId: 14,
@@ -158,49 +193,16 @@ export const MOCK_FUNDING_CARDS = [
     pendingPercentage: 0,
     pendingContributionCount: 0,
   },
-  // 20~23은 서프라이즈 주최자 흐름 확인용 (20: 마감·달성, 21: 마감·미달, 22: 선물 준비 완료, 23: 마감 전 달성)
-  {
-    fundingId: 20,
-    cardType: "CLOSED_UNOPENED",
-    fundingType: "SURPRISE",
-    productName: product1.name,
-    productImageUrl: product1.imageUrl,
-    targetAmount: product1.price,
-    participantCount: 7,
-    participantPreviews: MOCK_PARTICIPANT_PREVIEWS,
-    remainingDays: null,
-    confirmedPercentage: 100,
-    pendingPercentage: 0,
-    pendingContributionCount: 0,
-    recipientName: "지유",
-    surpriseStage: "GIFT_PREPARING",
-  },
-  {
-    fundingId: 21,
-    cardType: "CLOSED_UNOPENED",
-    fundingType: "SURPRISE",
-    productName: product2.name,
-    productImageUrl: product2.imageUrl,
-    targetAmount: product2.price,
-    participantCount: 7,
-    participantPreviews: MOCK_PARTICIPANT_PREVIEWS,
-    remainingDays: null,
-    confirmedPercentage: 60,
-    pendingPercentage: 0,
-    pendingContributionCount: 0,
-    recipientName: "지유",
-    surpriseStage: "GIFT_PREPARING",
-  },
   {
     fundingId: 22,
-    cardType: "CLOSED_UNOPENED",
+    cardType: "IN_PROGRESS",
     fundingType: "SURPRISE",
     productName: product3.name,
     productImageUrl: product3.imageUrl,
     targetAmount: product3.price,
     participantCount: 7,
     participantPreviews: MOCK_PARTICIPANT_PREVIEWS,
-    remainingDays: null,
+    remainingDays: 2,
     confirmedPercentage: 100,
     pendingPercentage: 0,
     pendingContributionCount: 0,
@@ -258,16 +260,15 @@ export const createHomeHandlers = (scenario: MockHomeScenario) => [
     await delay(800);
     // 마감·조기 완료 시나리오는 생일 펀딩 분기 확인용이라 서프라이즈 카드는 SURPRISE 시나리오에서만 본다
     const birthdayCards = MOCK_FUNDING_CARDS.filter(card => card.fundingType === "BIRTHDAY");
+    // 마감된 서프라이즈도 cardType이 IN_PROGRESS라 진행 중 시나리오에서는 단계로 걸러낸다
+    const ongoingCards = MOCK_FUNDING_CARDS.filter(
+      card =>
+        card.cardType === "IN_PROGRESS" && (card.surpriseStage ?? "IN_PROGRESS") === "IN_PROGRESS",
+    );
     const scenarioCards = {
       FUNDING: MOCK_FUNDING_CARDS,
-      IN_PROGRESS: MOCK_FUNDING_CARDS.filter(card => card.cardType === "IN_PROGRESS").slice(
-        0,
-        MOCK_FUNDING_LIMIT,
-      ),
-      SINGLE_FUNDING: MOCK_FUNDING_CARDS.filter(card => card.cardType === "IN_PROGRESS").slice(
-        0,
-        1,
-      ),
+      IN_PROGRESS: ongoingCards.slice(0, MOCK_FUNDING_LIMIT),
+      SINGLE_FUNDING: ongoingCards.slice(0, 1),
       CLOSED_PENDING: birthdayCards.filter(
         card => card.cardType === "CLOSED_UNOPENED" && card.pendingContributionCount > 0,
       ),

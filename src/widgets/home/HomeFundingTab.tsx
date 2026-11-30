@@ -9,7 +9,7 @@ import { useHomeNoFundingQuery } from "@/hooks/queries/home/useHomeNoFundingQuer
 import { useHomeSurpriseRevealsQuery } from "@/hooks/queries/home/useHomeSurpriseRevealsQuery";
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
 import type { BottomSheetEnterTransition } from "@/components/BottomSheet";
-import { toFundingCardData } from "@/utils/home/toFundingCardData";
+import { isClosedSurprise, toFundingCardData } from "@/utils/home/toFundingCardData";
 import { getDisplayName } from "@/utils/user/getDisplayName";
 import GiftPurchaseCheckDialog from "@/widgets/home/GiftPurchaseCheckDialog";
 import HomeEmptyView from "@/widgets/home/HomeEmptyView";
@@ -95,13 +95,11 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
 
   if (fundingCards && fundingCards.length > 0) {
     if (!profile) return null;
-    // 서버는 오래된 순으로 내려주므로 가장 최근 펀딩이 첫 카드가 되게 뒤집는다
-    const cards = [...fundingCards].reverse().map(card => {
+    // 마감된 카드 응답엔 마감일이 없어 정렬은 서버에 맡기고 받은 순서 그대로 보여준다
+    const cards = fundingCards.map(card => {
       const data = toFundingCardData(card, getDisplayName(profile));
-      const isClosedSurprise =
-        card.fundingType === "SURPRISE" && card.cardType === "CLOSED_UNOPENED";
       // 서프라이즈는 팡 열기(결과 화면) 대신 선물 준비 화면으로 간다. 확인 대기가 남았으면 아래 입금 확인 시트를 먼저 연다
-      if (isClosedSurprise && data.type !== "notification") {
+      if (isClosedSurprise(card) && data.type !== "notification") {
         return { ...data, onClick: () => router.push(`/funding/${card.fundingId}/surprise-gift`) };
       }
       if (card.fundingType === "SURPRISE" && data.type === "earlyComplete") {
