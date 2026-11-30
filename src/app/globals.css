@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "pretendard/dist/web/static/pretendard-subset.css";
+@import "../assets/fonts/Pretendard/pretendard.css";
 @import "../assets/fonts/A2Z/a2z.css";
 @import "../styles/tokens.css";
 
