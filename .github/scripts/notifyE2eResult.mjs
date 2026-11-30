@@ -23,15 +23,30 @@ const COLOR = { success: 2067276, flaky: 16776960, failure: 15158332, skipped: 1
 const report = existsSync(RESULTS_FILE) ? JSON.parse(readFileSync(RESULTS_FILE, "utf8")) : null;
 const stats = report?.stats ?? { expected: 0, unexpected: 0, flaky: 0, skipped: 0 };
 
-const collectSpecs = (suites, status, found = []) => {
+const STATUS_LABEL = {
+  expected: "✅ 통과",
+  unexpected: "❌ 실패",
+  flaky: "🔁 재시도 후 통과",
+  skipped: "⏭️ 건너뜀",
+};
+
+// 스펙(테스트 하나)마다 파일·제목·상태와 마지막 시도의 걸린 시간을 모은다
+const collectRows = (suites, rows = []) => {
   for (const suite of suites ?? []) {
     for (const spec of suite.specs ?? []) {
-      if (spec.tests.some(test => test.status === status))
-        found.push(`${spec.file} › ${spec.title}`);
+      for (const test of spec.tests) {
+        rows.push({
+          name: `${spec.file} › ${spec.title}`,
+          file: spec.file,
+          title: spec.title,
+          status: test.status,
+          seconds: ((test.results?.at(-1)?.duration ?? 0) / 1000).toFixed(1),
+        });
+      }
     }
-    collectSpecs(suite.suites, status, found);
+    collectRows(suite.suites, rows);
   }
-  return found;
+  return rows;
 };
 
 const listSpecs = specs => {
@@ -40,9 +55,9 @@ const listSpecs = specs => {
   return shown.join("\n");
 };
 
-const failed = collectSpecs(report?.suites, "unexpected");
-// CI는 실패 시 재시도하므로, 재시도로 통과한 간헐 실패도 드러나게 따로 보여준다
-const flaky = collectSpecs(report?.suites, "flaky");
+const rows = collectRows(report?.suites);
+const failed = rows.filter(row => row.status === "unexpected").map(row => row.name);
+const flaky = rows.filter(row => row.status === "flaky").map(row => row.name);
 
 let status;
 let color;
@@ -77,7 +92,7 @@ const fields = [
     : []),
   {
     name: "🔗 실행 로그",
-    value: `[GitHub Actions에서 보기](${RUN_URL})${failed.length > 0 ? " · 실패 리포트는 Artifacts에서 받기" : ""}`,
+    value: `[GitHub Actions에서 보기](${RUN_URL}) · 테스트별 결과는 Summary, 상세 리포트는 Artifacts의 playwright-report`,
     inline: false,
   },
 ];
@@ -86,6 +101,20 @@ if (GITHUB_STEP_SUMMARY) {
   const summary = [`### ${status}`, `- 테스트: ${counts}`];
   if (failed.length > 0) summary.push("- 실패한 테스트:", ...failed.map(spec => `  - ${spec}`));
   if (flaky.length > 0) summary.push("- 재시도 후 통과:", ...flaky.map(spec => `  - ${spec}`));
+  if (rows.length > 0) {
+    const cell = text => String(text).replaceAll("|", "\\|");
+    summary.push(
+      "",
+      "| 파일 | 테스트 | 결과 | 시간(초) |",
+      "| --- | --- | --- | ---: |",
+      ...rows.map(
+        row =>
+          `| ${cell(row.file)} | ${cell(row.title)} | ${STATUS_LABEL[row.status] ?? row.status} | ${row.seconds} |`,
+      ),
+      "",
+      "상세 리포트(단계별 로그·실패 스크린샷·trace)는 이 실행의 Artifacts에서 `playwright-report`를 받아 `npx playwright show-report <압축 푼 폴더>`로 연다.",
+    );
+  }
   appendFileSync(GITHUB_STEP_SUMMARY, `${summary.join("\n")}\n`);
 }
 

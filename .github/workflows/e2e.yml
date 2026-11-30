@@ -41,11 +41,13 @@ jobs:
         run: pnpm e2e
 
       - name: Playwright 리포트 업로드
-        if: failure()
+        # 통과한 실행도 테스트별 상세 내용을 볼 수 있게 항상 올리고, 용량을 아끼려 보관은 7일로 둔다.
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
           path: playwright-report
+          retention-days: 7
           if-no-files-found: ignore
 
       - name: 테스트 결과 업로드
