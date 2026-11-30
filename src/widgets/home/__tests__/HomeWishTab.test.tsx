@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { useHomeFundingsQuery } from "@/hooks/queries/home/useHomeFundingsQuery";
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
 import { useHomeWishesQuery } from "@/hooks/queries/wish/useHomeWishesQuery";
-import type { HomeFundingCardType } from "@/types/home/home";
+import type { HomeFundingCardType, SurpriseStage } from "@/types/home/home";
 import type { WishResponse, WishStatus } from "@/types/wish/wish";
 import HomeWishTab from "@/widgets/home/HomeWishTab";
 
@@ -69,10 +69,16 @@ const mockWishes = ({
   } as unknown as ReturnType<typeof useHomeWishesQuery>);
 };
 
-const mockFundings = (cards?: [fundingId: number, cardType: HomeFundingCardType][]) => {
+const mockFundings = (
+  cards?: [fundingId: number, cardType: HomeFundingCardType, surpriseStage?: SurpriseStage][],
+) => {
   vi.mocked(useHomeFundingsQuery).mockReturnValue({
     data: cards && {
-      fundingCards: cards.map(([fundingId, cardType]) => ({ fundingId, cardType })),
+      fundingCards: cards.map(([fundingId, cardType, surpriseStage = null]) => ({
+        fundingId,
+        cardType,
+        surpriseStage,
+      })),
     },
   } as unknown as ReturnType<typeof useHomeFundingsQuery>);
 };
@@ -141,6 +147,26 @@ describe("HomeWishTab", () => {
     mockFundings([
       [1, "IN_PROGRESS"],
       [2, "CLOSED_UNOPENED"],
+    ]);
+
+    render(<HomeWishTab onAddWish={vi.fn()} />);
+
+    expect(screen.getAllByText("펀딩 중")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: /상품1/ })).toHaveTextContent("펀딩 중");
+  });
+
+  it("서버가 cardType IN_PROGRESS로 내려줘도 마감된 서프라이즈의 위시에는 '펀딩 중' 배지가 없다", () => {
+    mockWishes({
+      content: [
+        { ...makeWish(1, "FUNDING"), fundingId: 1 },
+        { ...makeWish(2, "FUNDING"), fundingId: 2 },
+        { ...makeWish(3, "FUNDING"), fundingId: 3 },
+      ],
+    });
+    mockFundings([
+      [1, "IN_PROGRESS", "IN_PROGRESS"],
+      [2, "IN_PROGRESS", "GIFT_PREPARING"],
+      [3, "IN_PROGRESS", "GIFT_PREPARED"],
     ]);
 
     render(<HomeWishTab onAddWish={vi.fn()} />);
