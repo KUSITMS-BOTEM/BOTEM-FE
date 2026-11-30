@@ -30,9 +30,6 @@ const CATEGORY_CHIPS = [
   ...RECOMMENDED_PRODUCT_CATEGORIES,
 ];
 
-// 2열 그리드에서 첫 화면에 걸치는 세 줄
-const EAGER_CARD_COUNT = 6;
-
 type CategoryFilter = RecommendedProductCategory | typeof ALL_CATEGORY_VALUE;
 
 export default function RecommendedWishContainer() {
@@ -80,10 +77,9 @@ export default function RecommendedWishContainer() {
             )}
             {recommendedProducts && (
               <div className="grid grid-cols-2 gap-x-3 gap-y-4">
-                {recommendedProducts.map((product, index) => (
+                {recommendedProducts.map(product => (
                   <Link key={product.id} href={getRecommendedProductHref(product)}>
                     <WishCard
-                      eager={index < EAGER_CARD_COUNT}
                       type={product.fundingId != null ? "funding" : "default"}
                       productName={product.name}
                       price={product.price}

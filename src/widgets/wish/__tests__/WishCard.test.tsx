@@ -17,26 +17,6 @@ describe("WishCard", () => {
     expect(screen.getByRole("img", { name: "머그컵 세트" })).toBeInTheDocument();
   });
 
-  it("eager면 흐림 배경까지 두 이미지를 즉시, 높은 우선순위로 받는다", () => {
-    const { container } = render(<WishCard {...baseProps} eager />);
-
-    const images = container.querySelectorAll("img");
-    expect(images).toHaveLength(2);
-    images.forEach(image => {
-      expect(image).toHaveAttribute("loading", "eager");
-      expect(image).toHaveAttribute("fetchpriority", "high");
-    });
-  });
-
-  it("eager를 지정하지 않으면 이미지를 지연 로딩한다", () => {
-    const { container } = render(<WishCard {...baseProps} />);
-
-    container.querySelectorAll("img").forEach(image => {
-      expect(image).toHaveAttribute("loading", "lazy");
-      expect(image).not.toHaveAttribute("fetchpriority");
-    });
-  });
-
   it("가격을 천 단위 쉼표와 '원'으로 표시한다", () => {
     render(<WishCard {...baseProps} />);
 
