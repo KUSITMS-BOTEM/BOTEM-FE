@@ -30,6 +30,9 @@ const CATEGORY_CHIPS = [
   ...RECOMMENDED_PRODUCT_CATEGORIES,
 ];
 
+// 2열 그리드에서 첫 화면에 걸치는 세 줄
+const EAGER_CARD_COUNT = 6;
+
 type CategoryFilter = RecommendedProductCategory | typeof ALL_CATEGORY_VALUE;
 
 export default function RecommendedWishContainer() {
@@ -55,45 +58,43 @@ export default function RecommendedWishContainer() {
           }}
         />
         <div className="flex flex-col gap-6 px-5 pb-8">
-          {isLoading ? (
-            <RecommendedWishListSkeleton />
-          ) : (
-            <div className="flex flex-col gap-3">
-              <Title
-                type="a2z"
-                title="이런 선물은 어때요?"
-                description="혼자 사긴 부담되는 선물을 골라봤어요."
-              />
-              <ChipGroup
-                items={CATEGORY_CHIPS}
-                value={category}
-                onChange={value => setCategory(value as CategoryFilter)}
-              />
-              {isError && !recommendedProducts && (
-                <div className="flex flex-col items-center gap-4 py-10 text-center">
-                  <p className="text-semantic-text-secondary [font:var(--semantic-subtext-large)]">
-                    추천 상품을 불러오지 못했어요
-                  </p>
-                  <Button onClick={() => refetch()}>다시 시도</Button>
-                </div>
-              )}
-              {recommendedProducts && (
-                <div className="grid grid-cols-2 gap-x-3 gap-y-4">
-                  {recommendedProducts.map(product => (
-                    <Link key={product.id} href={getRecommendedProductHref(product)}>
-                      <WishCard
-                        type={product.fundingId != null ? "funding" : "default"}
-                        productName={product.name}
-                        price={product.price}
-                        productImageUrl={product.imageUrl}
-                        className="w-full"
-                      />
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
+          <div className="flex flex-col gap-3">
+            <Title
+              type="a2z"
+              title="이런 선물은 어때요?"
+              description="혼자 사긴 부담되는 선물을 골라봤어요."
+            />
+            <ChipGroup
+              items={CATEGORY_CHIPS}
+              value={category}
+              onChange={value => setCategory(value as CategoryFilter)}
+            />
+            {isLoading && <RecommendedWishListSkeleton />}
+            {isError && !recommendedProducts && (
+              <div className="flex flex-col items-center gap-4 py-10 text-center">
+                <p className="text-semantic-text-secondary [font:var(--semantic-subtext-large)]">
+                  추천 상품을 불러오지 못했어요
+                </p>
+                <Button onClick={() => refetch()}>다시 시도</Button>
+              </div>
+            )}
+            {recommendedProducts && (
+              <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+                {recommendedProducts.map((product, index) => (
+                  <Link key={product.id} href={getRecommendedProductHref(product)}>
+                    <WishCard
+                      eager={index < EAGER_CARD_COUNT}
+                      type={product.fundingId != null ? "funding" : "default"}
+                      productName={product.name}
+                      price={product.price}
+                      productImageUrl={product.imageUrl}
+                      className="w-full"
+                    />
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
           {!isLoading && (
             <List
               leading={<IconFundingOpen />}

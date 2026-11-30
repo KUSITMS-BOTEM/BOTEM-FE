@@ -99,11 +99,28 @@ describe("RecommendedWishContainer", () => {
     );
   });
 
-  it("로딩 중이면 상품 카드를 렌더하지 않는다", () => {
+  it("첫 6개 카드의 이미지만 즉시 로딩한다", () => {
+    mockProductsQuery({
+      data: Array.from({ length: 7 }, (_, index) => ({
+        ...mockProducts[0]!,
+        id: index + 1,
+        name: `상품 ${index + 1}`,
+      })),
+    });
+
+    render(<RecommendedWishContainer />);
+
+    expect(screen.getByRole("img", { name: "상품 6" })).toHaveAttribute("loading", "eager");
+    expect(screen.getByRole("img", { name: "상품 7" })).toHaveAttribute("loading", "lazy");
+  });
+
+  it("로딩 중에도 제목과 카테고리 칩은 보여주고 상품 카드는 렌더하지 않는다", () => {
     mockProductsQuery({ isLoading: true });
 
     render(<RecommendedWishContainer />);
 
+    expect(screen.getByText("이런 선물은 어때요?")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "전체" })).toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
