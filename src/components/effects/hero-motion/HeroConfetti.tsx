@@ -1,9 +1,7 @@
-"use client";
-
-import { motion } from "framer-motion";
 import ConfettiBit from "@/components/effects/ConfettiBit";
 import { cn } from "@/utils/cn";
-import { toMotion, type HeroParticle } from "./heroMotionTrack";
+import type { HeroParticleAnimation } from "./heroMotionCss";
+import type { HeroParticle } from "./heroMotionTrack";
 
 const COLOR: Record<HeroParticle["c"], string> = {
   orange: "bg-base-orange-500",
@@ -12,16 +10,16 @@ const COLOR: Record<HeroParticle["c"], string> = {
   pink: "bg-base-pink-500",
 };
 
-type HeroConfettiProps = {
-  particle: HeroParticle;
-};
+type HeroConfettiProps = HeroParticleAnimation;
 
-export default function HeroConfetti({ particle }: HeroConfettiProps) {
-  const { k, c, p, ...tracks } = particle;
+export default function HeroConfetti({ particle, move, body }: HeroConfettiProps) {
+  const { k, c, p } = particle;
 
   return (
-    <motion.div {...toMotion(tracks)} className={cn("absolute origin-center", p)}>
-      <ConfettiBit kind={k} className={cn("size-full", COLOR[c])} />
-    </motion.div>
+    <div className={cn("absolute", p)} style={{ animation: move.animation }}>
+      <div className="size-full origin-center" style={{ animation: body.animation }}>
+        <ConfettiBit kind={k} className={cn("size-full", COLOR[c])} />
+      </div>
+    </div>
   );
 }

@@ -42,6 +42,8 @@ type MyMenuSheetProps = {
 export default function MyMenuSheet({ open, onClose, slideInOnOpen }: MyMenuSheetProps) {
   const router = useRouter();
   const { mutate: logout } = useLogoutMutation();
+  // 로그아웃에 성공해도 랜딩으로 바뀌기 전까지 잠가 둔다. 실패 때만 푼다
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { data: profile } = useMyProfileQuery();
   const closedFundingsQuery = useClosedFundingsQuery(open);
   const friendsQuery = useFriendsQuery(open);
@@ -129,7 +131,11 @@ export default function MyMenuSheet({ open, onClose, slideInOnOpen }: MyMenuShee
             size="medium"
             label="로그아웃"
             rightIcon={false}
-            onClick={() => handleLogoutClick(logout, router)}
+            disabled={isLoggingOut}
+            onClick={() => {
+              setIsLoggingOut(true);
+              handleLogoutClick(logout, router, () => setIsLoggingOut(false));
+            }}
             className={MENU_TEXT_BUTTON_CLASS}
           />
         </div>

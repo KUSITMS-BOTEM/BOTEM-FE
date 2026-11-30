@@ -174,6 +174,33 @@ describe("FundingTransferGuideSheet", () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
+  it("완료에 성공해도 부모가 닫기 전까지 로딩 상태를 유지한다", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(getCheckbox());
+
+    await user.click(getComplete());
+
+    expect(getComplete()).toHaveAttribute("aria-busy", "true");
+    expect(getComplete()).toBeDisabled();
+  });
+
+  it("완료에 실패하면 잠금을 풀어 다시 누를 수 있다", async () => {
+    const user = userEvent.setup();
+    render(
+      <Harness
+        onComplete={() => {
+          throw new Error("실패");
+        }}
+      />,
+    );
+    await user.click(getCheckbox());
+
+    await user.click(getComplete());
+
+    await waitFor(() => expect(getComplete()).toBeEnabled());
+  });
+
   it("완료 후 부모가 닫았다 다시 열면 체크가 해제되고 다시 완료할 수 있다", async () => {
     const user = userEvent.setup();
     const onComplete = vi.fn();

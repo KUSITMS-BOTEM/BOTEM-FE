@@ -48,17 +48,21 @@ export default function BotemEditFlow({
   const [letterKey, setLetterKey] = useState(0);
   const updateMy = useUpdateMyContributionMutation(shareKey);
   const updateGuest = useUpdateGuestContributionMutation(shareKey);
+  // 저장에 성공해도 완료 안내를 확인하기 전까지 잠가 둔다. 실패하거나 안내를 닫을 때 푼다
+  const [isSaving, setIsSaving] = useState(false);
   const savedLetter = saved?.contributionId === contribution?.contributionId ? saved?.values : null;
   const initialLetter = savedLetter ?? (contribution && toLetterValues(contribution));
 
   const save = (values: LetterWriteValues) => {
     if (!contribution) return;
+    setIsSaving(true);
+    const onError = () => setIsSaving(false);
     const onSuccess = () => {
       setSaved({ contributionId: contribution.contributionId, values });
       setIsSavedOpen(true);
     };
     if ("accessToken" in contribution) {
-      updateGuest.mutate({ letter: values, access: contribution }, { onSuccess });
+      updateGuest.mutate({ letter: values, access: contribution }, { onSuccess, onError });
       return;
     }
     // 회원 수정 API는 이름·메시지·편지지만 받는다. 스티커·사진·음성은 보내지 않는다
@@ -72,7 +76,7 @@ export default function BotemEditFlow({
           paperTemplateCode,
         },
       },
-      { onSuccess },
+      { onSuccess, onError },
     );
   };
 
@@ -92,7 +96,7 @@ export default function BotemEditFlow({
           isLoggedIn={isLoggedIn}
           memberName={memberName}
           initialValues={initialLetter}
-          isSavePending={updateMy.isPending || updateGuest.isPending}
+          isSavePending={isSaving}
           onClose={() => {
             setIsLetterOpen(false);
             // 확인 시트를 건너뛰면 열림 상태가 부모에 있어 부모도 닫아야 시트가 닫힌다
@@ -108,6 +112,7 @@ export default function BotemEditFlow({
         title="보탬을 수정했어요"
         onConfirm={() => {
           setIsSavedOpen(false);
+          setIsSaving(false);
           setIsLetterOpen(false);
           setLetterKey(key => key + 1);
           onClose();

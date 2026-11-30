@@ -153,12 +153,15 @@ describe("FundingGiftVerifyContainer", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "선물 도착 인증 보내기" }));
 
-    expect(mutate).toHaveBeenCalledWith({
-      giftVerificationId: 101,
-      image: photo,
-      thankYouMessage: "고마워!",
-      replacementProductName: null,
-    });
+    expect(mutate).toHaveBeenCalledWith(
+      {
+        giftVerificationId: 101,
+        image: photo,
+        thankYouMessage: "고마워!",
+        replacementProductName: null,
+      },
+      { onError: expect.any(Function) },
+    );
   });
 
   it("인증을 보내고 나면 함께한 친구 공유 시트를 띄우고, 공유 키를 받기 전에 닫으면 /home으로 replace한다", async () => {

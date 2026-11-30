@@ -79,7 +79,9 @@ describe("Profile", () => {
     const { container } = render(<Profile />);
 
     expect(screen.getByRole("button", { name: "프로필 이미지 선택" })).toBeInTheDocument();
-    expect(container.querySelector('input[type="file"]')).toBeInTheDocument();
+    expect(container.querySelector('input[type="file"]')).toHaveAccessibleName(
+      "프로필 이미지 파일",
+    );
   });
 
   it("showIconButton이 false이면 아이콘 버튼과 파일 input이 렌더되지 않는다", () => {

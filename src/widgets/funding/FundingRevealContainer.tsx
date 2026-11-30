@@ -65,6 +65,7 @@ export default function FundingRevealContainer() {
   const showMessages = (opened: FundingResultResponse) => {
     // 글을 남긴 친구가 없으면 메세지 도착 화면을 건너뛰고 선물 확인으로 간다
     if (opened.messageCount === 0) {
+      setOpening(true);
       router.push(`/funding/${fundingId}/result`);
       return;
     }
@@ -81,10 +82,12 @@ export default function FundingRevealContainer() {
     }
     setOpening(true);
     openResult(id, {
+      // 성공하면 결과 화면이나 메시지 시트가 덮기 전까지 잠금을 풀지 않는다
       onSuccess: opened => {
         if (opened) showMessages(opened);
+        else setOpening(false);
       },
-      onSettled: () => setOpening(false),
+      onError: () => setOpening(false),
     });
   };
 

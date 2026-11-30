@@ -27,7 +27,7 @@ export const authHandlers = [
       error: null,
     });
   }),
-  http.post("/api/auth/kakao/login", async ({ request }) => {
+  http.post("*/api/auth/kakao/login", async ({ request }) => {
     // 실제 네트워크 왕복 없이 응답이 바로 와서 /auth/callback 경유 화면이 깜빡할 새도 없이 지나가버린다 — 눈으로 보려고 지연을 둔다.
     await delay(1000);
     setMockAuthCookies();
@@ -41,7 +41,7 @@ export const authHandlers = [
     });
   }),
   // mock 로그인 상태(가짜 refreshToken 쿠키)로도 accessToken 만료 → 재발급 → 원요청 재시도 흐름을 테스트할 수 있게 한다
-  http.post("/api/auth/reissue", async () => {
+  http.post("*/api/auth/reissue", async () => {
     await delay(300);
     return HttpResponse.json({
       success: true,
@@ -49,7 +49,7 @@ export const authHandlers = [
       error: null,
     });
   }),
-  http.post("/api/auth/logout", () => {
+  http.post("*/api/auth/logout", () => {
     clearMockAuthCookies();
 
     return HttpResponse.json({ success: true, data: null, error: null });

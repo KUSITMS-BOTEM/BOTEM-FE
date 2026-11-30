@@ -8,14 +8,13 @@ import Button from "@/components/Button";
 import Header from "@/components/Header";
 import Tooltip from "@/components/Tooltip";
 import PageExitMotion from "@/components/effects/PageExitMotion";
-import { useKakaoLoginUriMutation } from "@/hooks/mutations/auth/useKakaoLoginUriMutation";
+import { useKakaoLogin } from "@/hooks/mutations/auth/useKakaoLogin";
 import { usePageExit } from "@/hooks/usePageExit";
-import { handleKakaoLoginClick } from "@/utils/auth/handleKakaoLoginClick";
 import { isValidUrl } from "@/utils/isValidUrl";
 import IconClose from "@/assets/icons/icon-close.svg?react";
 
 type FundingGiftProofViewProps = {
-  imageUrl: string;
+  imageUrl: string | null;
   contributorCount: number;
   productName: string;
   isLoggedIn: boolean;
@@ -33,7 +32,7 @@ export default function FundingGiftProofView({
 }: FundingGiftProofViewProps) {
   const router = useRouter();
   const { pageExit, exitPage } = usePageExit();
-  const { mutate: requestKakaoLogin } = useKakaoLoginUriMutation();
+  const { login, isLocked: isLoginLocked } = useKakaoLogin();
   const tooltip = <Tooltip direction="down">나도 받고 싶은게 있다면?</Tooltip>;
 
   return (
@@ -51,7 +50,7 @@ export default function FundingGiftProofView({
         />
         <div className="flex flex-col gap-4 px-5 pb-6">
           <div className="border-semantic-border-default rounded-xxx-large relative aspect-square w-full overflow-hidden border">
-            {isValidUrl(imageUrl) && (
+            {imageUrl && isValidUrl(imageUrl) && (
               <Image
                 src={imageUrl}
                 alt="선물 도착 인증 사진"
@@ -85,7 +84,8 @@ export default function FundingGiftProofView({
           <BottomCTA
             type="kakao"
             tooltip={tooltip}
-            onClick={() => handleKakaoLoginClick(requestKakaoLogin, HOME_FUNDING_OPEN_PATH)}
+            isLoading={isLoginLocked}
+            onClick={() => login(HOME_FUNDING_OPEN_PATH)}
           />
         )}
       </main>

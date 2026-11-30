@@ -5,8 +5,13 @@ import type { useWithdrawMutation } from "@/hooks/mutations/user/useWithdrawMuta
 type WithdrawMutate = ReturnType<typeof useWithdrawMutation>["mutate"];
 type Router = ReturnType<typeof useRouter>;
 
-export const handleWithdrawClick = (mutate: WithdrawMutate, router: Router) => {
+export const handleWithdrawClick = (
+  mutate: WithdrawMutate,
+  router: Router,
+  onFail?: () => void,
+) => {
   mutate(undefined, {
     onSuccess: () => router.replace("/"),
+    onError: () => onFail?.(),
   });
 };

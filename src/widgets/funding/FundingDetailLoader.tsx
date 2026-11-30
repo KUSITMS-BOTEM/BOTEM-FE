@@ -5,10 +5,9 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import ErrorView from "@/components/ErrorView";
-import { useKakaoLoginUriMutation } from "@/hooks/mutations/auth/useKakaoLoginUriMutation";
+import { useKakaoLogin } from "@/hooks/mutations/auth/useKakaoLogin";
 import { useFundingDetailQuery } from "@/hooks/queries/funding/useFundingDetailQuery";
 import { ApiError } from "@/types/api";
-import { handleKakaoLoginClick } from "@/utils/auth/handleKakaoLoginClick";
 import { formatRevealLabel } from "@/utils/funding/formatDeadline";
 import type { ShareMemberIntent } from "@/utils/funding/shareMemberIntent";
 import FundingDetailView from "@/widgets/funding/FundingDetailView";
@@ -35,7 +34,7 @@ export default function FundingDetailLoader({
   ...viewProps
 }: FundingDetailLoaderProps) {
   const router = useRouter();
-  const { mutate: requestKakaoLogin } = useKakaoLoginUriMutation();
+  const { login, isLocked: isLoginLocked } = useKakaoLogin();
   // 비로그인 방문자는 받는 사람인지 알 수 없어, 서프라이즈는 로그인 전까지 내용을 조회하지 않고 잠가 둔다
   const needsLogin = surprise !== undefined && !isLoggedIn;
   // 회원은 토큰을 붙여 조회해야 개설자 여부(ownerPreview)를 알 수 있다
@@ -63,9 +62,8 @@ export default function FundingDetailLoader({
   if (needsLogin)
     return (
       <FundingLockedView
-        onKakaoLogin={() =>
-          handleKakaoLoginClick(requestKakaoLogin, `/share/${encodeURIComponent(shareKey)}`)
-        }
+        isLoginPending={isLoginLocked}
+        onKakaoLogin={() => login(`/share/${encodeURIComponent(shareKey)}`)}
       />
     );
   // 로그인한 받는 사람은 공개 전까지 내용을 볼 수 없다

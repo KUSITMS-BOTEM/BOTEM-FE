@@ -14,10 +14,9 @@ import { usePendingToast } from "@/hooks/usePendingToast";
 import { useFundingExtendToastStore } from "@/store/fundingExtendToastStore";
 import { useShareLink } from "@/hooks/useShareLink";
 import { usePageExit } from "@/hooks/usePageExit";
-import { useKakaoLoginUriMutation } from "@/hooks/mutations/auth/useKakaoLoginUriMutation";
+import { useKakaoLogin } from "@/hooks/mutations/auth/useKakaoLogin";
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
 import { useGuestBotemStore } from "@/store/guestBotemStore";
-import { handleKakaoLoginClick } from "@/utils/auth/handleKakaoLoginClick";
 import { getShareReturnPath, type ShareMemberIntent } from "@/utils/funding/shareMemberIntent";
 import { cn } from "@/utils/cn";
 import type { FundingDetailResponse } from "@/types/funding/fundingDetail";
@@ -155,8 +154,12 @@ export default function FundingDetailView({
   // 하단 CTA 버튼을 누르면 회원/비회원 구분 Dialog를 띄운다. 값은 어느 버튼에서 왔는지
   // 어느 버튼에서 왔는지에 따라 '예'(로그인 후 복귀 경로)·'아니오'(비회원 플로우)가 갈린다
   const [memberCheckFrom, setMemberCheckFrom] = useState<ShareMemberIntent | null>(null);
-  const { mutate: requestKakaoLogin } = useKakaoLoginUriMutation();
+  const { login, isLocked: isLoginLocked } = useKakaoLogin();
+  // 로그인을 요청한 버튼에만 로딩을 표시하고 다른 버튼은 비활성으로 둔다
+  const [loginFrom, setLoginFrom] = useState<ShareMemberIntent | null>(null);
   const [isGuestFindOpen, setIsGuestFindOpen] = useState(false);
+  // 확인에 성공해도 시트가 닫히기 전까지 잠가 둔다. 실패하거나 다시 열 때 푼다
+  const [isGuestFinding, setIsGuestFinding] = useState(false);
   // 서프라이즈 개설자 화면은 로그인한 개설자만 열 수 있다
   const isMember = memberIntent !== undefined || isLoggedIn || isSurprise;
   // 비회원이 '보태러가기'에서 확인을 마치거나 회원이 보태러가기로 돌아오면 하단이 '메시지 보태기'/'보태기'로 바뀐다
@@ -362,13 +365,20 @@ export default function FundingDetailView({
               </>
             ) : (
               <>
-                <Button size="xlarge" variant="weak" onClick={() => setMemberCheckFrom("myBotem")}>
+                <Button
+                  size="xlarge"
+                  variant="weak"
+                  disabled={isLoginLocked && loginFrom !== "myBotem"}
+                  states={isLoginLocked && loginFrom === "myBotem" ? "loading" : "default"}
+                  onClick={() => setMemberCheckFrom("myBotem")}>
                   내 보탬 확인
                 </Button>
                 {funding.canParticipate && (
                   <Button
                     size="xlarge"
                     variant="fill"
+                    disabled={isLoginLocked && loginFrom !== "contribute"}
+                    states={isLoginLocked && loginFrom === "contribute" ? "loading" : "default"}
                     onClick={() => setMemberCheckFrom("contribute")}>
                     보태러 가기
                   </Button>
@@ -380,13 +390,14 @@ export default function FundingDetailView({
         {/* 일치하는 보탬이 있을 때만 확인 완료로 본다. 없으면 시트를 닫지 않고 안내해 재입력하게 한다 */}
         <BotemEditSheet
           open={isGuestFindOpen}
-          isPending={accessGuest.isPending}
+          isPending={isGuestFinding || accessGuest.isPending}
           errorMessage={guestFindError}
           onClose={() => {
             accessGuest.reset();
             setIsGuestFindOpen(false);
           }}
-          onSubmit={(name, password) =>
+          onSubmit={(name, password) => {
+            setIsGuestFinding(true);
             accessGuest.mutate(
               { participantName: name, guestPassword: password },
               {
@@ -395,9 +406,10 @@ export default function FundingDetailView({
                   setIsGuestFindOpen(false);
                   setIsPopupOpen(true);
                 },
+                onError: () => setIsGuestFinding(false),
               },
-            )
-          }
+            );
+          }}
         />
         {/* 확인 시트 밖(수정 진입)에서 본인 확인이 실패했을 때 안내한다 */}
         {!isGuestFindOpen && guestFindError && (
@@ -416,16 +428,16 @@ export default function FundingDetailView({
           description="비회원이여도 보태러갈 수 있어요"
           confirmColor="neutral"
           onCancel={() => {
-            if (memberCheckFrom === "myBotem") setIsGuestFindOpen(true);
-            else setIsContributeReady(true);
+            if (memberCheckFrom === "myBotem") {
+              setIsGuestFinding(false);
+              setIsGuestFindOpen(true);
+            } else setIsContributeReady(true);
             setMemberCheckFrom(null);
           }}
           onConfirm={() => {
             if (memberCheckFrom) {
-              handleKakaoLoginClick(
-                requestKakaoLogin,
-                getShareReturnPath(shareKey, memberCheckFrom),
-              );
+              setLoginFrom(memberCheckFrom);
+              login(getShareReturnPath(shareKey, memberCheckFrom));
             }
             setMemberCheckFrom(null);
           }}
@@ -559,7 +571,6 @@ export default function FundingDetailView({
           onCancel={cancelAmountConfirm}
           onConfirm={confirmAmount}
         />
-        {/* TODO: 쿠키가 httpOnly라 로그인 여부를 클라이언트에서 못 읽어, 공유 화면에서 로그인해 돌아온 경우(memberIntent)만 회원으로 본다 */}
         <LetterWriteSheet
           key={`letter-${flowKey}`}
           open={isLetterOpen}

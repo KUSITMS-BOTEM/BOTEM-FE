@@ -8,6 +8,7 @@ import { useHomeWishesQuery } from "@/hooks/queries/wish/useHomeWishesQuery";
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
 import { useShareLink } from "@/hooks/useShareLink";
 import { cn } from "@/utils/cn";
+import { isClosedSurprise } from "@/utils/home/toFundingCardData";
 import { getDisplayName } from "@/utils/user/getDisplayName";
 import HomeEmptyView from "@/widgets/home/HomeEmptyView";
 import HomeLoadError from "@/widgets/home/HomeLoadError";
@@ -34,9 +35,10 @@ export default function HomeWishTab({ onAddWish }: HomeWishTabProps) {
   } = useHomeWishesQuery();
   const wishes = data?.pages.flatMap(page => page?.content ?? []) ?? [];
   // 위시의 FUNDING status는 마감한 펀딩도 포함하므로(완료·취소 전까지) 진행 중 여부는 홈 펀딩 카드로 판정한다
+  // 마감된 서프라이즈도 cardType이 IN_PROGRESS로 오므로 단계로 걸러낸다
   const inProgressFundingIds =
     homeFundings?.fundingCards
-      .filter(card => card.cardType === "IN_PROGRESS")
+      .filter(card => card.cardType === "IN_PROGRESS" && !isClosedSurprise(card))
       .map(card => card.fundingId) ?? [];
 
   if (isError && !data)

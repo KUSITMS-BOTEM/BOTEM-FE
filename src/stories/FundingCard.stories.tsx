@@ -4,7 +4,7 @@ import FundingCard from "@/widgets/home/FundingCard";
 import SampleProduct from "@/assets/images/samples/sample-product.png";
 
 const meta = {
-  title: "Widgets/Main/FundingCard",
+  title: "Widgets/Home/FundingCard",
   component: FundingCard,
   parameters: {
     layout: "centered",

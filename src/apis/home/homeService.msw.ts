@@ -6,7 +6,7 @@ import { getMockContributionProgress } from "@/mocks/mockContributions";
 import { toMockShareKey } from "@/mocks/mockShareKey";
 import { getMockGiftVerificationTargets } from "@/mocks/mockGiftVerifications";
 
-type MockHomeScenario =
+export type MockHomeScenario =
   | "FUNDING"
   | "IN_PROGRESS"
   | "SINGLE_FUNDING"
@@ -22,6 +22,16 @@ type MockHomeScenario =
 // 홈 분기(마감·진행 중 / 진행 중만(개설 한도) / 1개 / 마감+확인 대기 / 마감+확인 대기 없음 / 마감+참여자 0명 / 마감 전 100% 달성 / 서프라이즈 / 공개 후 선물 인증 전 / 위시만 / 빈 홈)를 눈으로 확인할 때 이 값만 바꾼다
 // 기본값은 개설 흐름이 막히지 않도록 한도 미만 시나리오로 둔다
 const MOCK_HOME_SCENARIO = "SINGLE_FUNDING" as MockHomeScenario;
+
+// E2E가 테스트마다 홈 분기를 고를 수 있게 이 쿠키가 있으면 위 기본값 대신 쓴다 (e2e/home/helpers.ts)
+export const MOCK_HOME_SCENARIO_COOKIE = "botem-mock-home-scenario";
+
+// msw/node에는 document가 없어 쿠키를 읽지 못하므로 기본 시나리오로 응답한다
+const readScenarioCookie = (): MockHomeScenario | null => {
+  if (typeof document === "undefined") return null;
+  const match = document.cookie.match(new RegExp(`(?:^|; )${MOCK_HOME_SCENARIO_COOKIE}=([^;]+)`));
+  return match ? (match[1] as MockHomeScenario) : null;
+};
 
 const [product1, product2, product3, product4] = MOCK_RECOMMENDED_PRODUCTS;
 
@@ -43,6 +53,9 @@ const MOCK_PARTICIPANT_PREVIEWS = [
   },
 ];
 
+// 서버 정렬(할 일 남은 마감·선물 준비 전 서프라이즈 → 인증 전 → 기간 만료 → 진행 중 등록순)대로 둔다
+// 20~23은 서프라이즈 주최자 흐름 확인용 (20: 마감·달성, 21: 마감·미달, 22: 선물 준비 완료, 23: 마감 전 달성)
+// 서버처럼 서프라이즈는 공개 전까지 cardType IN_PROGRESS + surpriseStage로 두고, remainingDays는 공개일까지 남은 일수다
 export const MOCK_FUNDING_CARDS = [
   {
     fundingId: 12,
@@ -71,6 +84,38 @@ export const MOCK_FUNDING_CARDS = [
     confirmedPercentage: 100,
     pendingPercentage: 0,
     pendingContributionCount: 0,
+  },
+  {
+    fundingId: 20,
+    cardType: "IN_PROGRESS",
+    fundingType: "SURPRISE",
+    productName: product1.name,
+    productImageUrl: product1.imageUrl,
+    targetAmount: product1.price,
+    participantCount: 7,
+    participantPreviews: MOCK_PARTICIPANT_PREVIEWS,
+    remainingDays: 3,
+    confirmedPercentage: 100,
+    pendingPercentage: 0,
+    pendingContributionCount: 0,
+    recipientName: "지유",
+    surpriseStage: "GIFT_PREPARING",
+  },
+  {
+    fundingId: 21,
+    cardType: "IN_PROGRESS",
+    fundingType: "SURPRISE",
+    productName: product2.name,
+    productImageUrl: product2.imageUrl,
+    targetAmount: product2.price,
+    participantCount: 7,
+    participantPreviews: MOCK_PARTICIPANT_PREVIEWS,
+    remainingDays: 3,
+    confirmedPercentage: 60,
+    pendingPercentage: 0,
+    pendingContributionCount: 0,
+    recipientName: "지유",
+    surpriseStage: "GIFT_PREPARING",
   },
   {
     fundingId: 14,
@@ -158,49 +203,16 @@ export const MOCK_FUNDING_CARDS = [
     pendingPercentage: 0,
     pendingContributionCount: 0,
   },
-  // 20~23은 서프라이즈 주최자 흐름 확인용 (20: 마감·달성, 21: 마감·미달, 22: 선물 준비 완료, 23: 마감 전 달성)
-  {
-    fundingId: 20,
-    cardType: "CLOSED_UNOPENED",
-    fundingType: "SURPRISE",
-    productName: product1.name,
-    productImageUrl: product1.imageUrl,
-    targetAmount: product1.price,
-    participantCount: 7,
-    participantPreviews: MOCK_PARTICIPANT_PREVIEWS,
-    remainingDays: null,
-    confirmedPercentage: 100,
-    pendingPercentage: 0,
-    pendingContributionCount: 0,
-    recipientName: "지유",
-    surpriseStage: "GIFT_PREPARING",
-  },
-  {
-    fundingId: 21,
-    cardType: "CLOSED_UNOPENED",
-    fundingType: "SURPRISE",
-    productName: product2.name,
-    productImageUrl: product2.imageUrl,
-    targetAmount: product2.price,
-    participantCount: 7,
-    participantPreviews: MOCK_PARTICIPANT_PREVIEWS,
-    remainingDays: null,
-    confirmedPercentage: 60,
-    pendingPercentage: 0,
-    pendingContributionCount: 0,
-    recipientName: "지유",
-    surpriseStage: "GIFT_PREPARING",
-  },
   {
     fundingId: 22,
-    cardType: "CLOSED_UNOPENED",
+    cardType: "IN_PROGRESS",
     fundingType: "SURPRISE",
     productName: product3.name,
     productImageUrl: product3.imageUrl,
     targetAmount: product3.price,
     participantCount: 7,
     participantPreviews: MOCK_PARTICIPANT_PREVIEWS,
-    remainingDays: null,
+    remainingDays: 2,
     confirmedPercentage: 100,
     pendingPercentage: 0,
     pendingContributionCount: 0,
@@ -253,21 +265,21 @@ const getMockVerifyPendingCards = () =>
     ];
   });
 
-export const createHomeHandlers = (scenario: MockHomeScenario) => [
+export const createHomeHandlers = (defaultScenario: MockHomeScenario) => [
   http.get("*/api/home/fundings", async () => {
+    const scenario = readScenarioCookie() ?? defaultScenario;
     await delay(800);
     // 마감·조기 완료 시나리오는 생일 펀딩 분기 확인용이라 서프라이즈 카드는 SURPRISE 시나리오에서만 본다
     const birthdayCards = MOCK_FUNDING_CARDS.filter(card => card.fundingType === "BIRTHDAY");
+    // 마감된 서프라이즈도 cardType이 IN_PROGRESS라 진행 중 시나리오에서는 단계로 걸러낸다
+    const ongoingCards = MOCK_FUNDING_CARDS.filter(
+      card =>
+        card.cardType === "IN_PROGRESS" && (card.surpriseStage ?? "IN_PROGRESS") === "IN_PROGRESS",
+    );
     const scenarioCards = {
       FUNDING: MOCK_FUNDING_CARDS,
-      IN_PROGRESS: MOCK_FUNDING_CARDS.filter(card => card.cardType === "IN_PROGRESS").slice(
-        0,
-        MOCK_FUNDING_LIMIT,
-      ),
-      SINGLE_FUNDING: MOCK_FUNDING_CARDS.filter(card => card.cardType === "IN_PROGRESS").slice(
-        0,
-        1,
-      ),
+      IN_PROGRESS: ongoingCards.slice(0, MOCK_FUNDING_LIMIT),
+      SINGLE_FUNDING: ongoingCards.slice(0, 1),
       CLOSED_PENDING: birthdayCards.filter(
         card => card.cardType === "CLOSED_UNOPENED" && card.pendingContributionCount > 0,
       ),
@@ -324,6 +336,7 @@ export const createHomeHandlers = (scenario: MockHomeScenario) => [
     });
   }),
   http.get("*/api/home/no-funding", async () => {
+    const scenario = readScenarioCookie() ?? defaultScenario;
     await delay(800);
     if (scenario !== "WISH_ONLY" && scenario !== "EMPTY") {
       return HttpResponse.json(
@@ -350,6 +363,7 @@ export const createHomeHandlers = (scenario: MockHomeScenario) => [
   }),
   // 받는 사람 흐름 확인용 공개 카드. 96은 아직 열지 않은 서프라이즈다
   http.get("*/api/home/surprise-reveals", async () => {
+    const scenario = readScenarioCookie() ?? defaultScenario;
     await delay(500);
     const cards =
       scenario === "WISH_ONLY" || scenario === "EMPTY"

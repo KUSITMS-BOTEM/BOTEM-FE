@@ -129,7 +129,11 @@ describe("FundingDetailLoader", () => {
 
       expect(screen.getByText("로그인하고 보태러 갈까요?")).toBeInTheDocument();
       screen.getByRole("button", { name: "로그인하고 보태기" }).click();
-      expect(handleKakaoLoginClick).toHaveBeenCalledWith(expect.any(Function), "/share/key-1");
+      expect(handleKakaoLoginClick).toHaveBeenCalledWith(
+        expect.any(Function),
+        "/share/key-1",
+        expect.any(Function),
+      );
     });
 
     it("받는 사람(403 FUNDING_046)이면 공개 시각과 '내 홈으로' 버튼을 보여준다", () => {

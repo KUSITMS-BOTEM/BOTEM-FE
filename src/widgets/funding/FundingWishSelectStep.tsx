@@ -23,7 +23,6 @@ export default function FundingWishSelectStep({ onSelect }: FundingWishSelectSte
 
   // 서버가 이미 최신순(createdAt desc)으로 첫 페이지(기본 10개)를 주므로 그 안에서 AVAILABLE만 앞에서 3개 고른다.
   // 3개 미만이어도 다음 페이지를 더 조회해 채우지 않는다 — 지금은 위시를 많이 가진 사용자가 없어 YAGNI.
-  // TODO: 사용자가 늘어 첫 페이지에 AVAILABLE이 3개 미만인 경우가 생기면 다음 페이지 조회까지 상세히 다룬다.
   const wishes = data?.content
     .filter(wish => wish.status === "AVAILABLE")
     .slice(0, MAX_SELECTABLE_WISH_COUNT);

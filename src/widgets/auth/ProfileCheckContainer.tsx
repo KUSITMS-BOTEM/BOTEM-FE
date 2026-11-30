@@ -48,9 +48,16 @@ export default function ProfileCheckContainer() {
     () => getSignupFlow()?.profileImageUrl ?? undefined,
   );
   const [syncedProfile, setSyncedProfile] = useState<MyProfile>();
+  // 뒤로 가기(로그아웃)가 성공해도 랜딩으로 바뀌기 전까지 잠가 둔다. 실패 때만 푼다
+  const [isLeaving, setIsLeaving] = useState(false);
 
   useEffect(() => {
-    if (!getSignupFlow()) router.replace("/");
+    if (!getSignupFlow()) {
+      router.replace("/");
+      return;
+    }
+    // "다음으로"를 누른 뒤에 계좌 화면을 받으면 그동안 이전 화면이 멈춰 보인다
+    router.prefetch("/auth/payout-account");
   }, [router]);
 
   // 렌더 중 state 동기화 — useEffect 안에서 setState하면 커밋 후 리렌더가 한 번 더 발생해 react-hooks/set-state-in-effect에 걸린다
@@ -78,7 +85,9 @@ export default function ProfileCheckContainer() {
   };
 
   const handleBack = () => {
+    setIsLeaving(true);
     logout(undefined, {
+      onError: () => setIsLeaving(false),
       // 로그아웃이 실패하면 화면을 그대로 두고, 성공한 뒤에만 빠져나간다
       onSuccess: () =>
         exitPage("slide", () => {
@@ -95,7 +104,12 @@ export default function ProfileCheckContainer() {
       <MotionConfig reducedMotion="user">
         <Header
           title="회원가입"
-          leftItem={{ icon: <IconLeft />, ariaLabel: "뒤로 가기", onClick: handleBack }}
+          leftItem={{
+            icon: <IconLeft />,
+            ariaLabel: "뒤로 가기",
+            onClick: handleBack,
+            disabled: isLeaving,
+          }}
         />
         <main className="flex flex-col gap-1 px-5">
           <motion.div
@@ -153,7 +167,7 @@ export default function ProfileCheckContainer() {
           <Button
             color="brand"
             size="xlarge"
-            disabled={!nickname || !birthday || isUploadingImage}
+            disabled={!nickname || !birthday || isUploadingImage || isLeaving}
             onClick={handleNext}>
             다음으로
           </Button>

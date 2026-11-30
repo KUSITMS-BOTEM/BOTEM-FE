@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "pretendard/dist/web/static/pretendard-subset.css";
+@import "../assets/fonts/Pretendard/pretendard.css";
 @import "../assets/fonts/A2Z/a2z.css";
 @import "../styles/tokens.css";
 
@@ -11,8 +11,6 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
 @theme {

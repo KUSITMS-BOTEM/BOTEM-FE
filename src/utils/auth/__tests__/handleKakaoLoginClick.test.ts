@@ -93,4 +93,34 @@ describe("handleKakaoLoginClick", () => {
     expect(location.href).toBe(`${ORIGIN}/share/profile/5`);
     expect(consumeKakaoOauthState()).toBeNull();
   });
+
+  it.each([
+    ["응답 데이터가 없으면", null],
+    ["카카오가 아닌 host의 URI면", { loginUri: "https://evil.com/oauth/authorize" }],
+    ["URL로 읽을 수 없는 URI면", { loginUri: "/oauth/authorize" }],
+  ])("%s 실패 콜백을 호출한다", (_, data) => {
+    const onFail = vi.fn();
+
+    handleKakaoLoginClick(respondWith(data) as never, undefined, onFail);
+
+    expect(onFail).toHaveBeenCalledTimes(1);
+  });
+
+  it("요청이 실패하면 실패 콜백을 호출한다", () => {
+    const onFail = vi.fn();
+    const mutate = vi.fn((_uri: string, options: { onError: () => void }) => options.onError());
+
+    handleKakaoLoginClick(mutate as never, undefined, onFail);
+
+    expect(onFail).toHaveBeenCalledTimes(1);
+  });
+
+  it("카카오로 이동하면 실패 콜백을 호출하지 않는다", () => {
+    const onFail = vi.fn();
+    const mutate = respondWith({ loginUri: "https://kauth.kakao.com/oauth/authorize?client_id=a" });
+
+    handleKakaoLoginClick(mutate as never, undefined, onFail);
+
+    expect(onFail).not.toHaveBeenCalled();
+  });
 });

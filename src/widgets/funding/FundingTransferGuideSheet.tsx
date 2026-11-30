@@ -52,7 +52,8 @@ export default function FundingTransferGuideSheet({
   const bankName = bank?.name ?? "";
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const completeLockRef = useRef(false);
+  // 완료에 성공해도 부모가 화면을 바꾸거나 시트를 닫기 전까지 잠가 둔다. 실패하거나 닫히면 푼다
+  const [isCompleting, setIsCompleting] = useState(false);
   // 시트가 닫히거나 언마운트될 때 올려서, 대기 중이던 복사 완료가 이전 세션의 토스트를 띄우지 않게 한다
   const copySessionRef = useRef(0);
 
@@ -63,12 +64,12 @@ export default function FundingTransferGuideSheet({
     if (!open) {
       setTransferred(false);
       setCopyResult(null);
+      setIsCompleting(false);
     }
   }
 
   useEffect(() => {
     if (!open) {
-      completeLockRef.current = false;
       copySessionRef.current += 1;
     }
   }, [open]);
@@ -101,14 +102,13 @@ export default function FundingTransferGuideSheet({
     showCopyResult(result);
   };
 
-  // 연타·부모가 닫기 전 재클릭으로 onComplete가 두 번 불리지 않게 동기 잠금을 건다. 실패(reject·throw)하면 다시 누를 수 있게 푼다
   const handleComplete = async () => {
-    if (completeLockRef.current) return;
-    completeLockRef.current = true;
+    if (isCompleting) return;
+    setIsCompleting(true);
     try {
       await onComplete();
     } catch {
-      completeLockRef.current = false;
+      setIsCompleting(false);
     }
   };
 
@@ -168,7 +168,7 @@ export default function FundingTransferGuideSheet({
           color="brand"
           size="xlarge"
           disabled={!transferred}
-          states={isPending ? "loading" : "default"}
+          states={isPending || isCompleting ? "loading" : "default"}
           onClick={handleComplete}>
           완료하기
         </Button>

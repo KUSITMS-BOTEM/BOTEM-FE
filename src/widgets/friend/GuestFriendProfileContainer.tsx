@@ -9,11 +9,10 @@ import Button from "@/components/Button";
 import InfoBox from "@/components/InfoBox";
 import Logo from "@/components/Logo";
 import TextButton from "@/components/TextButton";
-import { useKakaoLoginUriMutation } from "@/hooks/mutations/auth/useKakaoLoginUriMutation";
+import { useKakaoLogin } from "@/hooks/mutations/auth/useKakaoLogin";
 import { useAddFriendMutation } from "@/hooks/mutations/friend/useAddFriendMutation";
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
 import { useWishProfileQuery } from "@/hooks/queries/wish-profile/useWishProfileQuery";
-import { handleKakaoLoginClick } from "@/utils/auth/handleKakaoLoginClick";
 import FriendProfileSummary from "@/widgets/friend/FriendProfileSummary";
 import GuestFriendWishSection from "@/widgets/friend/GuestFriendWishSection";
 import FriendProfileSkeleton from "@/widgets/friend/skeleton/FriendProfileSkeleton";
@@ -30,7 +29,7 @@ export default function GuestFriendProfileContainer({
 }: GuestFriendProfileContainerProps) {
   const router = useRouter();
   const { data, isPending, refetch } = useWishProfileQuery(wishProfileKey);
-  const { mutate } = useKakaoLoginUriMutation();
+  const { login, isLocked: isLoginLocked } = useKakaoLogin();
   const myProfileQuery = useMyProfileQuery(isLoggedIn);
   const addFriend = useAddFriendMutation();
   const hasWish = (data?.wishCount ?? 0) > 0;
@@ -102,8 +101,9 @@ export default function GuestFriendProfileContainer({
         <BottomCTA
           type="kakao"
           label={hasWish ? "카카오로 3초 만에 보기" : "카카오로 시작하기"}
+          isLoading={isLoginLocked}
           // 로그인 후 이 링크로 돌아와야 친구 맺기를 거쳐 친구 프로필로 간다
-          onClick={() => handleKakaoLoginClick(mutate, `/share/profile/${wishProfileKey}`)}
+          onClick={() => login(`/share/profile/${wishProfileKey}`)}
         />
       )}
     </div>

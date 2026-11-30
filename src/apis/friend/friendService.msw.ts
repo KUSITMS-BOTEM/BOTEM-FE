@@ -117,7 +117,7 @@ const PROFILE_CASES: Record<
   3: { fundingCount: 1, wishCount: 0 },
   4: { fundingCount: 0, wishCount: 2 },
   5: { fundingCount: 0, wishCount: 0 },
-  // 하린: 진행 중 서프라이즈(펀딩 100)의 상품이 첫 위시라 위시 상세에서 "같이 보태기"가 나온다
+  // 하린: 진행 중 서프라이즈(펀딩 100)의 상품이 첫 위시다. 이 경우에도 위시 상세는 같은 개설 CTA를 보여준다
   6: { fundingCount: 1, wishCount: 2, activeSurpriseFundingId: 100 },
   7: { fundingCount: 0, wishCount: 0 },
 };

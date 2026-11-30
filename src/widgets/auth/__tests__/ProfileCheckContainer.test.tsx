@@ -28,8 +28,9 @@ vi.mock("@/apis/auth/authService", () => ({
 
 const pushMock = vi.fn();
 const replaceMock = vi.fn();
+const prefetchMock = vi.fn();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: pushMock, replace: replaceMock }),
+  useRouter: () => ({ push: pushMock, replace: replaceMock, prefetch: prefetchMock }),
 }));
 
 const uploadProfileImageMock = vi.fn();
@@ -90,6 +91,16 @@ describe("ProfileCheckContainer", () => {
     renderContainer();
 
     expect(replaceMock).toHaveBeenCalledWith("/");
+    expect(prefetchMock).not.toHaveBeenCalled();
+  });
+
+  it("signupFlow가 있으면 다음 화면인 계좌 입력 페이지를 미리 받는다", () => {
+    setSignupFlow({ step: "profile" });
+    vi.mocked(userService.getMyProfile).mockReturnValue(pendingProfilePromise());
+
+    renderContainer();
+
+    expect(prefetchMock).toHaveBeenCalledWith("/auth/payout-account");
   });
 
   it("signupFlow에 저장된 수정값이 profile 조회 결과보다 우선 표시된다", async () => {
@@ -172,6 +183,34 @@ describe("ProfileCheckContainer", () => {
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/"));
     expect(useAuthStore.getState().accessToken).toBeNull();
+    expect(screen.getByRole("button", { name: "뒤로 가기" })).toBeDisabled();
+  });
+
+  it("로그아웃 중에는 뒤로가기·다음으로가 잠겨 요청이 한 번만 나간다", async () => {
+    setSignupFlow({ step: "profile", nickname: "지유", birthday: "10-13" });
+    vi.mocked(userService.getMyProfile).mockReturnValue(pendingProfilePromise());
+    vi.mocked(authService.postLogout).mockReturnValue(new Promise(() => {}));
+    const user = userEvent.setup();
+    renderContainer();
+
+    await user.click(screen.getByRole("button", { name: "뒤로 가기" }));
+    await user.click(screen.getByRole("button", { name: "뒤로 가기" }));
+
+    expect(authService.postLogout).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "다음으로" })).toBeDisabled();
+  });
+
+  it("로그아웃에 실패하면 잠금을 풀어 다시 누를 수 있다", async () => {
+    setSignupFlow({ step: "profile", nickname: "지유", birthday: "10-13" });
+    vi.mocked(userService.getMyProfile).mockReturnValue(pendingProfilePromise());
+    vi.mocked(authService.postLogout).mockRejectedValue(new Error("실패"));
+    const user = userEvent.setup();
+    renderContainer();
+
+    await user.click(screen.getByRole("button", { name: "뒤로 가기" }));
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "뒤로 가기" })).toBeEnabled());
+    expect(screen.getByRole("button", { name: "다음으로" })).toBeEnabled();
   });
 
   it("지원하지 않는 파일 형식을 선택하면 업로드를 호출하지 않고 안내 토스트를 보여준다", async () => {
