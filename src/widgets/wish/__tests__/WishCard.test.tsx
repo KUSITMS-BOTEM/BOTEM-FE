@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import WishCard from "@/widgets/wish/WishCard";
@@ -82,6 +82,24 @@ describe("WishCard", () => {
     expect(blur).toHaveAttribute("data-unoptimized", "false");
     expect(main).toHaveAttribute("data-unoptimized", "false");
     expect(blur?.getAttribute("sizes")).toBe(main?.getAttribute("sizes"));
+  });
+
+  it.each([
+    ["흐림 배경", 0],
+    ["본 이미지", 1],
+  ])("%s 최적화가 실패하면 두 이미지 모두 원본으로 바꾼다", (_, index) => {
+    const url = "https://botem-images.s3.ap-northeast-2.amazonaws.com/product/1.png";
+    const { container, rerender } = render(<WishCard {...baseProps} productImageUrl={url} />);
+    const images = () => [...container.querySelectorAll("img")];
+
+    fireEvent.error(images()[index]!);
+
+    images().forEach(image => expect(image).toHaveAttribute("data-unoptimized", "true"));
+
+    // 상품 이미지가 바뀌면 다시 최적화를 시도한다
+    rerender(<WishCard {...baseProps} productImageUrl={url.replace("1.png", "2.png")} />);
+
+    images().forEach(image => expect(image).toHaveAttribute("data-unoptimized", "false"));
   });
 
   it.each([

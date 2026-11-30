@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+
 import Image from "next/image";
 import { cn } from "@/utils/cn";
 import Badge from "@/components/Badge";
@@ -24,9 +28,14 @@ export default function WishCard({
   className,
 }: WishCardProps) {
   const hasButton = type === "button";
+  const [failedImageUrl, setFailedImageUrl] = useState<string>();
   // 설정하지 않은 주소를 최적화하면 렌더 중 에러가 난다. remotePatterns는 쿼리 문자열도 허용하지 않는다
+  // 최적화가 실패하면(Vercel 변환 한도를 넘으면 402) 원본을 다시 받는다
   const unoptimized =
-    !productImageUrl.startsWith(OPTIMIZED_PRODUCT_IMAGE_PREFIX) || productImageUrl.includes("?");
+    !productImageUrl.startsWith(OPTIMIZED_PRODUCT_IMAGE_PREFIX) ||
+    productImageUrl.includes("?") ||
+    failedImageUrl === productImageUrl;
+  const showOriginal = () => setFailedImageUrl(productImageUrl);
   // 흐림 배경과 본 이미지가 같은 값을 써야 한 번만 받는다. 버튼형이 아니면 2열 그리드 폭이다
   const sizes = hasButton ? "214px" : "(min-width: 440px) 194px, calc(50vw - 26px)";
 
@@ -44,6 +53,7 @@ export default function WishCard({
           fill
           sizes={sizes}
           unoptimized={unoptimized}
+          onError={showOriginal}
           className="object-cover"
         />
       </div>
@@ -58,6 +68,7 @@ export default function WishCard({
           fill
           sizes={sizes}
           unoptimized={unoptimized}
+          onError={showOriginal}
           className="object-cover"
         />
         {type === "funding" && (
