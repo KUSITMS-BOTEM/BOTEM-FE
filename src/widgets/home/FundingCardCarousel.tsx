@@ -6,7 +6,10 @@ import { cn } from "@/utils/cn";
 import FundingCard, { type FundingCardProps } from "@/widgets/home/FundingCard";
 import PageIndicator from "@/widgets/home/PageIndicator";
 
-export type FundingCardData = Omit<FundingCardProps, "className" | "animate"> & {
+export type FundingCardData = Omit<
+  FundingCardProps,
+  "className" | "animate" | "highPriorityImage"
+> & {
   id: string | number;
 };
 
@@ -109,7 +112,8 @@ export default function FundingCardCarousel({
             onDragEnd={handleDragEnd}
             onClickCapture={handleClickCapture}
             className="w-full touch-pan-y">
-            <FundingCard {...current} />
+            {/* 첫 화면에 처음 보이는 카드가 LCP라 그 카드만 사진을 우선 받는다 */}
+            <FundingCard {...current} highPriorityImage={index === 0} />
           </motion.div>
         </AnimatePresence>
         {isCarousel && (
