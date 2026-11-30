@@ -41,7 +41,7 @@ const writeCompleted = (records: CompletedRecords) => {
   }
 };
 
-// 인증을 완료하면 목록·배너에서 빠지는 흐름을 확인할 수 있도록 홈·인증 핸들러가 같은 기록을 본다
+// 인증을 완료하면 인증 목록·홈 카드에서 빠지는 흐름을 확인할 수 있도록 홈·인증 핸들러가 같은 기록을 본다
 export const getMockGiftVerificationTargets = () => {
   const completed = readCompleted();
   return MOCK_TARGETS.filter(target => !completed[target.fundingId]);

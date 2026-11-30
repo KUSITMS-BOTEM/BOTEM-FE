@@ -10,7 +10,7 @@ export const useChooseGiftMutation = (fundingId: number) => {
 
   return useMutation({
     mutationFn: () => fundingService.chooseGift(fundingId),
-    // 선물을 정하면 연장·상품 변경이 막히고 홈 카드가 '인증할 선물' 배너로 옮겨 간다. 응답엔 그 상태가 없어 다시 조회한다
+    // 선물을 정하면 연장·상품 변경이 막히고 홈 인증 대상 목록에 새로 생긴다. 응답엔 그 상태가 없어 다시 조회한다
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: fundingManagementQueryKey(fundingId) });
       // 서프라이즈는 받는 사람이 고르며, 공개 상세의 giftChosen이 바뀐다

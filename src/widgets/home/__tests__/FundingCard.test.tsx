@@ -296,6 +296,27 @@ describe("FundingCard 효과 타입 탭 동작", () => {
   });
 });
 
+describe("FundingCard verify 타입", () => {
+  const tapName = { name: "민지 생일 펀딩" };
+
+  it("카드 버튼의 접근 가능한 설명이 말풍선과 인증 버튼 문구 순서다", () => {
+    render(<FundingCard {...baseProps} type="verify" onClick={vi.fn()} />);
+
+    expect(screen.getByRole("button", tapName)).toHaveAccessibleDescription(
+      "선물을 구매했나요? 선물 인증하러가기",
+    );
+  });
+
+  it("탭하면 눌림·터지는 연출 없이 onClick을 즉시 호출한다", () => {
+    const onClick = vi.fn();
+    render(<FundingCard {...baseProps} type="verify" onClick={onClick} />);
+
+    fireEvent.click(screen.getByRole("button", tapName));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("FundingCard statusLabel", () => {
   it("확인 대기가 없으면 statusLabel을 배지로 표시한다", () => {
     render(<FundingCard {...baseProps} statusLabel="지유가 아직 못받았어요" />);

@@ -45,7 +45,7 @@ describe("useChooseGiftMutation", () => {
     expect(result.current.data).toEqual(response);
   });
 
-  it("성공하면 연장 가능 여부가 바뀐 관리 상세·서프라이즈 공개 상세와 인증 배너로 옮겨 간 홈을 무효화한다", async () => {
+  it("성공하면 연장 가능 여부가 바뀐 관리 상세·서프라이즈 공개 상세와 인증 대상이 생긴 홈을 무효화한다", async () => {
     vi.mocked(fundingService.chooseGift).mockResolvedValue(response);
     const invalidate = vi.spyOn(queryClient, "invalidateQueries");
     const { result } = renderHook(() => useChooseGiftMutation(7), { wrapper: createWrapper() });

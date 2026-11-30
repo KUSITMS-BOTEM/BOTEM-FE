@@ -15,6 +15,8 @@ type ThankCardSentStepProps = {
   recipientName: string;
   color: Color;
   message: string;
+  // 이미 보낸 카드를 고친 경우
+  edited?: boolean;
 };
 
 const SHARE_FAIL_TOAST_MS = 2000;
@@ -24,6 +26,7 @@ export default function ThankCardSentStep({
   recipientName,
   color,
   message,
+  edited = false,
 }: ThankCardSentStepProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [shareFailed, setShareFailed] = useState(false);
@@ -52,7 +55,7 @@ export default function ThankCardSentStep({
       <div className="flex w-full max-w-[320px] flex-col pb-[calc(7rem+env(safe-area-inset-bottom))]">
         <Title
           type="a2z"
-          title={`${recipientName}에게\n감사 카드를 보냈어요`}
+          title={`${recipientName}에게\n${edited ? "보낸 감사 카드를 수정했어요" : "감사 카드를 보냈어요"}`}
           description="친구에게 카톡이나 링크로 공유해봐요"
         />
         <div className="flex flex-col gap-2">

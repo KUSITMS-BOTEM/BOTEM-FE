@@ -22,14 +22,17 @@ const groupByOrder = (participants: Participant[]) => {
 };
 
 // 감사카드는 한 사람에게 한 장만 보낸다. 서버는 입금 확인(CONFIRMED)된 보탬에만 카드를 받아, 메시지만 보탠 줄로 보내면 실패한다
+// 이미 보냈으면 보낸 카드를 조회·수정해야 해서 카드가 달린 보탬을 고른다
 const toPeople = (participants: Participant[]) =>
   groupByOrder(participants).map(([first, ...rest]) => {
     const contributions = [first, ...rest];
+    const sent = contributions.find(({ thankCardSent }) => thankCardSent);
     return {
       ...first,
-      thankCardSent: contributions.some(({ thankCardSent }) => thankCardSent),
-      thankCardContributionId: contributions.find(({ status }) => status === "CONFIRMED")
-        ?.contributionId,
+      thankCardSent: sent !== undefined,
+      thankCardContributionId:
+        sent?.contributionId ??
+        contributions.find(({ status }) => status === "CONFIRMED")?.contributionId,
     };
   });
 

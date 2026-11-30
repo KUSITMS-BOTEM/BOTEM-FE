@@ -48,6 +48,7 @@ function toSurpriseFxLabel(card: HomeFundingCardResponse): string | undefined {
 }
 
 function toCardType(card: HomeFundingCardResponse): FundingCardType {
+  if (card.cardType === "OPENED_UNVERIFIED") return "verify";
   if (card.fundingType === "SURPRISE") return toSurpriseCardType(card);
   if (card.cardType === "IN_PROGRESS") return card.earlyOpenable ? "earlyComplete" : "default";
   if (card.pendingContributionCount > 0) return "notification";

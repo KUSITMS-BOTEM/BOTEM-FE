@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -11,6 +11,7 @@ import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
 import type { BottomSheetEnterTransition } from "@/components/BottomSheet";
 import { toFundingCardData } from "@/utils/home/toFundingCardData";
 import { getDisplayName } from "@/utils/user/getDisplayName";
+import GiftPurchaseCheckDialog from "@/widgets/home/GiftPurchaseCheckDialog";
 import HomeEmptyView from "@/widgets/home/HomeEmptyView";
 import HomeFundingView from "@/widgets/home/HomeFundingView";
 import HomeLoadError from "@/widgets/home/HomeLoadError";
@@ -30,17 +31,11 @@ const PENDING_SHEET_ENTER: BottomSheetEnterTransition = {
 type HomeFundingTabProps = {
   onAddWish: () => void;
   onOpenFunding?: (wish: HomeWishCardResponse) => void;
-  banner?: ReactNode;
-  // 선물 인증 배너가 먼저 떠 있으면 false. 그동안 서프라이즈 배너는 기다린다
-  showSurpriseBanner?: boolean;
 };
 
-export default function HomeFundingTab({
-  onAddWish,
-  onOpenFunding,
-  banner: giftBanner,
-  showSurpriseBanner = true,
-}: HomeFundingTabProps) {
+type PurchaseCheck = { fundingId: number; productName: string };
+
+export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFundingTabProps) {
   const { data: profile } = useMyProfileQuery();
   const fundingsQuery = useHomeFundingsQuery();
   const fundingCards = fundingsQuery.data?.fundingCards;
@@ -57,6 +52,7 @@ export default function HomeFundingTab({
   const [sheetFundingId, setSheetFundingId] = useState<number | null>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [sendNowFundingId, setSendNowFundingId] = useState<number | null>(null);
+  const [purchaseCheck, setPurchaseCheck] = useState<PurchaseCheck | null>(null);
   const revealLockRef = useRef(false);
   // 프리페치를 기다리는 동안 다른 화면으로 떠났으면 늦게 끝난 공개 화면 이동을 버린다
   const isUnmountedRef = useRef(false);
@@ -88,15 +84,14 @@ export default function HomeFundingTab({
 
   // 받는 사람에게 공개된 서프라이즈가 여러 개면 공개 시각이 오래된 것(서버 순서상 첫 번째)부터 알린다
   const banner =
-    giftBanner ??
-    (showSurpriseBanner && surpriseReveal && !surpriseBannerClosed ? (
+    surpriseReveal && !surpriseBannerClosed ? (
       <SurpriseRevealBanner
         organizerName={surpriseReveal.organizerName}
         participantCount={surpriseReveal.participantCount}
         onOpen={() => router.push(`/surprised/${surpriseReveal.fundingId}/reveal`)}
         onClose={() => setSurpriseBannerClosed(true)}
       />
-    ) : null);
+    ) : null;
 
   if (fundingCards && fundingCards.length > 0) {
     if (!profile) return null;
@@ -111,6 +106,10 @@ export default function HomeFundingTab({
       }
       if (card.fundingType === "SURPRISE" && data.type === "earlyComplete") {
         return { ...data, onClick: () => setSendNowFundingId(card.fundingId) };
+      }
+      if (data.type === "verify") {
+        const check = { fundingId: card.fundingId, productName: card.productName };
+        return { ...data, onClick: () => setPurchaseCheck(check) };
       }
       if (data.type === "default") {
         return { ...data, onClick: () => router.push(`/funding/${card.fundingId}`) };
@@ -150,6 +149,13 @@ export default function HomeFundingTab({
           fundingId={sendNowFundingId}
           onClose={() => setSendNowFundingId(null)}
         />
+        {purchaseCheck && (
+          <GiftPurchaseCheckDialog
+            fundingId={purchaseCheck.fundingId}
+            productName={purchaseCheck.productName}
+            onClose={() => setPurchaseCheck(null)}
+          />
+        )}
       </>
     );
   }
