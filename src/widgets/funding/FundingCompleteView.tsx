@@ -10,7 +10,6 @@ import Button from "@/components/Button";
 import Header from "@/components/Header";
 import PageExitMotion from "@/components/effects/PageExitMotion";
 import ToastMessage from "@/components/ToastMessage";
-import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
 import { usePageExit } from "@/hooks/usePageExit";
 import { usePreparedImageSave } from "@/hooks/usePreparedImageSave";
 import type { FundingCompleteData } from "@/utils/funding/toFundingCompleteData";
@@ -166,7 +165,7 @@ export default function FundingCompleteView({
               scaleX: { duration: 0.799, times: [0, 0.703, 1], ease: [EASE, "linear"] },
               scaleY: { duration: 0.799, times: [0, 0.703, 1], ease: [EASE, "linear"] },
             }}
-            className={`fixed inset-x-0 bottom-0 z-10 mx-auto h-0 w-full ${APP_MAX_WIDTH_CLASS}`}>
+            className="max-w-app fixed inset-x-0 bottom-0 z-10 mx-auto h-0 w-full">
             <BottomCTA>
               <Button
                 color="neutral"

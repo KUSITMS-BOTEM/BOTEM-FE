@@ -1,7 +1,6 @@
 import { type ReactNode } from "react";
 import { cn } from "@/utils/cn";
 import Satets from "@/components/Satets";
-import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
 import LogoKakao from "@/assets/icons/multicolor/logo-kakao.svg?react";
 
 type DefaultButtonAreaProps = {
@@ -35,7 +34,7 @@ export default function BottomCTA({ upper, tooltip, lower, className, ...props }
     <div
       className={cn(
         "pointer-events-none fixed inset-x-0 bottom-0 z-10 mx-auto flex w-full flex-col",
-        APP_MAX_WIDTH_CLASS,
+        "max-w-app",
         className,
       )}>
       <div

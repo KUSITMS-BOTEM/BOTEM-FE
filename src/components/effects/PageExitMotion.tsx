@@ -3,7 +3,6 @@
 import { type ReactNode } from "react";
 import { motion, MotionConfig } from "framer-motion";
 
-import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
 import type { PageExit, PageExitType } from "@/hooks/usePageExit";
 import { cn } from "@/utils/cn";
 
@@ -33,7 +32,7 @@ export default function PageExitMotion({ exit, slideIn, children }: PageExitMoti
         className={cn(
           "flex flex-col",
           exit
-            ? cn("fixed inset-0 mx-auto w-full overflow-hidden", APP_MAX_WIDTH_CLASS)
+            ? "max-w-app fixed inset-0 mx-auto w-full overflow-hidden"
             : "flex-1 overflow-x-clip",
         )}>
         <motion.div

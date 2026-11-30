@@ -2,7 +2,6 @@
 
 import { LottieSvg } from "lottie-react";
 
-import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
 import { cn } from "@/utils/cn";
 
 const CONFETTI_LOTTIE_URL = "/lottie/funding-complete-confetti.json";
@@ -18,7 +17,7 @@ export default function FundingCompleteConfetti() {
       className={cn(
         "pointer-events-none absolute top-0 left-1/2 z-10 aspect-360/812 w-full -translate-x-1/2",
         STATUS_BAR_OFFSET,
-        APP_MAX_WIDTH_CLASS,
+        "max-w-app",
       )}>
       <LottieSvg src={CONFETTI_LOTTIE_URL} autoplay loop={false} className="size-full" />
     </div>

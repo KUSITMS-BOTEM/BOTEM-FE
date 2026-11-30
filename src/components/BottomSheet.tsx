@@ -5,7 +5,6 @@ import { AnimatePresence, motion, MotionConfig, type Transition } from "framer-m
 import { cn } from "@/utils/cn";
 import Button from "@/components/Button";
 import SheetHeader from "@/components/SheetHeader";
-import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
 
 type BottomSheetButtons = {
   leftLabel?: string;
@@ -132,7 +131,7 @@ export default function BottomSheet({
                 key="sheet"
                 className={cn(
                   "bg-semantic-fill-default fixed inset-x-0 -bottom-6 mx-auto flex w-full flex-col overflow-clip",
-                  APP_MAX_WIDTH_CLASS,
+                  "max-w-app",
                   height === "max" ? SHEET_HEIGHT_MAX : SHEET_HEIGHT_AUTO,
                   className,
                 )}

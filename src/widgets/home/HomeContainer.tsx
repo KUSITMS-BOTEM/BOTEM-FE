@@ -9,7 +9,6 @@ import { useHomeWishesQuery } from "@/hooks/queries/wish/useHomeWishesQuery";
 import { useHomeFundingsQuery } from "@/hooks/queries/home/useHomeFundingsQuery";
 import { usePendingToast } from "@/hooks/usePendingToast";
 import { ERROR_MESSAGES } from "@/constants/errorMessages";
-import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
 import { useErrorDialogStore } from "@/store/errorDialogStore";
 import { useFundingCloseToastStore } from "@/store/fundingCloseToastStore";
 import type { FundingWish } from "@/types/funding/funding";
@@ -124,7 +123,7 @@ export default function HomeContainer({ autoOpenFunding = false }: HomeContainer
       <div
         className={cn(
           "pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 mx-auto flex w-full justify-center",
-          APP_MAX_WIDTH_CLASS,
+          "max-w-app",
         )}>
         <ToastMessage show={showClosedToast} state text="펀딩을 마감했어요." />
       </div>

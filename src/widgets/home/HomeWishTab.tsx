@@ -3,7 +3,6 @@ import Link from "next/link";
 import Asset from "@/components/Asset";
 import Button from "@/components/Button";
 import ToastMessage from "@/components/ToastMessage";
-import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
 import { useHomeFundingsQuery } from "@/hooks/queries/home/useHomeFundingsQuery";
 import { useHomeWishesQuery } from "@/hooks/queries/wish/useHomeWishesQuery";
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
@@ -98,7 +97,7 @@ export default function HomeWishTab({ onAddWish }: HomeWishTabProps) {
       <div
         className={cn(
           "pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 mx-auto flex w-full justify-center",
-          APP_MAX_WIDTH_CLASS,
+          "max-w-app",
         )}>
         <ToastMessage
           show={toast !== null}

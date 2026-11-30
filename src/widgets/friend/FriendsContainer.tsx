@@ -12,7 +12,6 @@ import Logo from "@/components/Logo";
 import PageExitMotion, { SLIDE_TRANSITION } from "@/components/effects/PageExitMotion";
 import ListHeader from "@/components/ListHeader";
 import ToastMessage from "@/components/ToastMessage";
-import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
 import { usePageExit } from "@/hooks/usePageExit";
 import { useShareLink } from "@/hooks/useShareLink";
 import { useFriendsQuery } from "@/hooks/queries/friend/useFriendsQuery";
@@ -165,7 +164,7 @@ export default function FriendsContainer() {
         <div
           className={cn(
             "pointer-events-none fixed inset-x-0 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-20 mx-auto flex w-full justify-center",
-            APP_MAX_WIDTH_CLASS,
+            "max-w-app",
           )}>
           <ToastMessage
             show={toast !== null}

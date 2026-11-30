@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 
 import Header from "@/components/Header";
 import PageExitMotion from "@/components/effects/PageExitMotion";
-import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
 import { usePageExit } from "@/hooks/usePageExit";
 import IconLeft from "@/assets/icons/icon-left.svg?react";
 import ShimmerBar from "@/components/skeleton/ShimmerBar";
@@ -16,8 +15,7 @@ export default function ProductDetailViewSkeleton() {
   return (
     <PageExitMotion exit={pageExit}>
       <div className="flex flex-col">
-        <div
-          className={`bg-semantic-background-default fixed inset-x-0 top-0 z-10 mx-auto w-full ${APP_MAX_WIDTH_CLASS} pt-[env(safe-area-inset-top)]`}>
+        <div className="bg-semantic-background-default max-w-app fixed inset-x-0 top-0 z-10 mx-auto w-full pt-[env(safe-area-inset-top)]">
           <Header
             title="위시 상품"
             leftItem={{

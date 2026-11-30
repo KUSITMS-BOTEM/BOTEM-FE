@@ -3,12 +3,10 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 
-import { cn } from "@/utils/cn";
 import MswProvider from "@/lib/MswProvider";
 import QueryProvider from "@/lib/QueryProvider";
 import GlobalErrorDialog from "@/lib/GlobalErrorDialog";
 import InAppTopInset from "@/lib/InAppTopInset";
-import { APP_MAX_WIDTH_CLASS } from "@/constants/layout";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -48,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         className="flex min-h-full flex-col pt-[calc(env(safe-area-inset-top)+var(--app-top-offset,0px))]"
         suppressHydrationWarning>
         <InAppTopInset />
-        <div className={cn("mx-auto flex w-full flex-1 flex-col", APP_MAX_WIDTH_CLASS)}>
+        <div className="max-w-app mx-auto flex w-full flex-1 flex-col">
           <MswProvider>
             <QueryProvider>
               {children}
