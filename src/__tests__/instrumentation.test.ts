@@ -36,6 +36,25 @@ describe("instrumentation register", () => {
     expect(listen).not.toHaveBeenCalled();
   });
 
+  it("production이어도 Lighthouse CI 플래그가 켜져 있으면 서버 MSW를 시작한다", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_MSW_LIGHTHOUSE", "1");
+
+    await runRegister();
+
+    expect(listen).toHaveBeenCalledWith({ onUnhandledFrame: "bypass" });
+  });
+
+  it("Lighthouse CI 플래그만 켜지고 MSW 플래그가 꺼져 있으면 시작하지 않는다", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_MSW_ENABLED", "0");
+    vi.stubEnv("NEXT_PUBLIC_MSW_LIGHTHOUSE", "1");
+
+    await runRegister();
+
+    expect(listen).not.toHaveBeenCalled();
+  });
+
   it("MSW 플래그가 꺼져 있으면 시작하지 않는다", async () => {
     vi.stubEnv("NEXT_PUBLIC_MSW_ENABLED", "0");
 
