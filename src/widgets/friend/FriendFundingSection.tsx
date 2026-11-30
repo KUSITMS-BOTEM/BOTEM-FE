@@ -4,14 +4,12 @@ import { type ReactNode, useState } from "react";
 
 import { AnimatePresence, motion } from "framer-motion";
 
-import Button from "@/components/Button";
 import ListHeader from "@/components/ListHeader";
 import { SLIDE_TRANSITION } from "@/components/effects/PageExitMotion";
 import type { FriendFundingResponse } from "@/types/friend/friend";
 import { cn } from "@/utils/cn";
+import FriendExpandButton from "@/widgets/friend/FriendExpandButton";
 import FriendFundingItem from "@/widgets/friend/FriendFundingItem";
-import IconDown from "@/assets/icons/icon-down.svg?react";
-import IconUp from "@/assets/icons/icon-up.svg?react";
 
 const COLLAPSED_COUNT = 2;
 
@@ -56,14 +54,7 @@ export default function FriendFundingSection({ fundings, notice }: FriendFunding
         </AnimatePresence>
       </ul>
       {fundings.length > COLLAPSED_COUNT && (
-        <Button
-          variant="ghost"
-          rightIcon={expanded ? <IconUp /> : <IconDown />}
-          aria-expanded={expanded}
-          className="w-full"
-          onClick={() => setExpanded(prev => !prev)}>
-          {expanded ? "접기" : "전체보기"}
-        </Button>
+        <FriendExpandButton expanded={expanded} onToggle={() => setExpanded(prev => !prev)} />
       )}
     </section>
   );

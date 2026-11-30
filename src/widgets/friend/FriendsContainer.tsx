@@ -20,11 +20,10 @@ import { useFriendsEntryStore } from "@/store/friendsEntryStore";
 import type { FriendResponse } from "@/types/friend/friend";
 import { cn } from "@/utils/cn";
 import { toFriendItemProps } from "@/utils/friend/toFriendItemProps";
+import FriendExpandButton from "@/widgets/friend/FriendExpandButton";
 import FriendListItem from "@/widgets/friend/FriendListItem";
 import FriendsSkeleton from "@/widgets/friend/skeleton/FriendsSkeleton";
-import IconDown from "@/assets/icons/icon-down.svg?react";
 import IconLeft from "@/assets/icons/icon-left.svg?react";
-import IconUp from "@/assets/icons/icon-up.svg?react";
 import IconSurprise from "@/assets/icons/multicolor/icon-surprise.svg?react";
 
 const COLLAPSED_COUNT = 2;
@@ -138,13 +137,10 @@ export default function FriendsContainer() {
                         )}
                       </AnimatePresence>
                       {upcoming.length > COLLAPSED_COUNT && (
-                        <Button
-                          variant="ghost"
-                          rightIcon={expanded ? <IconUp /> : <IconDown />}
-                          className="w-full"
-                          onClick={() => setExpanded(prev => !prev)}>
-                          {expanded ? "접기" : "전체보기"}
-                        </Button>
+                        <FriendExpandButton
+                          expanded={expanded}
+                          onToggle={() => setExpanded(prev => !prev)}
+                        />
                       )}
                     </section>
                     <div aria-hidden className="bg-semantic-border-weak -mx-5 h-px" />

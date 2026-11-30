@@ -8,17 +8,13 @@ import BottomCTA from "@/components/BottomCTA";
 import Button from "@/components/Button";
 import InfoBox from "@/components/InfoBox";
 import Logo from "@/components/Logo";
-import { getProfileColor } from "@/components/Profile";
 import TextButton from "@/components/TextButton";
 import { useKakaoLoginUriMutation } from "@/hooks/mutations/auth/useKakaoLoginUriMutation";
 import { useAddFriendMutation } from "@/hooks/mutations/friend/useAddFriendMutation";
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
 import { useWishProfileQuery } from "@/hooks/queries/wish-profile/useWishProfileQuery";
 import { handleKakaoLoginClick } from "@/utils/auth/handleKakaoLoginClick";
-import { getBirthdayDdayText } from "@/utils/friend/getBirthdayDdayText";
-import { formatBirthdayDisplay } from "@/utils/user/formatBirthdayDisplay";
-import FriendFundingSection from "@/widgets/friend/FriendFundingSection";
-import FriendListItem from "@/widgets/friend/FriendListItem";
+import FriendProfileSummary from "@/widgets/friend/FriendProfileSummary";
 import GuestFriendWishSection from "@/widgets/friend/GuestFriendWishSection";
 import FriendProfileSkeleton from "@/widgets/friend/skeleton/FriendProfileSkeleton";
 import IconFundingOpen from "@/assets/icons/multicolor/icon-funding-open.svg?react";
@@ -89,27 +85,15 @@ export default function GuestFriendProfileContainer({
           </div>
         ) : (
           <>
-            <FriendListItem
-              name={data.name}
-              profileColor={getProfileColor(data.userId)}
-              imageUrl={data.profileImageUrl ?? undefined}
-              birthdayText={
-                data.birthday ? `생일 ${formatBirthdayDisplay(data.birthday)}` : undefined
+            <FriendProfileSummary
+              profile={data}
+              fundingNotice={
+                <InfoBox
+                  text="로그인 없이 바로 보탤 수 있어요"
+                  icon={<IconFundingOpen aria-hidden />}
+                />
               }
-              dDayText={getBirthdayDdayText(data.birthdayDday)}
             />
-            {data.fundings.length > 0 && (
-              <FriendFundingSection
-                fundings={data.fundings}
-                notice={
-                  <InfoBox
-                    text="로그인 없이 바로 보탤 수 있어요"
-                    icon={<IconFundingOpen aria-hidden />}
-                  />
-                }
-              />
-            )}
-            <div aria-hidden className="bg-semantic-border-weak -mx-5 h-px" />
             <GuestFriendWishSection wishCount={data.wishCount} />
           </>
         )}

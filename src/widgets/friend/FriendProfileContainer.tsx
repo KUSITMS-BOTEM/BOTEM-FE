@@ -8,16 +8,12 @@ import Button from "@/components/Button";
 import Dialog from "@/components/Dialog";
 import Header from "@/components/Header";
 import PageExitMotion from "@/components/effects/PageExitMotion";
-import { getProfileColor } from "@/components/Profile";
 import { usePageExit } from "@/hooks/usePageExit";
 import { useFriendProfileQuery } from "@/hooks/queries/friend/useFriendProfileQuery";
 import { useHomeFundingsQuery } from "@/hooks/queries/home/useHomeFundingsQuery";
 import type { FriendWishResponse } from "@/types/friend/friend";
-import { getBirthdayDdayText } from "@/utils/friend/getBirthdayDdayText";
 import { toFundingWish } from "@/utils/friend/toFundingWish";
-import { formatBirthdayDisplay } from "@/utils/user/formatBirthdayDisplay";
-import FriendFundingSection from "@/widgets/friend/FriendFundingSection";
-import FriendListItem from "@/widgets/friend/FriendListItem";
+import FriendProfileSummary from "@/widgets/friend/FriendProfileSummary";
 import FriendSurpriseWishSheet from "@/widgets/friend/FriendSurpriseWishSheet";
 import FriendWishSection from "@/widgets/friend/FriendWishSection";
 import FriendProfileSkeleton from "@/widgets/friend/skeleton/FriendProfileSkeleton";
@@ -82,17 +78,7 @@ export default function FriendProfileContainer({ friendId }: FriendProfileContai
             </div>
           ) : (
             <>
-              <FriendListItem
-                name={data.name}
-                profileColor={getProfileColor(data.userId)}
-                imageUrl={data.profileImageUrl ?? undefined}
-                birthdayText={
-                  data.birthday ? `생일 ${formatBirthdayDisplay(data.birthday)}` : undefined
-                }
-                dDayText={getBirthdayDdayText(data.birthdayDday)}
-              />
-              {data.fundings.length > 0 && <FriendFundingSection fundings={data.fundings} />}
-              <div aria-hidden className="bg-semantic-border-weak -mx-5 h-px" />
+              <FriendProfileSummary profile={data} />
               <FriendWishSection
                 friendId={friendId}
                 wishes={data.wishes}
