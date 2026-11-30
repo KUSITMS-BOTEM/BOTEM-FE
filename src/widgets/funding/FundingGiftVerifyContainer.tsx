@@ -32,17 +32,23 @@ export default function FundingGiftVerifyContainer() {
   const { data, isLoading, isError, refetch } = useGiftVerificationTargetsQuery();
   const { mutate, isPending, isSuccess } = useCompleteGiftVerificationMutation();
   const [isShared, setIsShared] = useState(false);
+  // 인증에 성공해도 공유 시트가 덮기 전까지 잠가 둔다. 실패 때만 푼다
+  const [isSubmitted, setIsSubmitted] = useState(false);
   const target = data?.targets.find(item => item.fundingId === Number(fundingId));
   const goHome = () => router.replace(HOME_PATH);
 
   const handleSubmit = ({ image, thankYouMessage }: GiftVerifySubmitValues) => {
     if (!target) return;
-    mutate({
-      giftVerificationId: target.giftVerificationId,
-      image,
-      thankYouMessage,
-      replacementProductName: target.replacementProductName,
-    });
+    setIsSubmitted(true);
+    mutate(
+      {
+        giftVerificationId: target.giftVerificationId,
+        image,
+        thankYouMessage,
+        replacementProductName: target.replacementProductName,
+      },
+      { onError: () => setIsSubmitted(false) },
+    );
   };
 
   const renderContent = () => {
@@ -99,7 +105,7 @@ export default function FundingGiftVerifyContainer() {
         productName={target.productName}
         replacementProductName={target.replacementProductName}
         productImageUrl={target.productImageUrl}
-        isSubmitting={isPending}
+        isSubmitting={isSubmitted || isPending}
         onSubmit={handleSubmit}
       />
     );

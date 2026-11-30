@@ -158,6 +158,8 @@ export default function FundingDetailView({
   const [memberCheckFrom, setMemberCheckFrom] = useState<ShareMemberIntent | null>(null);
   const { mutate: requestKakaoLogin } = useKakaoLoginUriMutation();
   const [isGuestFindOpen, setIsGuestFindOpen] = useState(false);
+  // 확인에 성공해도 시트가 닫히기 전까지 잠가 둔다. 실패하거나 다시 열 때 푼다
+  const [isGuestFinding, setIsGuestFinding] = useState(false);
   // 서프라이즈 개설자 화면은 로그인한 개설자만 열 수 있다
   const isMember = memberIntent !== undefined || isLoggedIn || isSurprise;
   // 비회원이 '보태러가기'에서 확인을 마치거나 회원이 보태러가기로 돌아오면 하단이 '메시지 보태기'/'보태기'로 바뀐다
@@ -381,13 +383,14 @@ export default function FundingDetailView({
         {/* 일치하는 보탬이 있을 때만 확인 완료로 본다. 없으면 시트를 닫지 않고 안내해 재입력하게 한다 */}
         <BotemEditSheet
           open={isGuestFindOpen}
-          isPending={accessGuest.isPending}
+          isPending={isGuestFinding || accessGuest.isPending}
           errorMessage={guestFindError}
           onClose={() => {
             accessGuest.reset();
             setIsGuestFindOpen(false);
           }}
-          onSubmit={(name, password) =>
+          onSubmit={(name, password) => {
+            setIsGuestFinding(true);
             accessGuest.mutate(
               { participantName: name, guestPassword: password },
               {
@@ -396,9 +399,10 @@ export default function FundingDetailView({
                   setIsGuestFindOpen(false);
                   setIsPopupOpen(true);
                 },
+                onError: () => setIsGuestFinding(false),
               },
-            )
-          }
+            );
+          }}
         />
         {/* 확인 시트 밖(수정 진입)에서 본인 확인이 실패했을 때 안내한다 */}
         {!isGuestFindOpen && guestFindError && (
@@ -417,8 +421,10 @@ export default function FundingDetailView({
           description="비회원이여도 보태러갈 수 있어요"
           confirmColor="neutral"
           onCancel={() => {
-            if (memberCheckFrom === "myBotem") setIsGuestFindOpen(true);
-            else setIsContributeReady(true);
+            if (memberCheckFrom === "myBotem") {
+              setIsGuestFinding(false);
+              setIsGuestFindOpen(true);
+            } else setIsContributeReady(true);
             setMemberCheckFrom(null);
           }}
           onConfirm={() => {

@@ -31,8 +31,7 @@ vi.mock("@/hooks/mutations/auth/useKakaoLoginUriMutation", () => ({
   useKakaoLoginUriMutation: () => ({ mutate }),
 }));
 vi.mock("@/utils/auth/handleKakaoLoginClick", () => ({
-  handleKakaoLoginClick: (fn: unknown, returnPath?: string) =>
-    handleKakaoLoginClick(fn, returnPath),
+  handleKakaoLoginClick: (...args: unknown[]) => handleKakaoLoginClick(...args),
 }));
 
 const funding: FriendFundingResponse = {
@@ -154,7 +153,12 @@ describe("GuestFriendProfileContainer", () => {
 
     await userEvent.click(screen.getByRole("button", { name: /카카오로 3초 만에 보기/ }));
 
-    expect(handleKakaoLoginClick).toHaveBeenCalledWith(mutate, "/share/profile/abc123");
+    expect(handleKakaoLoginClick).toHaveBeenCalledWith(
+      mutate,
+      "/share/profile/abc123",
+      expect.any(Function),
+    );
+    expect(screen.getByRole("button", { name: /카카오로 3초 만에 보기/ })).toBeDisabled();
   });
 
   it("비로그인이면 내 프로필을 조회하지 않고 친구 맺기도 보내지 않는다", () => {

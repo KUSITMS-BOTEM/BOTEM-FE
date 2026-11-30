@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { useRouter } from "next/navigation";
 
 import { useExtendFundingMutation } from "@/hooks/mutations/funding/useExtendFundingMutation";
@@ -25,12 +27,16 @@ export default function FundingExtendFlow({
   const router = useRouter();
   const { data: management } = useFundingManagementQuery(fundingId);
   const extendMutation = useExtendFundingMutation(fundingId);
+  // 연장에 성공해도 펀딩 상세로 바뀌기 전까지 잠가 둔다. 실패 때만 푼다
+  const [isExtending, setIsExtending] = useState(false);
 
   // 마감일을 모르면 연장 가능 범위를 계산할 수 없어 시트를 열지 않는다
   if (!management) return null;
 
   const handleExtend = (newDeadline: string) => {
+    setIsExtending(true);
     extendMutation.mutate(newDeadline, {
+      onError: () => setIsExtending(false),
       onSuccess: () => {
         useGiftChangeStore.getState().clear();
         useFundingExtendToastStore.getState().mark();
@@ -45,7 +51,7 @@ export default function FundingExtendFlow({
       collectedAmount={collectedAmount}
       // 응답은 "YYYY-MM-DDTHH:mm:ss"라 시트가 받는 날짜 부분만 넘긴다
       currentDeadline={management.deadline.slice(0, 10)}
-      pending={extendMutation.isPending}
+      pending={isExtending}
       onExtend={handleExtend}
       onClose={onClose}
     />

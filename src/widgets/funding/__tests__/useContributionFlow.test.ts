@@ -86,6 +86,39 @@ describe("useContributionFlow", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
+  it("제출에 성공해도 잠금을 유지하고, 종료는 할 수 있으며, 종료하면 잠금이 풀린다", async () => {
+    vi.mocked(contributionService.createContribution).mockResolvedValue({
+      contributionId: 98,
+      payoutAccount: { bankName: "토스뱅크", accountNumber: "1000", accountHolder: null },
+    } as never);
+    const { result } = render();
+
+    act(() => result.current.startContribute());
+    writeLetter();
+    act(() => result.current.submitContribution("1234"));
+    await waitFor(() => expect(result.current.isMemberGuideOpen).toBe(true));
+    expect(result.current.isSubmitting).toBe(true);
+
+    act(() => result.current.requestExit());
+    expect(result.current.isExitOpen).toBe(true);
+
+    act(() => result.current.handleExitConfirm());
+    expect(result.current.isSubmitting).toBe(false);
+  });
+
+  it("제출에 실패하면 잠금을 푼다", async () => {
+    vi.mocked(contributionService.createMessageContribution).mockRejectedValue(new Error("실패"));
+    const { result } = render();
+
+    act(() => result.current.startMessage());
+    writeLetter();
+    act(() => result.current.submitContribution("1234"));
+    expect(result.current.isSubmitting).toBe(true);
+
+    await waitFor(() => expect(result.current.isSubmitting).toBe(false));
+    expect(replace).not.toHaveBeenCalled();
+  });
+
   it("응답에 계좌가 없으면 송금 안내를 열지 않는다", async () => {
     vi.mocked(contributionService.createContribution).mockResolvedValue(null as never);
     const { result } = render();

@@ -49,6 +49,8 @@ export default function ProfileCheckContainer() {
     () => getSignupFlow()?.profileImageUrl ?? undefined,
   );
   const [syncedProfile, setSyncedProfile] = useState<MyProfile>();
+  // 뒤로 가기(로그아웃)가 성공해도 랜딩으로 바뀌기 전까지 잠가 둔다. 실패 때만 푼다
+  const [isLeaving, setIsLeaving] = useState(false);
 
   useEffect(() => {
     if (!getSignupFlow()) {
@@ -84,7 +86,9 @@ export default function ProfileCheckContainer() {
   };
 
   const handleBack = () => {
+    setIsLeaving(true);
     logout(undefined, {
+      onError: () => setIsLeaving(false),
       // 로그아웃이 실패하면 화면을 그대로 두고, 성공한 뒤에만 빠져나간다
       onSuccess: () =>
         exitPage("slide", () => {
@@ -101,7 +105,12 @@ export default function ProfileCheckContainer() {
       <MotionConfig reducedMotion="user">
         <Header
           title="회원가입"
-          leftItem={{ icon: <IconLeft />, ariaLabel: "뒤로 가기", onClick: handleBack }}
+          leftItem={{
+            icon: <IconLeft />,
+            ariaLabel: "뒤로 가기",
+            onClick: handleBack,
+            disabled: isLeaving,
+          }}
         />
         <main className="flex flex-col gap-1 px-5">
           <motion.div
@@ -159,7 +168,7 @@ export default function ProfileCheckContainer() {
           <Button
             color="brand"
             size="xlarge"
-            disabled={!nickname || !birthday || isUploadingImage}
+            disabled={!nickname || !birthday || isUploadingImage || isLeaving}
             onClick={handleNext}>
             다음으로
           </Button>

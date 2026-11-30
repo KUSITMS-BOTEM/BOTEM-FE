@@ -6,6 +6,7 @@ type HeaderIconItem = {
   icon: ReactNode;
   ariaLabel: string;
   onClick: () => void;
+  disabled?: boolean;
 };
 
 type HeaderProps = {
@@ -33,6 +34,7 @@ export default function Header({ title, leftItem, rightItems, className }: Heade
           icon={leftItem.icon}
           aria-label={leftItem.ariaLabel}
           onClick={leftItem.onClick}
+          disabled={leftItem.disabled}
         />
       )}
       {rightItems && rightItems.length > 0 && (
@@ -44,6 +46,7 @@ export default function Header({ title, leftItem, rightItems, className }: Heade
               icon={item.icon}
               aria-label={item.ariaLabel}
               onClick={item.onClick}
+              disabled={item.disabled}
             />
           ))}
         </div>

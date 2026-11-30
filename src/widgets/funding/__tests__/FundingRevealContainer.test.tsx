@@ -343,9 +343,7 @@ describe("FundingRevealContainer", () => {
 
   it("팡 열기가 실패하면 버튼 잠금을 풀어 다시 시도할 수 있다", async () => {
     mockQuery({ data: makeResult(5, 59, 215000) });
-    mutate.mockImplementation((_id: number, options: { onSettled: () => void }) =>
-      options.onSettled(),
-    );
+    mutate.mockImplementation((_id: number, options: { onError: () => void }) => options.onError());
     render(<FundingRevealContainer />);
 
     const button = screen.getByRole("button", { name: "메시지 열어보기" });
@@ -353,6 +351,19 @@ describe("FundingRevealContainer", () => {
 
     expect(button).toBeEnabled();
     expect(screen.queryByTestId("rolling-paper")).not.toBeInTheDocument();
+  });
+
+  it("팡 열기에 성공해도 다음 화면으로 바뀌기 전까지 버튼을 계속 막는다", async () => {
+    mockQuery({ data: makeResult(5, 59, 215000) });
+    mutate.mockImplementation((_id: number, options: { onSuccess: (data: unknown) => void }) =>
+      options.onSuccess({ messageCount: 0 }),
+    );
+    render(<FundingRevealContainer />);
+
+    const button = screen.getByRole("button", { name: "메시지 열어보기" });
+    await userEvent.click(button);
+
+    expect(button).toBeDisabled();
   });
 
   it("헤더의 '닫기'를 누르면 홈으로 replace 한다", async () => {

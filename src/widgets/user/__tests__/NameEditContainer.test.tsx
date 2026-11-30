@@ -5,11 +5,12 @@ import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
 import NameEditContainer from "@/widgets/user/NameEditContainer";
 
 const back = vi.fn();
+const updateProfile = vi.fn();
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ back }) }));
 vi.mock("@/hooks/queries/user/useMyProfileQuery");
 vi.mock("@/hooks/mutations/user/useUpdateMyProfileMutation", () => ({
-  useUpdateMyProfileMutation: () => ({ mutate: vi.fn(), isPending: false }),
+  useUpdateMyProfileMutation: () => ({ mutate: updateProfile, isPending: false }),
 }));
 
 beforeAll(() => {
@@ -60,6 +61,22 @@ describe("NameEditContainer", () => {
 
     expect(input).toHaveValue("");
     expect(screen.getByRole("button", { name: "수정 완료" })).toBeDisabled();
+  });
+
+  it("저장에 성공해도 잠금을 유지하고, 시트를 다시 열면 푼다", async () => {
+    const { rerender } = render(<NameEditContainer open onClose={vi.fn()} />);
+    const submit = screen.getByRole("button", { name: "수정 완료" });
+
+    await userEvent.click(submit);
+    await userEvent.click(submit);
+
+    expect(updateProfile).toHaveBeenCalledTimes(1);
+    expect(submit).toBeDisabled();
+
+    rerender(<NameEditContainer open={false} onClose={vi.fn()} />);
+    rerender(<NameEditContainer open onClose={vi.fn()} />);
+
+    expect(screen.getByRole("button", { name: "수정 완료" })).toBeEnabled();
   });
 
   it("뒤로 가기는 이전 화면으로 돌아간다", async () => {
