@@ -14,6 +14,7 @@ const renderStep = (props: Partial<React.ComponentProps<typeof ThankCardWriteSte
       recipientName="하린이"
       color="orange"
       message="고마워"
+      submitLabel="보내기"
       isSending={false}
       {...handlers}
       {...props}

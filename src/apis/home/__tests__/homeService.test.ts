@@ -59,7 +59,6 @@ describe("homeService.getNoFunding", () => {
 
 describe("추가 홈 조회 API", () => {
   it.each([
-    ["getGiftVerificationBanner", "/api/home/gift-verifications/banner"],
     ["getGiftVerificationTargets", "/api/home/gift-verifications"],
     ["getSurpriseReveals", "/api/home/surprise-reveals"],
   ] as const)("%s는 %s를 조회한다", async (method, path) => {

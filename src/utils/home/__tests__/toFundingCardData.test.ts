@@ -107,6 +107,15 @@ describe("toFundingCardData", () => {
     expect(result.dDay).toBeNull();
   });
 
+  it("펑 공개 후 선물 인증 전 카드는 verify 타입이다", () => {
+    const result = toFundingCardData(
+      makeCard({ cardType: "OPENED_UNVERIFIED", remainingDays: null, confirmedPercentage: 100 }),
+      "지유",
+    );
+
+    expect(result.type).toBe("verify");
+  });
+
   it("생일 펀딩은 '{닉네임}님의 펀딩' 제목이고 서프라이즈가 아니다", () => {
     const result = toFundingCardData(makeCard({ fundingType: "BIRTHDAY" }), "지유");
 

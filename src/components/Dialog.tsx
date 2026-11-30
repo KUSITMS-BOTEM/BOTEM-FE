@@ -21,6 +21,8 @@ type DialogConfirmProps = {
   isPending?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  // '아니오'가 화면 이동처럼 닫기와 다른 동작일 때, ESC는 이 콜백으로 닫기만 한다
+  onDismiss?: () => void;
 };
 
 type DialogProps = (DialogAlertProps | DialogConfirmProps) & {
@@ -51,7 +53,7 @@ export default function Dialog({ open, title, description, className, ...props }
     event.preventDefault();
     if (props.kind === "confirm") {
       if (props.isPending) return;
-      props.onCancel();
+      (props.onDismiss ?? props.onCancel)();
     } else props.onConfirm();
   };
 
