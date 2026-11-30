@@ -61,7 +61,6 @@ export default function WishDetailContainer() {
   const isLimitReached =
     wish.status === "AVAILABLE" && !isFundingLimitError && homeFundings?.canOpenFunding === false;
 
-  // TODO: wish.status === "DISCONTINUED"일 때 다른 디자인을 보여줄 예정 — 디자인 미정이라 분기는 보류
   return (
     <div className="flex flex-col">
       <ProductDetailView
