@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import Asset from "@/components/Asset";
@@ -27,17 +27,18 @@ function DatePickerPopoverDemo({
   disabled?: boolean;
 }) {
   const [value, setValue] = useState("");
+  const labelId = useId();
 
   return (
     // 트리거의 클릭 영역이 가장 가까운 relative 조상까지 넓어진다
     <div className="border-semantic-border-default relative flex w-[320px] items-center justify-between rounded-xl border p-4">
-      <span id="date-picker-label">{value || "날짜를 선택해주세요"}</span>
+      <span id={labelId}>{value || "날짜를 선택해주세요"}</span>
       <DatePickerPopover
         variant={variant}
         value={value}
         disabled={disabled}
         onSelect={setValue}
-        triggerProps={{ "aria-labelledby": "date-picker-label" }}>
+        triggerProps={{ "aria-labelledby": labelId }}>
         <Asset icon={<IconCalendar aria-hidden />} size="small" />
       </DatePickerPopover>
     </div>
