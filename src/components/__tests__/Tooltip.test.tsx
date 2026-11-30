@@ -29,6 +29,15 @@ describe("Tooltip", () => {
     expect(screen.getByText("안내")).toHaveClass("whitespace-nowrap");
   });
 
+  it("tone=dark이면 검은 배경의 말풍선으로 보여준다", () => {
+    render(<Tooltip tone="dark">확인 대기 2건이 있어요</Tooltip>);
+
+    expect(screen.getByText("확인 대기 2건이 있어요")).toHaveClass(
+      "bg-semantic-fill-neutral",
+      "text-semantic-text-on-fill",
+    );
+  });
+
   it("direction=down이면 내용을 보여주고 꼬리는 스크린리더에서 숨긴다", () => {
     const { container } = render(<Tooltip direction="down">나도 받고 싶은게 있다면?</Tooltip>);
 

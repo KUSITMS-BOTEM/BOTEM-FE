@@ -7,6 +7,8 @@ type TooltipDirection = "right" | "up" | "down";
 type TooltipProps = {
   children: ReactNode;
   direction?: TooltipDirection;
+  // direction="right"에서만 쓴다. dark는 검은 배경에 흰 글씨
+  tone?: "light" | "dark";
   className?: string;
 };
 
@@ -16,7 +18,12 @@ const BUBBLE_STYLE =
 // right: 꼬리가 오른쪽을 가리키는 밝은 말풍선. 가리킬 대상 왼쪽에 나란히 놓는다
 // up: 꼬리가 위를 가리키는 어두운 말풍선. 가리킬 대상 아래에 놓는다
 // down: 꼬리가 아래 가운데를 가리키는 검은 말풍선. 가리킬 대상 위에 놓는다
-export default function Tooltip({ children, direction = "right", className }: TooltipProps) {
+export default function Tooltip({
+  children,
+  direction = "right",
+  tone = "light",
+  className,
+}: TooltipProps) {
   if (direction === "down") {
     return (
       <div className={cn("relative z-10", className)}>
@@ -52,16 +59,27 @@ export default function Tooltip({ children, direction = "right", className }: To
     );
   }
 
+  const isDark = tone === "dark";
+
   return (
     <div className={cn("relative z-10 flex items-center", className)}>
       <p
         className={cn(
           BUBBLE_STYLE,
-          "bg-semantic-border-inverted text-semantic-text-primary whitespace-nowrap shadow-[0_4px_8px_0_var(--color-semantic-shadow-weak)]",
+          "whitespace-nowrap",
+          isDark
+            ? "bg-semantic-fill-neutral text-semantic-text-on-fill [font:var(--semantic-label-x-small)]"
+            : "bg-semantic-border-inverted text-semantic-text-primary shadow-[0_4px_8px_0_var(--color-semantic-shadow-weak)]",
         )}>
         {children}
       </p>
-      <TooltipTail aria-hidden className="text-semantic-border-inverted h-3 w-1.5 shrink-0" />
+      <TooltipTail
+        aria-hidden
+        className={cn(
+          "h-3 w-1.5 shrink-0",
+          isDark ? "text-semantic-fill-neutral" : "text-semantic-border-inverted",
+        )}
+      />
     </div>
   );
 }
