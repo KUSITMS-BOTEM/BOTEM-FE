@@ -18,16 +18,11 @@ export type FundingDetailParticipant = {
   contributedDate: string;
 };
 
-// TODO(API): Swagger에 giftVerification·thankCard 하위 스키마가 없어 API 설명 문구 기준으로 추정한 필드다. BE 스펙이 나오면 맞출 것
+// 선물 인증을 마친(COMPLETED) 펀딩에만 내려온다. BE 응답 타입이 모든 필드를 nullable로 둔다
 export type FundingDetailGiftVerification = {
-  imageUrl: string;
+  imageUrl: string | null;
   thankYouMessage: string | null;
-  completedAt: string;
-};
-
-export type FundingDetailThankCard = {
-  message: string;
-  sentAt: string;
+  completedAt: string | null;
 };
 
 export type FundingDetailResponse = {
@@ -62,5 +57,4 @@ export type FundingDetailResponse = {
   canParticipate: boolean;
   ownerPreview: boolean;
   giftVerification: FundingDetailGiftVerification | null;
-  thankCard: FundingDetailThankCard | null;
 };

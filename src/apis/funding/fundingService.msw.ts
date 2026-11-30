@@ -334,7 +334,6 @@ const MOCK_FUNDING_DETAIL: FundingDetailResponse = {
   canParticipate: true,
   ownerPreview: false,
   giftVerification: null,
-  thankCard: null,
 };
 
 const MOCK_SURPRISE_RECIPIENT_ID = 98;
