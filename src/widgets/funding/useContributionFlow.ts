@@ -50,10 +50,22 @@ export function useContributionFlow({
   const requestExit = () => {
     if (!isRequesting && !markTransferSent.isPending) setIsExitOpen(true);
   };
+  // 편지 시트 코드를 받는 동안에는 금액 시트가 계속 눌려, 대기 중인 편지 시트가 뒤늦게 확인 창을 덮지 않게 취소한다
+  const requestAmountConfirm = (amount: number) => {
+    setIsLetterOpen(false);
+    setPendingAmount(amount);
+  };
+  const requestAmountExit = () => {
+    setIsLetterOpen(false);
+    requestExit();
+  };
   // 보태기를 마치면 돌아왔을 때 하단이 '내 보탬 확인'이 되도록 이 펀딩의 본인 확인을 기록한다 (회원은 비밀번호가 없다)
-  const goToComplete = (password = "") => {
+  const rememberIdentity = (password = "") => {
     const name = useFundingContributionStore.getState().letter?.name ?? "";
     useGuestBotemStore.getState().setIdentity(shareKey, name, password);
+  };
+  const goToComplete = (password?: string) => {
+    rememberIdentity(password);
     router.replace(`/share/${shareKey}/complete`);
   };
 
@@ -63,12 +75,15 @@ export function useContributionFlow({
     setIsSubmitLocked(false);
     requestKeyRef.current = crypto.randomUUID();
     setIsMessageOnly(true);
+    // 시트 코드를 받는 동안에는 하단 버튼이 계속 눌려, 먼저 연 금액 시트를 닫아야 두 흐름이 섞이지 않는다
+    setIsContributeOpen(false);
     setIsLetterOpen(true);
   };
   const startContribute = () => {
     reset();
     setIsSubmitLocked(false);
     setIsMessageOnly(false);
+    setIsLetterOpen(false);
     setIsContributeOpen(true);
   };
 
@@ -119,10 +134,18 @@ export function useContributionFlow({
   const completeTransfer = async () => {
     if (!submitted) return;
     const password = isMember ? undefined : useFundingContributionStore.getState().password;
-    await markTransferSent.mutateAsync({
-      contributionId: submitted.contributionId,
-      guestPassword: password,
-    });
+    try {
+      await markTransferSent.mutateAsync({
+        contributionId: submitted.contributionId,
+        guestPassword: password,
+      });
+    } catch (error) {
+      if (!(error instanceof ApiError && error.code === "FUNDING_028")) throw error;
+      // 메시지 전용으로 바뀐 참여는 다시 눌러도 성공하지 않아, 본인 확인만 남기고 흐름을 끝낸다
+      rememberIdentity(password);
+      handleExitConfirm();
+      return;
+    }
     goToComplete(password);
   };
 
@@ -154,7 +177,7 @@ export function useContributionFlow({
     flowKey,
     contributeAmount,
     isAmountConfirmOpen: pendingAmount !== null,
-    requestAmountConfirm: setPendingAmount,
+    requestAmountConfirm,
     cancelAmountConfirm: () => setPendingAmount(null),
     confirmAmount,
     setLetter,
@@ -163,6 +186,7 @@ export function useContributionFlow({
     markTransferSent,
     submitted,
     requestExit,
+    requestAmountExit,
     startMessage,
     startContribute,
     submitContribution,

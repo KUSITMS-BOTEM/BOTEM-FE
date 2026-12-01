@@ -235,6 +235,13 @@ const closableOwnerDetail: OwnerFundingDetailResponse = {
 const clickTopmost = async (user: User, name: string) =>
   user.click(screen.getAllByRole("button", { name }).at(-1)!);
 
+// 송금 안내의 완료하기 → 확인 Dialog의 '예'
+const completeTransfer = async (user: User) => {
+  await clickTopmost(user, "완료하기");
+  const dialog = screen.getByRole("dialog", { name: "정말 송금하셨나요?" });
+  await user.click(within(dialog).getByRole("button", { name: "예" }));
+};
+
 // 비회원 '보태러가기': 회원/비회원 Dialog에서 아니오를 고르면 하단이 '메시지 보태기'/'보태기'로 바뀐다
 const enterGuestContributeMode = async (user: User) => {
   await user.click(screen.getByRole("button", { name: "보태러 가기" }));
@@ -311,9 +318,9 @@ describe("FundingDetailView", () => {
     render(<FundingDetailView ownerDetail={pendingOwnerDetail} fundingId="1" variant="surprise" />);
 
     await user.click(await screen.findByRole("button", { name: /확인 대기 3건이 있어요/ }));
-    await user.click(screen.getByRole("button", { name: /통장에 들어왔는지 확인해주세요/ }));
+    await user.click(await screen.findByRole("button", { name: /통장에 들어왔는지 확인해주세요/ }));
 
-    const sheet = screen.getByRole("dialog", { name: "입금 확인" });
+    const sheet = await screen.findByRole("dialog", { name: "입금 확인" });
     expect(sheet).toBeInTheDocument();
     expect(screen.getByRole("dialog", { name: "내 보탬" })).toBeInTheDocument();
     // top layer는 나중에 showModal한 다이얼로그가 위에 쌓인다
@@ -331,7 +338,7 @@ describe("FundingDetailView", () => {
     );
 
     await user.click(await screen.findByRole("button", { name: /참여자/ }));
-    await user.click(screen.getByRole("button", { name: "보태기" }));
+    await user.click(await screen.findByRole("button", { name: "보태기" }));
     await user.type(await screen.findByRole("textbox", { name: "보탬 금액" }), "800000");
 
     expect(screen.getByText("최대 750,000원까지 보탤 수 있어요")).toBeInTheDocument();
@@ -735,7 +742,7 @@ describe("FundingDetailView", () => {
       expect(screen.queryByLabelText("비밀번호 4자리")).not.toBeInTheDocument();
 
       await user.click(screen.getByRole("checkbox", { name: "송금했어요" }));
-      await clickTopmost(user, "완료하기");
+      await completeTransfer(user);
 
       await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/share/share-key-1/complete"));
     });
@@ -1081,7 +1088,7 @@ describe("FundingDetailView", () => {
     await screen.findByRole("heading", { level: 1, name: /민재의 계좌로/ });
 
     await user.click(screen.getByRole("checkbox", { name: "송금했어요" }));
-    await clickTopmost(user, "완료하기");
+    await completeTransfer(user);
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/share/share-key-1/complete"));
   });
@@ -1143,19 +1150,24 @@ describe("FundingDetailView", () => {
     await user.click(screen.getByRole("button", { name: "보태러 가기" }));
     await screen.findByRole("heading", { level: 1, name: /민재의 계좌로/ });
     await user.click(screen.getByRole("checkbox", { name: "송금했어요" }));
-    await clickTopmost(user, "완료하기");
+    await completeTransfer(user);
 
     await waitFor(() => expect(sent).toHaveBeenCalledWith("2", { guestPassword: "1234" }));
   });
 
   it("송금 확인이 실패하면 완료 페이지로 이동하지 않고 다시 누를 수 있다", async () => {
     const user = userEvent.setup();
+    const sent = vi.fn();
     server.use(
-      http.post("*/api/fundings/share/:shareKey/contributions/:contributionId/transfer-sent", () =>
-        HttpResponse.json(
-          { success: false, data: null, error: { code: "COMMON_500", message: "fail" } },
-          { status: 500 },
-        ),
+      http.post(
+        "*/api/fundings/share/:shareKey/contributions/:contributionId/transfer-sent",
+        () => {
+          sent();
+          return HttpResponse.json(
+            { success: false, data: null, error: { code: "COMMON_500", message: "fail" } },
+            { status: 500 },
+          );
+        },
       ),
     );
     render(<FundingDetailView detail={DETAIL} fundingId="1" />);
@@ -1164,11 +1176,14 @@ describe("FundingDetailView", () => {
     await user.click(screen.getByRole("button", { name: "보태러 가기" }));
     await screen.findByRole("heading", { level: 1, name: /민재의 계좌로/ });
     await user.click(screen.getByRole("checkbox", { name: "송금했어요" }));
-    await clickTopmost(user, "완료하기");
+    await completeTransfer(user);
 
-    await waitFor(() => expect(replaceMock).not.toHaveBeenCalled());
-    // 잠금이 풀려 같은 버튼으로 다시 시도할 수 있다
-    await clickTopmost(user, "완료하기");
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "정말 송금하셨나요?" })).not.toBeInTheDocument(),
+    );
+    // 잠금이 풀려 같은 버튼으로 다시 요청할 수 있다
+    await completeTransfer(user);
+    await waitFor(() => expect(sent).toHaveBeenCalledTimes(2));
     expect(replaceMock).not.toHaveBeenCalled();
   });
 
@@ -1181,7 +1196,7 @@ describe("FundingDetailView", () => {
     await screen.findByRole("heading", { level: 1, name: /민재의 계좌로/ });
 
     await user.click(screen.getByRole("checkbox", { name: "송금했어요" }));
-    await clickTopmost(user, "완료하기");
+    await completeTransfer(user);
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalled());
     expect(useFundingContributionStore.getState()).toMatchObject({

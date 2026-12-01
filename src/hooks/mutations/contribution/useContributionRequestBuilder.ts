@@ -4,6 +4,7 @@ import {
   type LetterInput,
   toMessageContributionRequest,
 } from "@/utils/contribution/toMessageContributionRequest";
+import { resizeImage } from "@/utils/resizeImage";
 
 export type ContributionLetter = LetterInput & {
   voice?: { blob: Blob; durationSeconds: number; transcript: string };
@@ -28,14 +29,16 @@ export const useAttachmentUploader = (shareKey: string) => {
   const upload = async (attachmentType: RollingPaperAttachmentType, file: Blob) => {
     const cached = uploadedUrls.get(file);
     if (cached?.shareKey === shareKey) return cached.fileUrl;
+    // 발급 요청의 형식·크기와 실제로 올리는 파일이 같아야 해서 먼저 줄인다
+    const body = attachmentType === "PHOTO" ? await resizeImage(file) : file;
     const issued = await fundingService.createRollingPaperAttachmentUploadUrl(shareKey, {
       attachmentType,
-      contentType: file.type,
-      contentLength: file.size,
+      contentType: body.type,
+      contentLength: body.size,
     });
     if (!issued) throw new Error("업로드 URL 발급에 실패했습니다.");
     const { uploadUrl, fileUrl } = issued;
-    await fundingService.uploadRollingPaperAttachment(uploadUrl, file);
+    await fundingService.uploadRollingPaperAttachment(uploadUrl, body);
     uploadedUrls.set(file, { shareKey, fileUrl });
     return fileUrl;
   };

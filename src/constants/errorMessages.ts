@@ -33,10 +33,12 @@ export const ERROR_MESSAGES: Record<string, ErrorMessageEntry> = {
   },
   FUNDING_020: { message: "이미 마감된 펀딩이에요.", action: "dialog" },
   FUNDING_022: { message: "남은 목표 금액보다 큰 금액은 보탤 수 없어요.", action: "dialog" },
+  FUNDING_026: { message: "이미 마감 처리돼 송금 확인을 할 수 없어요.", action: "dialog" },
   FUNDING_027: {
     message: "요청이 겹쳤어요. 처음부터 다시 시도해주세요.",
     action: "dialog",
   },
+  FUNDING_028: { message: "보태기가 마감돼서 메시지만 남았어요.", action: "dialog" },
   FUNDING_032: {
     message: "이미 같은 이름으로 보탠 친구가 있어요. 다른 이름을 써주세요.",
     action: "dialog",

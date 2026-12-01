@@ -2,6 +2,9 @@ import { renderHook } from "@testing-library/react";
 
 import { fundingService } from "@/apis/funding/fundingService";
 import { useContributionRequestBuilder } from "@/hooks/mutations/contribution/useContributionRequestBuilder";
+import { resizeImage } from "@/utils/resizeImage";
+
+vi.mock("@/utils/resizeImage", () => ({ resizeImage: vi.fn(async (file: Blob) => file) }));
 
 vi.mock("@/apis/funding/fundingService", () => ({
   fundingService: {
@@ -55,6 +58,32 @@ describe("useContributionRequestBuilder", () => {
       photo,
     );
     expect(body.photoUrl).toBe("https://cdn/PHOTO");
+  });
+
+  it("사진은 축소한 파일의 형식·크기로 URL을 발급받아 올리고 음성은 그대로 올린다", async () => {
+    const photo = new File(["original"], "p.png", { type: "image/png" });
+    const resized = new Blob(["sm"], { type: "image/webp" });
+    const blob = new Blob(["v"], { type: "audio/webm" });
+    vi.mocked(resizeImage).mockResolvedValueOnce(resized);
+
+    await build({
+      letter: { ...letter, photo, voice: { blob, durationSeconds: 7, transcript: "" } },
+      requestKey: "k",
+    });
+
+    expect(resizeImage).toHaveBeenCalledExactlyOnceWith(photo);
+    expect(fundingService.createRollingPaperAttachmentUploadUrl).toHaveBeenCalledWith(
+      "share-key-5",
+      { attachmentType: "PHOTO", contentType: "image/webp", contentLength: 2 },
+    );
+    expect(fundingService.uploadRollingPaperAttachment).toHaveBeenCalledWith(
+      "https://s3/PHOTO",
+      resized,
+    );
+    expect(fundingService.uploadRollingPaperAttachment).toHaveBeenCalledWith(
+      "https://s3/VOICE",
+      blob,
+    );
   });
 
   it("음성을 올리고 URL·길이·자막을 담으며 자막이 비면 null로 보낸다", async () => {

@@ -10,7 +10,6 @@ import FundingProgressGraphic, {
   type FundingCardColor,
 } from "@/widgets/funding/FundingProgressGraphic";
 import ProductInfo from "@/widgets/funding/ProductInfo";
-import FundingProgressCardSkeleton from "@/widgets/funding/skeleton/FundingProgressCardSkeleton";
 
 type CardTheme = {
   stops: string;
@@ -64,6 +63,10 @@ const FILL =
 // Tailwind의 w-80(320px)과 같은 값. 확대 배율의 기준 폭이다
 const CARD_DESIGN_WIDTH = 320;
 
+// 실측 전(서버 렌더)의 배율. 부모 폭 구간의 시작 폭으로 정해 넘치지 않고, 흔한 휴대폰 폭에서는 실측값과 같다
+const PRE_MEASURE_SCALE =
+  "[--card-scale:0.875] @min-[320px]:[--card-scale:1] @min-[335px]:[--card-scale:1.046875] @min-[350px]:[--card-scale:1.09375] @min-[353px]:[--card-scale:1.103125] @min-[362px]:[--card-scale:1.13125] @min-[372px]:[--card-scale:1.1625] @min-[390px]:[--card-scale:1.21875] @min-[400px]:[--card-scale:1.25]";
+
 type FundingProgressCardProps = {
   /** 색상을 고정하는 키라서 제목처럼 바뀌는 값이 아닌 펀딩 고유 id를 넘긴다 */
   fundingId: number | string;
@@ -97,7 +100,7 @@ export default function FundingProgressCard({
   // 카드는 320×401 기준 px로 그려져 있어, 부모 가로 실측값에 맞춰 통째로 비율 확대한다.
   // CSS만으로 길이÷길이를 하는 기법(tan(atan2()))은 브라우저마다 계산이 달라 쓰지 않는다
   const wrapperRef = useRef<HTMLDivElement>(null);
-  // 실측 전(SSR·하이드레이션 전)에는 null로 두고 카드를 숨긴다. 320px 고정 폭으로 그려져 좁은 화면에서 넘치는 걸 막는다
+  // 실측 전(SSR·하이드레이션 전)에는 null로 두고 CSS 배율로 그린다. JS를 기다리지 않고 내용이 보인다
   const [scale, setScale] = useState<number | null>(null);
   useLayoutEffect(() => {
     const el = wrapperRef.current;
@@ -113,13 +116,15 @@ export default function FundingProgressCard({
   }, []);
 
   return (
-    <div ref={wrapperRef} className={cn("relative aspect-320/401 w-full", className)}>
-      {scale === null && <FundingProgressCardSkeleton />}
+    <div ref={wrapperRef} className={cn("@container relative aspect-320/401 w-full", className)}>
       <section
         aria-label={`${productName} 펀딩 진행 상황`}
         data-color={color}
-        style={scale === null ? { display: "none" } : { transform: `scale(${scale})` }}
-        className="absolute top-0 left-0 flex h-100.25 w-80 origin-top-left flex-col items-start p-3">
+        style={{ transform: `scale(${scale ?? "var(--card-scale)"})` }}
+        className={cn(
+          "absolute top-0 left-0 flex h-100.25 w-80 origin-top-left flex-col items-start p-3",
+          PRE_MEASURE_SCALE,
+        )}>
         <div
           aria-hidden
           className={cn(
@@ -145,6 +150,7 @@ export default function FundingProgressCard({
             productName={productName}
             deadline={deadline}
             locked={locked}
+            optimizeImage
           />
           <div className="flex w-full origin-bottom-left flex-col items-start gap-2 px-3 pt-1 pb-2">
             {closedLabel && <Badge label={closedLabel} />}

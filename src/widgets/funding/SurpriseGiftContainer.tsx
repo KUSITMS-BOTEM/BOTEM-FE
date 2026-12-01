@@ -178,6 +178,7 @@ export default function SurpriseGiftContainer({ fundingId }: SurpriseGiftContain
           }}
           sheetTitle="송금하기"
           description={"송금한 뒤 돌아와서\n완료하기를 눌러주세요"}
+          confirmDescription={"계좌 복사 후 사용하시는 은행으로\n이동해서 송금해주세요"}
           onClose={() => setTransferOpen(false)}
           onComplete={handleTransferComplete}
           isPending={completeMutation.isPending}

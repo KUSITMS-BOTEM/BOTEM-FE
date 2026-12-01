@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import IconLock from "@/assets/icons/icon-lock.svg?react";
+import { useOptimizedImage } from "@/hooks/useOptimizedImage";
 import { cn } from "@/utils/cn";
 import { formatDeadlineShort } from "@/utils/funding/formatDeadline";
 import { getDDayLabel } from "@/utils/funding/getDDayLabel";
@@ -14,6 +15,8 @@ type ProductInfoProps = {
   locked?: boolean;
   /** 마감일 문구 대신 보여줄 두 번째 줄 (예: 펀딩 기간) */
   caption?: string;
+  // 이미지로 저장하는 카드에서는 켜지 않는다. 캡처가 주소에 쿼리를 덧붙여 최적화 요청이 거절될 수 있다
+  optimizeImage?: boolean;
   className?: string;
 };
 
@@ -23,8 +26,10 @@ export default function ProductInfo({
   deadline,
   locked = false,
   caption,
+  optimizeImage = false,
   className,
 }: ProductInfoProps) {
+  const optimization = useOptimizedImage(productImageUrl);
   // 날짜 형식이 틀리면 빈 문자열이라 구분자(·)를 붙이지 않는다
   const dDay = getDDayLabel(deadline);
 
@@ -35,13 +40,13 @@ export default function ProductInfo({
         className,
       )}>
       <div className="bg-base-gray-200 relative size-12 shrink-0 overflow-hidden rounded-[6.857px]">
-        {/* 상품 이미지 도메인이 제각각이라 next/image 최적화(remotePatterns)를 쓰지 않는다. 프로젝트 공통 관례 */}
+        {/* 카드가 최대 1.25배로 확대돼 48px 칸이 60px까지 커진다 */}
         <Image
           src={productImageUrl}
           alt=""
           fill
-          sizes="48px"
-          unoptimized
+          sizes="60px"
+          {...(optimizeImage ? optimization : { unoptimized: true })}
           className="object-cover"
         />
       </div>
