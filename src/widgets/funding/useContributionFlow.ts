@@ -50,6 +50,15 @@ export function useContributionFlow({
   const requestExit = () => {
     if (!isRequesting && !markTransferSent.isPending) setIsExitOpen(true);
   };
+  // 편지 시트 코드를 받는 동안에는 금액 시트가 계속 눌려, 대기 중인 편지 시트가 뒤늦게 확인 창을 덮지 않게 취소한다
+  const requestAmountConfirm = (amount: number) => {
+    setIsLetterOpen(false);
+    setPendingAmount(amount);
+  };
+  const requestAmountExit = () => {
+    setIsLetterOpen(false);
+    requestExit();
+  };
   // 보태기를 마치면 돌아왔을 때 하단이 '내 보탬 확인'이 되도록 이 펀딩의 본인 확인을 기록한다 (회원은 비밀번호가 없다)
   const rememberIdentity = (password = "") => {
     const name = useFundingContributionStore.getState().letter?.name ?? "";
@@ -168,7 +177,7 @@ export function useContributionFlow({
     flowKey,
     contributeAmount,
     isAmountConfirmOpen: pendingAmount !== null,
-    requestAmountConfirm: setPendingAmount,
+    requestAmountConfirm,
     cancelAmountConfirm: () => setPendingAmount(null),
     confirmAmount,
     setLetter,
@@ -177,6 +186,7 @@ export function useContributionFlow({
     markTransferSent,
     submitted,
     requestExit,
+    requestAmountExit,
     startMessage,
     startContribute,
     submitContribution,

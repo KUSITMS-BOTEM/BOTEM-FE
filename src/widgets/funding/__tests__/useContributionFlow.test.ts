@@ -242,6 +242,32 @@ describe("useContributionFlow", () => {
     expect(result.current).toMatchObject({ isContributeOpen: true, isLetterOpen: false });
   });
 
+  it("편지 시트를 받는 동안 금액 시트에서 종료하면 대기 중인 편지 시트를 취소한다", () => {
+    const { result } = render();
+    act(() => result.current.startContribute());
+    act(() => result.current.requestAmountConfirm(10000));
+    act(() => result.current.confirmAmount());
+
+    act(() => result.current.requestAmountExit());
+
+    expect(result.current).toMatchObject({
+      isExitOpen: true,
+      isLetterOpen: false,
+      isContributeOpen: true,
+    });
+  });
+
+  it("편지 시트를 받는 동안 다음을 다시 누르면 대기 중인 편지 시트를 취소하고 금액을 다시 확인한다", () => {
+    const { result } = render();
+    act(() => result.current.startContribute());
+    act(() => result.current.requestAmountConfirm(10000));
+    act(() => result.current.confirmAmount());
+
+    act(() => result.current.requestAmountConfirm(20000));
+
+    expect(result.current).toMatchObject({ isAmountConfirmOpen: true, isLetterOpen: false });
+  });
+
   it("송금 확인이 FUNDING_028이면 본인 확인을 남기고 이동 없이 흐름을 끝낸다", async () => {
     vi.mocked(contributionService.createContribution).mockResolvedValue({
       contributionId: 98,

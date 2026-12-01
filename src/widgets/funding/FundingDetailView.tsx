@@ -239,6 +239,7 @@ export default function FundingDetailView({
     markTransferSent,
     submitted,
     requestExit,
+    requestAmountExit,
     startMessage,
     startContribute,
     submitContribution,
@@ -592,7 +593,7 @@ export default function FundingDetailView({
             maxAmount={funding.remainingAmount}
             recommendedAmount={funding.recommendedAmount}
             onClose={() => setIsContributeOpen(false)}
-            onExit={requestExit}
+            onExit={requestAmountExit}
             onNext={requestAmountConfirm}
           />
         </MountOnOpen>
