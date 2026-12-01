@@ -24,6 +24,7 @@ function getFontFaceRules() {
   });
 }
 
+// shortcut: 텍스트 노드만 본다(::before·::after의 content, 입력창의 value·placeholder, text-transform으로 바뀐 글자는 제외). 저장하는 카드에 이런 글자가 생기면 넓힌다
 function selectUsedRules(node: HTMLElement, rules: CSSFontFaceRule[]) {
   const selected = new Set<CSSFontFaceRule>();
   // unicode-range가 겹치면 뒤에 선언한 규칙이 우선이다
@@ -47,7 +48,7 @@ function selectUsedRules(node: HTMLElement, rules: CSSFontFaceRule[]) {
       // 같은 굵기가 없으면 브라우저가 대신 고를 굵기를 따지지 않고 모든 굵기를 넣는다
       const candidates = sameWeight.length ? sameWeight : faces;
       // 말줄임표는 DOM 글자에 없어도 그려질 수 있다
-      for (const char of `${text}…`) {
+      for (const char of new Set(`${text}…`)) {
         const matchedWeights = new Set<string>();
         for (const rule of candidates) {
           const weight = rule.style.getPropertyValue("font-weight");

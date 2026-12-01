@@ -5,7 +5,7 @@ import { getUsedFontCSS } from "@/utils/getUsedFontCSS";
 
 // jsdom은 @font-face의 unicode-range와 src를 버려서 규칙을 직접 만든다
 class FakeFontFaceRule {
-  parentStyleSheet = null;
+  parentStyleSheet: { href: string } | null = null;
 
   constructor(private readonly descriptors: Record<string, string>) {}
 
@@ -119,6 +119,31 @@ describe("getUsedFontCSS", () => {
     const css = await getUsedFontCSS(createNode("가나"));
 
     expect(css).toContain(`url("../media/core.woff2")`);
+  });
+
+  it("글꼴 상대 경로는 스타일시트 주소를 기준으로 푼다", async () => {
+    const rule = face("core", CORE_RANGE);
+    rule.parentStyleSheet = { href: new URL("/_next/static/chunks/a.css", document.baseURI).href };
+    setRules(rule);
+    const requestedPaths: string[] = [];
+    server.use(
+      http.get("*/media/:file", ({ request }) => {
+        requestedPaths.push(new URL(request.url).pathname);
+        return HttpResponse.text("font");
+      }),
+    );
+
+    await getUsedFontCSS(createNode("가나"));
+
+    expect(requestedPaths).toEqual(["/_next/static/media/core.woff2"]);
+  });
+
+  it("unicode-range의 ? 와일드카드 범위에 든 글자를 찾는다", async () => {
+    setRules(face("cyrillic", "U+4??"), face("greek", "U+3??"));
+
+    await getUsedFontCSS(createNode("Ж"));
+
+    expect(requestedFiles).toEqual(["cyrillic"]);
   });
 
   it("글자가 없으면 빈 문자열을 돌려주고 글꼴을 받지 않는다", async () => {
