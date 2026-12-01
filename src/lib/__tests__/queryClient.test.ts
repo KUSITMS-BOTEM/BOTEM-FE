@@ -33,6 +33,15 @@ describe("queryClient 전역 onError", () => {
     );
   });
 
+  it.each([
+    ["FUNDING_026", "이미 마감 처리돼 송금 확인을 할 수 없어요."],
+    ["FUNDING_028", "보태기가 마감돼서 메시지만 남았어요."],
+  ])("송금 완료 표시 에러 %s는 상황에 맞는 문구를 띄운다", async (code, message) => {
+    await failQuery(new ApiError(code));
+
+    expect(useErrorDialogStore.getState().message).toBe(message);
+  });
+
   it("테이블에 없는 코드는 기본 메시지로 Dialog를 띄운다", async () => {
     await failQuery(new ApiError("NOT_IN_TABLE"));
 
