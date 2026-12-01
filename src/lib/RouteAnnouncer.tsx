@@ -3,9 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
-// 데이터를 받은 뒤에야 제목이 그려지는 페이지가 있어, 그동안 h1이 생기기를 기다린다
-const HEADING_WAIT_MS = 3000;
-
 // 열려 있는 시트(<dialog>)의 제목이 아니라 페이지 제목을 읽는다
 const findPageHeading = () =>
   [...document.querySelectorAll("h1")].find(heading => !heading.closest("dialog"));
@@ -31,16 +28,12 @@ export default function RouteAnnouncer() {
     };
     if (announce()) return;
 
+    // 데이터를 받은 뒤에야 제목이 그려지는 페이지가 있어, 응답이 늦어도 h1이 생길 때까지(또는 다시 이동할 때까지) 기다린다
     const observer = new MutationObserver(() => {
-      if (announce()) stop();
+      if (announce()) observer.disconnect();
     });
-    const timer = setTimeout(() => stop(), HEADING_WAIT_MS);
-    const stop = () => {
-      observer.disconnect();
-      clearTimeout(timer);
-    };
     observer.observe(document.body, { childList: true, subtree: true });
-    return stop;
+    return () => observer.disconnect();
   }, [pathname]);
 
   return (
