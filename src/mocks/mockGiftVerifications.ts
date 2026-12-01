@@ -2,7 +2,7 @@ import type { FundingDetailGiftVerification } from "@/types/funding/fundingDetai
 import type { GiftVerificationTargetResponse } from "@/types/home/home";
 import { MOCK_RECOMMENDED_PRODUCTS } from "@/mocks/mockRecommendedProducts";
 
-const [product1] = MOCK_RECOMMENDED_PRODUCTS;
+const [product1, , product3] = MOCK_RECOMMENDED_PRODUCTS;
 
 const MOCK_TARGETS: GiftVerificationTargetResponse[] = [
   {
@@ -12,6 +12,16 @@ const MOCK_TARGETS: GiftVerificationTargetResponse[] = [
     productImageUrl: product1.imageUrl,
     fundingDeadline: "2026-10-13T23:59:59",
     participantCount: 6,
+    replacementProductName: null,
+  },
+  // 받는 사람이 선물을 고른 뒤 인증 전인 서프라이즈 (홈 목 카드 22번)
+  {
+    giftVerificationId: 102,
+    fundingId: 22,
+    productName: product3.name,
+    productImageUrl: product3.imageUrl,
+    fundingDeadline: "2026-10-20T23:59:59",
+    participantCount: 4,
     replacementProductName: null,
   },
 ];
