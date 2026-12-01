@@ -67,6 +67,12 @@ function Harness({
 
 const getComplete = () => screen.getByRole("button", { name: "완료하기" });
 const getCheckbox = () => screen.getByRole("checkbox", { name: "송금했어요" });
+const getYes = () => screen.getByRole("button", { name: "예" });
+// 완료하기 → 확인 Dialog의 '예'
+const complete = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(getComplete());
+  await user.click(getYes());
+};
 
 describe("FundingTransferGuideSheet", () => {
   it("제목에 개설자 이름과 천 단위 쉼표가 들어간 금액을 보여준다", () => {
@@ -121,7 +127,7 @@ describe("FundingTransferGuideSheet", () => {
     expect(screen.queryByText("계좌번호를 복사했어요")).not.toBeInTheDocument();
   });
 
-  it("송금했어요를 체크해야 완료하기가 활성화되고 누르면 onComplete가 호출된다", async () => {
+  it("송금했어요를 체크해야 완료하기가 활성화되고 확인까지 누르면 onComplete가 호출된다", async () => {
     const user = userEvent.setup();
     const onComplete = vi.fn();
     render(<Harness onComplete={onComplete} />);
@@ -130,12 +136,12 @@ describe("FundingTransferGuideSheet", () => {
 
     await user.click(getCheckbox());
     expect(getComplete()).toBeEnabled();
-
-    await user.click(getComplete());
-    expect(onComplete).toHaveBeenCalledTimes(1);
-
     await user.click(getCheckbox());
     expect(getComplete()).toBeDisabled();
+
+    await user.click(getCheckbox());
+    await complete(user);
+    expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
   it("뒤로가기를 누르면 onClose가 호출되고, 체크한 채 닫았다 다시 열면 체크가 해제돼 있다", async () => {
@@ -151,54 +157,28 @@ describe("FundingTransferGuideSheet", () => {
     expect(getCheckbox()).not.toBeChecked();
   });
 
-  it("요청 중(isPending)이면 송금했어요를 체크해도 완료하기가 로딩 상태로 잠긴다", async () => {
+  it("요청 중(isPending)이면 확인 Dialog의 '예'가 로딩 상태로 잠긴다", async () => {
     const user = userEvent.setup();
     const onComplete = vi.fn();
     render(<Harness isPending onComplete={onComplete} />);
     await user.click(getCheckbox());
-
-    expect(getComplete()).toHaveAttribute("aria-busy", "true");
-    expect(getComplete()).toBeDisabled();
     await user.click(getComplete());
+
+    expect(getYes()).toHaveAttribute("aria-busy", "true");
+    expect(getYes()).toBeDisabled();
+    await user.click(getYes());
     expect(onComplete).not.toHaveBeenCalled();
   });
 
-  it("완료하기를 연속으로 눌러도 onComplete는 한 번만 호출된다", async () => {
-    const user = userEvent.setup();
-    const onComplete = vi.fn();
-    render(<Harness onComplete={onComplete} />);
-    await user.click(getCheckbox());
-
-    await user.dblClick(getComplete());
-
-    expect(onComplete).toHaveBeenCalledTimes(1);
-  });
-
-  it("완료에 성공해도 부모가 닫기 전까지 로딩 상태를 유지한다", async () => {
+  it("완료에 성공해도 부모가 닫기 전까지 '예'의 로딩 상태를 유지한다", async () => {
     const user = userEvent.setup();
     render(<Harness />);
     await user.click(getCheckbox());
 
-    await user.click(getComplete());
+    await complete(user);
 
-    expect(getComplete()).toHaveAttribute("aria-busy", "true");
-    expect(getComplete()).toBeDisabled();
-  });
-
-  it("완료에 실패하면 잠금을 풀어 다시 누를 수 있다", async () => {
-    const user = userEvent.setup();
-    render(
-      <Harness
-        onComplete={() => {
-          throw new Error("실패");
-        }}
-      />,
-    );
-    await user.click(getCheckbox());
-
-    await user.click(getComplete());
-
-    await waitFor(() => expect(getComplete()).toBeEnabled());
+    expect(getYes()).toHaveAttribute("aria-busy", "true");
+    expect(getYes()).toBeDisabled();
   });
 
   it("완료 후 부모가 닫았다 다시 열면 체크가 해제되고 다시 완료할 수 있다", async () => {
@@ -206,14 +186,14 @@ describe("FundingTransferGuideSheet", () => {
     const onComplete = vi.fn();
     render(<Harness onComplete={onComplete} closeOnComplete />);
     await user.click(getCheckbox());
-    await user.click(getComplete());
+    await complete(user);
 
     await user.click(screen.getByRole("button", { name: "열기" }));
     expect(getCheckbox()).not.toBeChecked();
     expect(getComplete()).toBeDisabled();
 
     await user.click(getCheckbox());
-    await user.click(getComplete());
+    await complete(user);
     expect(onComplete).toHaveBeenCalledTimes(2);
   });
 
@@ -248,8 +228,82 @@ describe("FundingTransferGuideSheet", () => {
   });
 });
 
+describe("FundingTransferGuideSheet 송금 확인 Dialog", () => {
+  const renderSheet = (onComplete: () => void | Promise<unknown> = vi.fn()) =>
+    render(
+      <FundingTransferGuideSheet
+        open
+        hostName="지유"
+        amount={50000}
+        account={ACCOUNT}
+        onClose={vi.fn()}
+        onComplete={onComplete}
+      />,
+    );
+  const queryConfirm = () => screen.queryByRole("dialog", { name: "정말 송금하셨나요?" });
+  const openConfirm = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(getCheckbox());
+    await user.click(getComplete());
+  };
+
+  it("완료하기를 누르면 onComplete 대신 확인 Dialog를 띄운다", async () => {
+    const user = userEvent.setup();
+    const onComplete = vi.fn();
+    renderSheet(onComplete);
+
+    expect(queryConfirm()).not.toBeInTheDocument();
+    await openConfirm(user);
+
+    expect(queryConfirm()).toHaveAccessibleDescription(
+      /계좌 복사 후 사용하시는 은행으로\s*이동해서 보태주세요/,
+    );
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  it("아니오를 누르면 요청 없이 Dialog만 닫고 다시 열 수 있다", async () => {
+    const user = userEvent.setup();
+    const onComplete = vi.fn();
+    renderSheet(onComplete);
+    await openConfirm(user);
+
+    await user.click(screen.getByRole("button", { name: "아니오" }));
+
+    expect(queryConfirm()).not.toBeInTheDocument();
+    expect(onComplete).not.toHaveBeenCalled();
+    await user.click(getComplete());
+    expect(queryConfirm()).toBeInTheDocument();
+  });
+
+  it("예를 연속으로 눌러도 onComplete는 한 번만 호출되고, 끝나기 전까지 Dialog를 잠근다", async () => {
+    const user = userEvent.setup();
+    const onComplete = vi.fn(() => new Promise<void>(() => {}));
+    renderSheet(onComplete);
+    await openConfirm(user);
+
+    await user.dblClick(screen.getByRole("button", { name: "예" }));
+
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "예" })).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("button", { name: "아니오" })).toBeDisabled();
+    expect(getComplete()).not.toHaveAttribute("aria-busy", "true");
+  });
+
+  it("완료에 실패하면 Dialog를 닫고 완료하기를 다시 누를 수 있다", async () => {
+    const user = userEvent.setup();
+    renderSheet(() => Promise.reject(new Error("실패")));
+    await openConfirm(user);
+
+    await user.click(screen.getByRole("button", { name: "예" }));
+
+    await waitFor(() => expect(queryConfirm()).not.toBeInTheDocument());
+    expect(getComplete()).toBeEnabled();
+  });
+});
+
 describe("FundingTransferGuideSheet 문구 덮어쓰기", () => {
-  const renderSheet = (props: { sheetTitle?: string; description?: string } = {}) =>
+  const renderSheet = (
+    props: { sheetTitle?: string; description?: string; confirmDescription?: string } = {},
+  ) =>
     render(
       <FundingTransferGuideSheet
         open
@@ -269,6 +323,18 @@ describe("FundingTransferGuideSheet 문구 덮어쓰기", () => {
     expect(
       screen.getByText(/송금 후 보탬으로 다시 돌아와서\s*완료하기를 눌러야지 보태기가 완료돼요/),
     ).toBeInTheDocument();
+  });
+
+  it("confirmDescription을 주면 확인 Dialog의 기본 설명 대신 보여준다", async () => {
+    const user = userEvent.setup();
+    renderSheet({ confirmDescription: "이동해서 송금해주세요" });
+    await user.click(getCheckbox());
+
+    await user.click(getComplete());
+
+    expect(screen.getByRole("dialog", { name: "정말 송금하셨나요?" })).toHaveAccessibleDescription(
+      "이동해서 송금해주세요",
+    );
   });
 
   it("sheetTitle과 description을 주면 기본 문구 대신 보여준다", () => {
