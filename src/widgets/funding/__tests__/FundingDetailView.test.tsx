@@ -1157,12 +1157,17 @@ describe("FundingDetailView", () => {
 
   it("송금 확인이 실패하면 완료 페이지로 이동하지 않고 다시 누를 수 있다", async () => {
     const user = userEvent.setup();
+    const sent = vi.fn();
     server.use(
-      http.post("*/api/fundings/share/:shareKey/contributions/:contributionId/transfer-sent", () =>
-        HttpResponse.json(
-          { success: false, data: null, error: { code: "COMMON_500", message: "fail" } },
-          { status: 500 },
-        ),
+      http.post(
+        "*/api/fundings/share/:shareKey/contributions/:contributionId/transfer-sent",
+        () => {
+          sent();
+          return HttpResponse.json(
+            { success: false, data: null, error: { code: "COMMON_500", message: "fail" } },
+            { status: 500 },
+          );
+        },
       ),
     );
     render(<FundingDetailView detail={DETAIL} fundingId="1" />);
@@ -1173,9 +1178,12 @@ describe("FundingDetailView", () => {
     await user.click(screen.getByRole("checkbox", { name: "송금했어요" }));
     await completeTransfer(user);
 
-    await waitFor(() => expect(replaceMock).not.toHaveBeenCalled());
-    // 잠금이 풀려 같은 버튼으로 다시 시도할 수 있다
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "정말 송금하셨나요?" })).not.toBeInTheDocument(),
+    );
+    // 잠금이 풀려 같은 버튼으로 다시 요청할 수 있다
     await completeTransfer(user);
+    await waitFor(() => expect(sent).toHaveBeenCalledTimes(2));
     expect(replaceMock).not.toHaveBeenCalled();
   });
 

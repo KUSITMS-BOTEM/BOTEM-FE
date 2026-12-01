@@ -288,15 +288,29 @@ describe("FundingTransferGuideSheet 송금 확인 Dialog", () => {
     expect(getComplete()).not.toHaveAttribute("aria-busy", "true");
   });
 
-  it("완료에 실패하면 Dialog를 닫고 완료하기를 다시 누를 수 있다", async () => {
+  it("완료에 실패하면 Dialog를 닫고, 다시 확인해 재시도할 수 있다", async () => {
     const user = userEvent.setup();
-    renderSheet(() => Promise.reject(new Error("실패")));
+    const onComplete = vi.fn(() => Promise.reject(new Error("실패")));
+    renderSheet(onComplete);
     await openConfirm(user);
 
-    await user.click(screen.getByRole("button", { name: "예" }));
-
+    await user.click(getYes());
     await waitFor(() => expect(queryConfirm()).not.toBeInTheDocument());
-    expect(getComplete()).toBeEnabled();
+    await complete(user);
+
+    expect(onComplete).toHaveBeenCalledTimes(2);
+  });
+
+  it("확인 Dialog에서 ESC를 누르면 Dialog만 닫고 시트는 닫지 않는다", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<Harness onClose={onClose} />);
+    await openConfirm(user);
+
+    fireEvent(queryConfirm()!, new Event("cancel", { bubbles: true, cancelable: true }));
+
+    expect(queryConfirm()).not.toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
   });
 });
 

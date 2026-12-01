@@ -118,7 +118,6 @@ export default function FundingTransferGuideSheet({
     }
   };
 
-  // Dialog를 시트 안에 두면 ESC의 cancel 이벤트가 시트까지 전달돼 나가기 확인이 함께 뜨므로 형제로 둔다
   return (
     <>
       <OpenSheet

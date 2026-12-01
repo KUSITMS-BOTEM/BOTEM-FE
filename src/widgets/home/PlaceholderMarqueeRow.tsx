@@ -17,7 +17,7 @@ const PHOTOS = {
   right: [lime1, blue14, pink36, orange45],
   left: [pink61, orange63, lime28, blue26],
 };
-const ITEM_COUNT_PER_SET = 4;
+const ITEM_COUNT_PER_SET = PHOTOS.right.length;
 const ITEM_SIZE_PX = 142.18;
 const ITEM_GAP_PX = 8;
 const SPEED_PX_PER_SECOND = 30;
