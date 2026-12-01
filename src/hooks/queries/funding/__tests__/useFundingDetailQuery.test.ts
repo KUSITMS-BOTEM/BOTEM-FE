@@ -18,7 +18,8 @@ vi.mock("@/apis/funding/fundingService", () => ({
   },
 }));
 
-const mockDetail = { fundingId: 12 } as FundingDetailResponse;
+// 폴링 테스트가 마감 재조회와 섞이지 않게 기본 마감 시각은 지난 값으로 둔다
+const mockDetail = { fundingId: 12, deadline: "2025-01-01T00:00:00" } as FundingDetailResponse;
 
 const createWrapper = () => {
   const queryClient = new QueryClient();
@@ -125,6 +126,50 @@ describe("useFundingDetailQuery 폴링", () => {
     await vi.advanceTimersByTimeAsync(POLL_INTERVAL);
 
     expect(fundingService.getFundingDetail).toHaveBeenCalledTimes(1);
+  });
+
+  describe("마감 시각", () => {
+    const NOW = Date.parse("2026-12-10T12:00:00+09:00");
+
+    beforeEach(() => vi.setSystemTime(NOW));
+
+    it("poll이 없어도 진행 중이면 마감 1초 뒤 다시 요청한다", async () => {
+      await renderPolling({
+        displayStatus: "IN_PROGRESS",
+        pendingPercentage: 0,
+        deadline: "2026-12-10T12:00:10",
+      });
+
+      // 렌더를 기다리는 동안 시계가 흐르므로 기준 시각으로부터의 절대 시점까지 진행한다
+      await vi.advanceTimersByTimeAsync(NOW + 10_999 - Date.now());
+      expect(fundingService.getFundingDetail).toHaveBeenCalledTimes(1);
+
+      await vi.advanceTimersByTimeAsync(NOW + 11_000 - Date.now());
+      expect(fundingService.getFundingDetail).toHaveBeenCalledTimes(2);
+    });
+
+    it("poll이 켜져 있으면 20초 폴링보다 먼저 오는 마감에 맞춰 다시 요청한다", async () => {
+      await renderPolling(
+        { displayStatus: "IN_PROGRESS", pendingPercentage: 0, deadline: "2026-12-10T12:00:05" },
+        true,
+      );
+
+      await vi.advanceTimersByTimeAsync(6_000);
+
+      expect(fundingService.getFundingDetail).toHaveBeenCalledTimes(2);
+    });
+
+    it("이미 마감 상태면 마감 시각이 남아 있어도 다시 요청하지 않는다", async () => {
+      await renderPolling({
+        displayStatus: "CLOSED",
+        pendingPercentage: 0,
+        deadline: "2026-12-10T12:00:10",
+      });
+
+      await vi.advanceTimersByTimeAsync(POLL_INTERVAL);
+
+      expect(fundingService.getFundingDetail).toHaveBeenCalledTimes(1);
+    });
   });
 });
 

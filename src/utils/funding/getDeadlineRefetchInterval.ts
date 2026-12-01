@@ -22,3 +22,10 @@ export function getDeadlineRefetchInterval(
   if (remainings.length === 0) return false;
   return Math.min(Math.min(...remainings) + REFETCH_AFTER_DEADLINE_MS, MAX_TIMER_DELAY_MS);
 }
+
+// 폴링 간격과 마감 재조회 간격 중 먼저 오는 쪽. 둘 다 false면 false
+export function shorterRefetchInterval(a: number | false, b: number | false): number | false {
+  if (a === false) return b;
+  if (b === false) return a;
+  return Math.min(a, b);
+}

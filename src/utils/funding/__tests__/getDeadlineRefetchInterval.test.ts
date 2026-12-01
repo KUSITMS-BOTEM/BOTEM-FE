@@ -1,4 +1,7 @@
-import { getDeadlineRefetchInterval } from "@/utils/funding/getDeadlineRefetchInterval";
+import {
+  getDeadlineRefetchInterval,
+  shorterRefetchInterval,
+} from "@/utils/funding/getDeadlineRefetchInterval";
 
 // 2026-12-10T12:00:00 서울 시각
 const NOW = Date.parse("2026-12-10T12:00:00+09:00");
@@ -39,5 +42,18 @@ describe("getDeadlineRefetchInterval", () => {
 
   it("타이머 상한(약 24.8일)을 넘지 않는다", () => {
     expect(getDeadlineRefetchInterval(["2027-03-01T00:00:00"], NOW)).toBe(2_147_483_647);
+  });
+});
+
+describe("shorterRefetchInterval", () => {
+  it("둘 다 있으면 짧은 쪽을 돌려준다", () => {
+    expect(shorterRefetchInterval(20_000, 6_000)).toBe(6_000);
+    expect(shorterRefetchInterval(20_000, 60_000)).toBe(20_000);
+  });
+
+  it("한쪽이 false면 다른 쪽을, 둘 다 false면 false를 돌려준다", () => {
+    expect(shorterRefetchInterval(false, 6_000)).toBe(6_000);
+    expect(shorterRefetchInterval(20_000, false)).toBe(20_000);
+    expect(shorterRefetchInterval(false, false)).toBe(false);
   });
 });

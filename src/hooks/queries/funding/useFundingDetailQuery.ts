@@ -2,6 +2,10 @@ import { queryOptions, useQuery } from "@tanstack/react-query";
 
 import { fundingService } from "@/apis/funding/fundingService";
 import type { FundingDetailResponse } from "@/types/funding/fundingDetail";
+import {
+  getDeadlineRefetchInterval,
+  shorterRefetchInterval,
+} from "@/utils/funding/getDeadlineRefetchInterval";
 
 export const fundingDetailQueryKey = (shareKey: string) => ["fundings", "share", shareKey] as const;
 
@@ -27,10 +31,17 @@ export const fundingDetailQueryOptions = (
     enabled,
     // quietRefetch를 poll과 묶지 않는다. 같은 키를 구독하는 화면끼리 meta가 달라 안내 여부가 엇갈리지 않게 한다
     meta: { skipGlobalError, quietRefetch: true },
-    refetchInterval: query =>
-      poll && query.state.data && isProgressChanging(query.state.data)
-        ? FUNDING_PROGRESS_POLL_INTERVAL
-        : false,
+    // 마감 순간은 poll과 상관없이 한 번 다시 받아 마감 상태로 바꾼다. 폴링보다 먼저 오면 그때 받는다
+    refetchInterval: query => {
+      const detail = query.state.data;
+      if (!detail) return false;
+      return shorterRefetchInterval(
+        poll && isProgressChanging(detail) ? FUNDING_PROGRESS_POLL_INTERVAL : false,
+        detail.displayStatus === "IN_PROGRESS"
+          ? getDeadlineRefetchInterval([detail.deadline])
+          : false,
+      );
+    },
     queryFn: () =>
       asMember
         ? fundingService.getFundingDetailAsMember(shareKey)
