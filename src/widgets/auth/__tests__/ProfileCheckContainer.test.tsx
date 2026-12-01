@@ -81,6 +81,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   useAuthStore.setState({ accessToken: null });
 });
 
@@ -111,7 +112,6 @@ describe("ProfileCheckContainer", () => {
 
     await waitFor(() => expect(screen.getByDisplayValue("수정이름")).toBeInTheDocument());
     expect(screen.getByText("3월 5일")).toBeInTheDocument();
-    expect(replaceMock).not.toHaveBeenCalled();
   });
 
   it("프로필 조회로 받은 생일이 달력에 선택된 상태로 열린다 (마우스 환경)", async () => {
@@ -170,18 +170,20 @@ describe("ProfileCheckContainer", () => {
     expect(screen.getByRole("button", { name: "다음으로" })).toBeDisabled();
   });
 
-  it("뒤로가기 클릭 시 로그아웃에 성공하면 accessToken을 지우고 '/'로 이동한다", async () => {
+  it("뒤로가기 클릭 시 로그아웃에 성공하면 accessToken을 지우고 랜딩을 새로 불러온다", async () => {
     setSignupFlow({ step: "profile", nickname: "지유", birthday: "10-13" });
     vi.mocked(userService.getMyProfile).mockReturnValue(pendingProfilePromise());
     vi.mocked(authService.postLogout).mockResolvedValue(null);
     useAuthStore.getState().setAccessToken("access-token");
+    const locationReplace = vi.fn();
+    vi.stubGlobal("location", { ...window.location, replace: locationReplace });
     const user = userEvent.setup();
 
     renderContainer();
 
     await user.click(screen.getByRole("button", { name: "뒤로 가기" }));
 
-    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/"));
+    await waitFor(() => expect(locationReplace).toHaveBeenCalledWith("/"));
     expect(useAuthStore.getState().accessToken).toBeNull();
     expect(screen.getByRole("button", { name: "뒤로 가기" })).toBeDisabled();
   });

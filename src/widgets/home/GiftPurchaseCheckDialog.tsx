@@ -12,6 +12,8 @@ import { withObjectParticle } from "@/utils/withSubjectParticle";
 type GiftPurchaseCheckDialogProps = {
   fundingId: number;
   productName: string;
+  // 서프라이즈는 받는 사람이 인증하며, 선물을 사러 가는 결과 화면이 생일 펀딩과 다르다
+  isSurprise?: boolean;
   onClose: () => void;
 };
 
@@ -19,6 +21,7 @@ type GiftPurchaseCheckDialogProps = {
 export default function GiftPurchaseCheckDialog({
   fundingId,
   productName,
+  isSurprise = false,
   onClose,
 }: GiftPurchaseCheckDialogProps) {
   const router = useRouter();
@@ -55,7 +58,9 @@ export default function GiftPurchaseCheckDialog({
       confirmColor="neutral"
       isPending={isPending || submitting}
       onConfirm={handleConfirm}
-      onCancel={() => router.push(`/funding/${fundingId}/result`)}
+      onCancel={() =>
+        router.push(isSurprise ? `/surprised/${fundingId}/result` : `/funding/${fundingId}/result`)
+      }
       onDismiss={handleDismiss}
     />
   );

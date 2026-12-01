@@ -259,7 +259,7 @@ const getMockVerifyPendingCards = () =>
         pendingPercentage: 0,
         pendingContributionCount: 0,
         earlyOpenable: false,
-        recipientName: null,
+        recipientName: card.recipientName ?? null,
         surpriseStage: null,
       },
     ];

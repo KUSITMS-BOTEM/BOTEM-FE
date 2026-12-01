@@ -13,11 +13,10 @@ import type { PayoutAccountResponse } from "@/types/payout-account/payoutAccount
 import type { MyProfile } from "@/types/user/profile";
 import MyMenuSheet from "@/widgets/user/MyMenuSheet";
 
-const replace = vi.fn();
 const push = vi.fn();
 const logout = vi.fn();
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, push }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/lib/queryClient", () => ({ showGlobalErrorDialog: vi.fn() }));
 vi.mock("@/hooks/mutations/auth/useLogoutMutation");
 vi.mock("@/hooks/queries/funding/useClosedFundingsQuery");
@@ -110,6 +109,7 @@ beforeEach(() => {
   mockProfile(PROFILE);
   mockAllSuccess();
 });
+afterEach(() => vi.unstubAllGlobals());
 
 describe("MyMenuSheet", () => {
   it("프로필·친구 수·마감된 펀딩 수·대표 계좌 은행을 보여준다", () => {
@@ -216,12 +216,11 @@ describe("MyMenuSheet", () => {
 
   it("스켈레톤이 보이는 동안에도 로그아웃할 수 있다", async () => {
     mockClosedFundings(PENDING);
-    logout.mockImplementation((_, options) => options.onSuccess());
     renderSheet();
 
     await userEvent.click(screen.getByRole("button", { name: "로그아웃" }));
 
-    expect(replace).toHaveBeenCalledWith("/");
+    expect(logout).toHaveBeenCalled();
   });
 
   it("생일이 없으면 생일 문구를 보여주지 않는다", () => {
@@ -266,14 +265,13 @@ describe("MyMenuSheet", () => {
     expect(push).toHaveBeenCalledWith("/friends");
   });
 
-  it("로그아웃에 성공하면 랜딩으로 이동한다", async () => {
-    logout.mockImplementation((_, options) => options.onSuccess());
+  // 성공 뒤 랜딩 새로고침은 useLogoutMutation 테스트에서 검증한다
+  it("로그아웃을 누르면 로그아웃을 요청한다", async () => {
     renderSheet();
 
     await userEvent.click(screen.getByRole("button", { name: "로그아웃" }));
 
     expect(logout).toHaveBeenCalled();
-    expect(replace).toHaveBeenCalledWith("/");
   });
 
   it("open이 false면 메뉴를 보여주지 않는다", () => {

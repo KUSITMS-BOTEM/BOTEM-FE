@@ -72,5 +72,26 @@ describe("usePageExit", () => {
       act(() => result.current.exitPage("fade", second));
       expect(result.current.pageExit?.type).toBe("fade");
     });
+
+    it("복구를 끄면 복구 시간이 지나도 퇴장 상태를 유지하고 타이머를 걸지 않는다", () => {
+      const { result } = renderHook(() => usePageExit());
+
+      act(() => result.current.exitPage("slide", vi.fn(), { recover: false }));
+      act(() => result.current.pageExit?.onComplete());
+
+      expect(vi.getTimerCount()).toBe(0);
+      act(() => vi.advanceTimersByTime(PAGE_EXIT_RECOVER_MS));
+      expect(result.current.pageExit).not.toBeNull();
+    });
+
+    it("이동해 언마운트되면 복구 타이머를 남기지 않는다", () => {
+      const { result, unmount } = renderHook(() => usePageExit());
+
+      act(() => result.current.exitPage("slide", vi.fn()));
+      act(() => result.current.pageExit?.onComplete());
+      unmount();
+
+      expect(vi.getTimerCount()).toBe(0);
+    });
   });
 });

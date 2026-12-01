@@ -75,11 +75,13 @@ export function toFundingCardData(
   nickname: string,
 ): FundingCardData {
   const type = toCardType(card);
+  // 서프라이즈 인증 카드는 받는 사람 본인 홈에 뜨므로 서프라이즈 단계 문구 대신 생일 인증 카드와 같게 보인다
+  const surpriseFx = card.fundingType === "SURPRISE" && type !== "verify";
   return {
     id: card.fundingId,
     type,
     title:
-      card.fundingType === "SURPRISE" && card.recipientName
+      surpriseFx && card.recipientName
         ? `${card.recipientName}의 서프라이즈 펀딩`
         : `${nickname}님의 펀딩`,
     productName: card.productName,
@@ -94,9 +96,9 @@ export function toFundingCardData(
     isSurprise: card.fundingType === "SURPRISE",
     // 선물 준비를 마쳤지만 공개 전이라 받는 사람은 아직 선물을 못 받은 상태다 (Figma SUR-PG-007 홈 카드)
     statusLabel:
-      card.surpriseStage === "GIFT_PREPARED" && card.recipientName
+      surpriseFx && card.surpriseStage === "GIFT_PREPARED" && card.recipientName
         ? `${withSubjectParticle(card.recipientName)} 아직 못받았어요`
         : undefined,
-    fxLabelText: card.fundingType === "SURPRISE" ? toSurpriseFxLabel(card) : undefined,
+    fxLabelText: surpriseFx ? toSurpriseFxLabel(card) : undefined,
   };
 }
