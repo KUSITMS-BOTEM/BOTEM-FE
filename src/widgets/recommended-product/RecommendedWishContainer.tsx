@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -15,6 +15,7 @@ import Title from "@/components/Title";
 import WishCard from "@/widgets/wish/WishCard";
 import RecommendedWishListSkeleton from "@/widgets/recommended-product/skeleton/RecommendedWishListSkeleton";
 
+import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { usePageExit } from "@/hooks/usePageExit";
 import { useRecommendedProductsQuery } from "@/hooks/queries/recommended-product/useRecommendedProductsQuery";
 import { RECOMMENDED_PRODUCT_CATEGORIES } from "@/constants/recommendedProductCategory";
@@ -37,11 +38,24 @@ export default function RecommendedWishContainer() {
   const { pageExit, exitPage } = usePageExit();
   const [category, setCategory] = useState<CategoryFilter>(ALL_CATEGORY_VALUE);
   const {
-    data: recommendedProducts,
+    data,
     isLoading,
     isError,
+    isFetching,
     refetch,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
   } = useRecommendedProductsQuery(category === ALL_CATEGORY_VALUE ? undefined : category);
+  const recommendedProducts = data?.pages.flatMap(page => page?.content ?? []);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  // 재조회 중에 다음 페이지를 요청하면 재조회가 취소되고, 실패한 뒤에도 관찰하면 요청이 되풀이된다
+  useInfiniteScroll(
+    sentinelRef,
+    fetchNextPage,
+    hasNextPage && !isFetching && !isFetchNextPageError,
+  );
 
   return (
     <PageExitMotion exit={pageExit}>
@@ -90,6 +104,19 @@ export default function RecommendedWishContainer() {
                 ))}
               </div>
             )}
+            {isFetchingNextPage && <RecommendedWishListSkeleton />}
+            {isFetchNextPageError && (
+              <Button
+                color="neutral"
+                variant="weak"
+                disabled={isFetchingNextPage}
+                onClick={() => fetchNextPage()}
+                className="w-full">
+                다시 시도
+              </Button>
+            )}
+            {/* 높이 0인 감시 요소 때문에 gap만큼 여백이 늘지 않게 상쇄한다 */}
+            <div ref={sentinelRef} aria-hidden className="-mt-3" />
           </div>
           {!isLoading && (
             <List

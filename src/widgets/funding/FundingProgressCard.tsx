@@ -150,7 +150,6 @@ export default function FundingProgressCard({
             productName={productName}
             deadline={deadline}
             locked={locked}
-            optimizeImage
           />
           <div className="flex w-full origin-bottom-left flex-col items-start gap-2 px-3 pt-1 pb-2">
             {closedLabel && <Badge label={closedLabel} />}

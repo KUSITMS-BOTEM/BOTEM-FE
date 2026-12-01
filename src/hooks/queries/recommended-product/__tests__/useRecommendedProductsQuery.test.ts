@@ -1,7 +1,7 @@
 import { createElement, type ReactNode } from "react";
 
 import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 
 import { recommendedProductService } from "@/apis/recommended-product/recommendedProductService";
 import { useRecommendedProductsQuery } from "@/hooks/queries/recommended-product/useRecommendedProductsQuery";
@@ -30,6 +30,14 @@ const mockRecommendedProducts: RecommendedProductResponse[] = [
   },
 ];
 
+const createPage = (content: RecommendedProductResponse[], page = 0, hasNext = false) => ({
+  content,
+  page,
+  size: 10,
+  totalElements: content.length,
+  hasNext,
+});
+
 const createWrapper = () => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -41,9 +49,9 @@ const createWrapper = () => {
 };
 
 describe("useRecommendedProductsQuery", () => {
-  it("category 없이 훅을 호출하면 recommendedProductService.getRecommendedProducts가 undefined로 호출된다", async () => {
+  it("category 없이 호출하면 첫 페이지(0)를 조회한다", async () => {
     vi.mocked(recommendedProductService.getRecommendedProducts).mockResolvedValue(
-      mockRecommendedProducts,
+      createPage(mockRecommendedProducts),
     );
     const { result } = renderHook(() => useRecommendedProductsQuery(), {
       wrapper: createWrapper(),
@@ -51,35 +59,29 @@ describe("useRecommendedProductsQuery", () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    expect(recommendedProductService.getRecommendedProducts).toHaveBeenCalledWith(undefined);
+    expect(recommendedProductService.getRecommendedProducts).toHaveBeenCalledWith(0, undefined);
+    expect(result.current.data?.pages).toEqual([createPage(mockRecommendedProducts)]);
   });
 
-  it("category를 지정해 훅을 호출하면 recommendedProductService.getRecommendedProducts가 해당 category로 호출된다", async () => {
-    vi.mocked(recommendedProductService.getRecommendedProducts).mockResolvedValue(
-      mockRecommendedProducts,
+  it("hasNext면 같은 category의 다음 페이지를 이어 받고, 마지막 페이지 뒤에는 다음이 없다", async () => {
+    vi.mocked(recommendedProductService.getRecommendedProducts).mockImplementation(async page =>
+      createPage(mockRecommendedProducts, page, page === 0),
     );
     const { result } = renderHook(() => useRecommendedProductsQuery("EARPHONE_HEADPHONE"), {
       wrapper: createWrapper(),
     });
+    await waitFor(() => expect(result.current.hasNextPage).toBe(true));
 
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-
-    expect(recommendedProductService.getRecommendedProducts).toHaveBeenCalledWith(
-      "EARPHONE_HEADPHONE",
-    );
-  });
-
-  it("조회 성공 시 data에 응답이 그대로 반영된다", async () => {
-    vi.mocked(recommendedProductService.getRecommendedProducts).mockResolvedValue(
-      mockRecommendedProducts,
-    );
-    const { result } = renderHook(() => useRecommendedProductsQuery(), {
-      wrapper: createWrapper(),
+    await act(async () => {
+      await result.current.fetchNextPage();
     });
 
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-
-    expect(result.current.data).toEqual(mockRecommendedProducts);
+    expect(recommendedProductService.getRecommendedProducts).toHaveBeenLastCalledWith(
+      1,
+      "EARPHONE_HEADPHONE",
+    );
+    await waitFor(() => expect(result.current.data?.pages).toHaveLength(2));
+    expect(result.current.hasNextPage).toBe(false);
   });
 
   it("recommendedProductService.getRecommendedProducts가 실패하면 isError가 true가 되고 error가 반영된다", async () => {
@@ -113,9 +115,11 @@ describe("useRecommendedProductsQuery 마감 재조회", () => {
   });
 
   const renderWithProduct = async (fundingInProgress: boolean) => {
-    vi.mocked(recommendedProductService.getRecommendedProducts).mockResolvedValue([
-      { ...mockRecommendedProducts[0]!, fundingId: 7, fundingInProgress, deadline: DEADLINE },
-    ]);
+    vi.mocked(recommendedProductService.getRecommendedProducts).mockResolvedValue(
+      createPage([
+        { ...mockRecommendedProducts[0]!, fundingId: 7, fundingInProgress, deadline: DEADLINE },
+      ]),
+    );
     const { result } = renderHook(() => useRecommendedProductsQuery(), {
       wrapper: createWrapper(),
     });
@@ -130,6 +134,37 @@ describe("useRecommendedProductsQuery 마감 재조회", () => {
 
     await vi.advanceTimersByTimeAsync(3_000);
     expect(recommendedProductService.getRecommendedProducts).toHaveBeenCalledTimes(2);
+  });
+
+  it("두 번째 페이지 상품의 마감 시각에도 받은 페이지를 다시 조회한다", async () => {
+    vi.mocked(recommendedProductService.getRecommendedProducts).mockImplementation(async page =>
+      createPage(
+        page === 0
+          ? mockRecommendedProducts
+          : [
+              {
+                ...mockRecommendedProducts[0]!,
+                id: 2,
+                fundingId: 7,
+                fundingInProgress: true,
+                deadline: DEADLINE,
+              },
+            ],
+        page,
+        page === 0,
+      ),
+    );
+    const { result } = renderHook(() => useRecommendedProductsQuery(), {
+      wrapper: createWrapper(),
+    });
+    await waitFor(() => expect(result.current.hasNextPage).toBe(true));
+    await act(async () => {
+      await result.current.fetchNextPage();
+    });
+
+    await vi.advanceTimersByTimeAsync(12_000);
+
+    expect(recommendedProductService.getRecommendedProducts).toHaveBeenCalledTimes(4);
   });
 
   it("펀딩 중이 아니면 deadline이 남아 있어도 다시 조회하지 않는다", async () => {
