@@ -1,18 +1,14 @@
-import type { useRouter } from "next/navigation";
-
 import { handleLogoutClick } from "../handleLogoutClick";
 
-type Router = ReturnType<typeof useRouter>;
-
 describe("handleLogoutClick", () => {
-  it("로그아웃 성공 시 랜딩으로 이동한다", () => {
-    const mutate = vi.fn((_variables: unknown, options: { onSuccess: () => void }) =>
-      options.onSuccess(),
+  it("로그아웃 실패 시 onFail을 호출한다", () => {
+    const mutate = vi.fn((_variables: unknown, options: { onError: () => void }) =>
+      options.onError(),
     ) as unknown as Parameters<typeof handleLogoutClick>[0];
-    const router = { replace: vi.fn() } as unknown as Router;
+    const onFail = vi.fn();
 
-    handleLogoutClick(mutate, router);
+    handleLogoutClick(mutate, onFail);
 
-    expect(router.replace).toHaveBeenCalledWith("/");
+    expect(onFail).toHaveBeenCalled();
   });
 });

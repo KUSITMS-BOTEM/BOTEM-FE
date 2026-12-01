@@ -5,9 +5,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 
 import { authService } from "@/apis/auth/authService";
 import { useLogoutMutation } from "@/hooks/mutations/auth/useLogoutMutation";
-import { queryClient } from "@/lib/queryClient";
 import { useAuthStore } from "@/store/authStore";
-import { useGuestBotemStore } from "@/store/guestBotemStore";
 import { consumeWishPromptPending, markWishPromptPending } from "@/utils/wish/wishPromptStorage";
 
 vi.mock("@/apis/auth/authService", () => ({
@@ -26,7 +24,52 @@ const createWrapper = () => {
   };
 };
 
+const replace = vi.fn();
+
+beforeEach(() => {
+  replace.mockClear();
+  vi.stubGlobal("location", { ...window.location, replace });
+});
+afterEach(() => vi.unstubAllGlobals());
+
 describe("useLogoutMutation", () => {
+  it("로그아웃 성공 시 이전 계정의 캐시가 남지 않게 랜딩을 새로 불러온다", async () => {
+    vi.mocked(authService.postLogout).mockResolvedValue(null);
+    const { result } = renderHook(() => useLogoutMutation(), { wrapper: createWrapper() });
+
+    result.current.mutate();
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
+  });
+
+  it("응답 전에 화면을 떠나 언마운트돼도 로그아웃 성공 시 랜딩을 새로 불러온다", async () => {
+    let resolveLogout: (value: null) => void = () => {};
+    vi.mocked(authService.postLogout).mockReturnValue(
+      new Promise(resolve => {
+        resolveLogout = resolve;
+      }),
+    );
+    const { result, unmount } = renderHook(() => useLogoutMutation(), {
+      wrapper: createWrapper(),
+    });
+
+    result.current.mutate();
+    unmount();
+    resolveLogout(null);
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
+  });
+
+  it("로그아웃 실패 시 랜딩으로 이동하지 않는다", async () => {
+    vi.mocked(authService.postLogout).mockRejectedValue(new Error("로그아웃 실패"));
+    const { result } = renderHook(() => useLogoutMutation(), { wrapper: createWrapper() });
+
+    result.current.mutate();
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(replace).not.toHaveBeenCalled();
+  });
+
   it("mutate 호출 시 authService.postLogout이 호출되고 성공 시 isSuccess가 true가 된다", async () => {
     vi.mocked(authService.postLogout).mockResolvedValue(null);
     const { result } = renderHook(() => useLogoutMutation(), { wrapper: createWrapper() });
@@ -48,29 +91,15 @@ describe("useLogoutMutation", () => {
     expect(result.current.error).toBe(error);
   });
 
-  it("로그아웃 성공 시 비회원 본인 확인 정보(비밀번호)를 지운다", async () => {
-    useGuestBotemStore.getState().setIdentity("share-key-5", "민지", "1234");
-    vi.mocked(authService.postLogout).mockResolvedValue(null);
-    const { result } = renderHook(() => useLogoutMutation(), { wrapper: createWrapper() });
-
-    result.current.mutate();
-
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(useGuestBotemStore.getState()).toMatchObject({ shareKey: null, password: null });
-  });
-
-  it("로그아웃 성공 시 accessToken과 프로필 캐시를 지우고 직접 로그아웃했음을 남긴다", async () => {
+  it("로그아웃 성공 시 accessToken을 지우고 직접 로그아웃했음을 남긴다", async () => {
     useAuthStore.getState().setAccessToken("access-token");
-    vi.spyOn(queryClient, "removeQueries");
     vi.mocked(authService.postLogout).mockResolvedValue(null);
     const { result } = renderHook(() => useLogoutMutation(), { wrapper: createWrapper() });
 
     result.current.mutate();
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(useAuthStore.getState().accessToken).toBeNull();
-    expect(useAuthStore.getState().signedOut).toBe(true);
-    expect(queryClient.removeQueries).toHaveBeenCalledWith({ queryKey: ["users", "me"] });
+    expect(useAuthStore.getState()).toMatchObject({ accessToken: null, signedOut: true });
   });
 
   it("로그아웃 성공 시 다른 계정의 위시 시트 대기 플래그를 지운다", async () => {

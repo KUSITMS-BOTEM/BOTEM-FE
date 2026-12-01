@@ -405,6 +405,22 @@ describe("toFundingCardData", () => {
       );
     });
 
+    it.each(["GIFT_PREPARING", "GIFT_PREPARED", null] as const)(
+      "받는 사람의 인증 전 카드는 surpriseStage가 %s여도 생일 인증 카드처럼 verify·'{닉네임}님의 펀딩'이고 서프라이즈 칩·라벨이 없다",
+      surpriseStage => {
+        const result = toFundingCardData(
+          surprise({ cardType: "OPENED_UNVERIFIED", surpriseStage, recipientName: "지유" }),
+          "지유",
+        );
+
+        expect(result.type).toBe("verify");
+        expect(result.title).toBe("지유님의 펀딩");
+        expect(result.isSurprise).toBe(true);
+        expect(result.fxLabelText).toBeUndefined();
+        expect(result.statusLabel).toBeUndefined();
+      },
+    );
+
     it("생일 펀딩은 마감돼도 받는 사람 이름이 있어도 라벨이 없다", () => {
       const result = toFundingCardData(
         makeCard({ fundingType: "BIRTHDAY", cardType: "CLOSED_UNOPENED", recipientName: "지유" }),

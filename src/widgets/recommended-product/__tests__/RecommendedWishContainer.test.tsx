@@ -27,6 +27,7 @@ const mockProducts: RecommendedProductResponse[] = [
     status: "ON_SALE",
     wishId: null,
     fundingId: null,
+    fundingInProgress: false,
   },
   {
     id: 5,
@@ -39,6 +40,7 @@ const mockProducts: RecommendedProductResponse[] = [
     status: "ON_SALE",
     wishId: null,
     fundingId: null,
+    fundingInProgress: false,
   },
 ];
 
@@ -63,7 +65,7 @@ describe("RecommendedWishContainer", () => {
     mockProductsQuery({
       data: [
         { ...mockProducts[0]!, wishId: 8 },
-        { ...mockProducts[1]!, wishId: 9, fundingId: 4 },
+        { ...mockProducts[1]!, wishId: 9, fundingId: 4, fundingInProgress: true },
       ],
     });
 
@@ -75,13 +77,26 @@ describe("RecommendedWishContainer", () => {
 
   it("펀딩 진행 중인 상품에만 '펀딩 중' 뱃지를 보여준다", () => {
     mockProductsQuery({
-      data: [mockProducts[0]!, { ...mockProducts[1]!, wishId: 9, fundingId: 4 }],
+      data: [
+        mockProducts[0]!,
+        { ...mockProducts[1]!, wishId: 9, fundingId: 4, fundingInProgress: true },
+      ],
     });
 
     render(<RecommendedWishContainer />);
 
     expect(screen.getAllByText("펀딩 중")).toHaveLength(1);
     expect(screen.getByRole("link", { name: /향수/ })).toHaveTextContent("펀딩 중");
+  });
+
+  it("마감돼 완료 전인 펀딩은 fundingId가 남아 있어도 '펀딩 중' 뱃지를 보여주지 않는다", () => {
+    mockProductsQuery({
+      data: [{ ...mockProducts[1]!, wishId: 9, fundingId: 4, fundingInProgress: false }],
+    });
+
+    render(<RecommendedWishContainer />);
+
+    expect(screen.queryByText("펀딩 중")).not.toBeInTheDocument();
   });
 
   it("각 추천 상품 카드는 해당 상품 상세 경로로 연결된다", () => {

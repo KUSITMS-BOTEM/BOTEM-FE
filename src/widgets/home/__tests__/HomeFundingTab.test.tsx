@@ -28,9 +28,18 @@ vi.mock("@/widgets/home/SurpriseSendNowDialog", () => ({
     fundingId !== null ? <div role="alertdialog">지금 보낼까요 {fundingId}</div> : null,
 }));
 vi.mock("@/widgets/home/GiftPurchaseCheckDialog", () => ({
-  default: ({ fundingId, productName }: { fundingId: number; productName: string }) => (
+  default: ({
+    fundingId,
+    productName,
+    isSurprise,
+  }: {
+    fundingId: number;
+    productName: string;
+    isSurprise?: boolean;
+  }) => (
     <div role="dialog" aria-label="구매 확인">
       {productName} {fundingId}
+      {isSurprise ? " 서프라이즈" : ""}
     </div>
   ),
 }));
@@ -665,6 +674,26 @@ describe("HomeFundingTab", () => {
       expect(screen.getByRole("dialog", { name: "구매 확인" })).toHaveTextContent("무선 헤드폰 7");
       expect(push).not.toHaveBeenCalled();
     });
+
+    it.each(["GIFT_PREPARING", "GIFT_PREPARED", null] as const)(
+      "받는 사람의 서프라이즈 인증 카드는 surpriseStage가 %s여도 선물 준비 화면 대신 서프라이즈 구매 확인 모달을 연다",
+      async surpriseStage => {
+        mockQueries({
+          data: fundingList([
+            { ...verifyCard, fundingType: "SURPRISE", recipientName: "지유", surpriseStage },
+          ]),
+        });
+        renderTab();
+
+        expect(screen.getByText("선물 인증하러가기")).toBeInTheDocument();
+        await userEvent.click(screen.getByRole("button", { name: "지유님의 펀딩" }));
+
+        expect(screen.getByRole("dialog", { name: "구매 확인" })).toHaveTextContent(
+          "무선 헤드폰 7 서프라이즈",
+        );
+        expect(push).not.toHaveBeenCalled();
+      },
+    );
   });
 
   describe("서프라이즈 공개 배너", () => {
