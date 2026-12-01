@@ -21,6 +21,7 @@ const mockRecommendedProducts: RecommendedProductResponse[] = [
     wishId: null,
     fundingId: null,
     fundingInProgress: false,
+    deadline: null,
   },
 ];
 

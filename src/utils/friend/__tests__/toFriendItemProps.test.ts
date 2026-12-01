@@ -9,6 +9,7 @@ const base = {
   wishCount: 3,
   fundingInProgress: false,
   surpriseFundingInProgress: false,
+  fundingDeadline: null,
 };
 
 describe("toFriendItemProps", () => {

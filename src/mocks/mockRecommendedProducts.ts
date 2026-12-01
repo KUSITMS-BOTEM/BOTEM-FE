@@ -1,4 +1,6 @@
 import { mockStaticImageUrl } from "@/mocks/mockImageUrl";
+import { addDays } from "@/utils/funding/addDays";
+import { getTodayDate } from "@/utils/funding/formatDeadline";
 
 export const MOCK_RECOMMENDED_PRODUCTS = [
   {
@@ -13,6 +15,7 @@ export const MOCK_RECOMMENDED_PRODUCTS = [
     wishId: 1,
     fundingId: null,
     fundingInProgress: false,
+    deadline: null,
   },
   {
     id: 2,
@@ -26,6 +29,7 @@ export const MOCK_RECOMMENDED_PRODUCTS = [
     wishId: 2,
     fundingId: 1,
     fundingInProgress: true,
+    deadline: `${addDays(getTodayDate(), 7)}T23:59:59.999999`,
   },
   {
     id: 3,

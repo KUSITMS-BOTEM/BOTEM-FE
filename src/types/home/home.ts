@@ -31,6 +31,8 @@ export type HomeFundingCardResponse = {
   recipientName: string | null;
   // 생일 펀딩은 null
   surpriseStage: SurpriseStage | null;
+  // 연장이 반영된 마감 시각. 화면 표시는 remainingDays·cardType으로 하고 마감에 맞춰 다시 조회할 때만 쓴다
+  deadline: string;
 };
 
 export type HomeFundingListResponse = {

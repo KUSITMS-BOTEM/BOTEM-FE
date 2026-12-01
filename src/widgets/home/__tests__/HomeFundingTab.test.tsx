@@ -89,6 +89,7 @@ const fundingCard: HomeFundingCardResponse = {
   earlyOpenable: false,
   recipientName: null,
   surpriseStage: null,
+  deadline: "2026-12-10T23:59:59",
 };
 
 const makeNoFunding = (state: HomeNoFundingResponse["state"]): HomeNoFundingResponse => {
