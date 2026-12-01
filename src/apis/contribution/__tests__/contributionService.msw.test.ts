@@ -45,11 +45,11 @@ describe("contributionHandlers", () => {
     expect(body.success).toBe(true);
     expect(body.error).toBeNull();
     expect(body.data.pendingContributionCount).toBe(2);
-    expect(body.data.contributions[0]).toMatchObject({ participantName: "하린", amount: 45000 });
+    expect(body.data.contributions[0]).toMatchObject({ participantName: "도윤", amount: 45000 });
     expect(
       body.data.contributions.map((c: { participantName: string }) => c.participantName),
-    ).toEqual(["하린", "도윤"]);
-    expect((await getPending(OTHER_BASE)).map(c => c.contributionId)).toEqual([3, 4]);
+    ).toEqual(["도윤", "하린"]);
+    expect((await getPending(OTHER_BASE)).map(c => c.contributionId)).toEqual([4, 3]);
   });
 
   it("보탬 처리가 홈 카드의 확인 대기 건수·비율에 반영된다", async () => {
@@ -94,7 +94,7 @@ describe("입금 확인 핸들러", () => {
       progress: { pendingContributionCount: 0 },
     });
     expect(await getPending()).toEqual([]);
-    expect((await getPending(OTHER_BASE)).map(c => c.contributionId)).toEqual([3, 4]);
+    expect((await getPending(OTHER_BASE)).map(c => c.contributionId)).toEqual([4, 3]);
   });
 
   it("POST decisions REJECT는 REJECTED 결과를 반환하고 pending 목록에서 뺀다", async () => {
@@ -132,7 +132,7 @@ describe("입금 확인 핸들러", () => {
 
     expect(response.status).toBe(404);
     expect((await response.json()).error.code).toBe("FUNDING_023");
-    expect((await getPending()).map(c => c.contributionId)).toEqual([1, 2]);
+    expect((await getPending()).map(c => c.contributionId)).toEqual([2, 1]);
   });
 
   it("POST decisions/undo는 처리한 참여를 확인 대기로 되돌려 pending 목록에 다시 올린다", async () => {
@@ -147,6 +147,6 @@ describe("입금 확인 핸들러", () => {
       ],
       progress: { pendingContributionCount: 2 },
     });
-    expect((await getPending()).map(c => c.contributionId)).toEqual([1, 2]);
+    expect((await getPending()).map(c => c.contributionId)).toEqual([2, 1]);
   });
 });

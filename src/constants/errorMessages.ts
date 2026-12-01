@@ -51,6 +51,7 @@ export const ERROR_MESSAGES: Record<string, ErrorMessageEntry> = {
   FUNDING_048: { message: "지금은 보탬을 수정할 수 없어요.", action: "dialog" },
   FUNDING_057: { message: "이미 이 펀딩에 보탰어요.", action: "dialog" },
   FUNDING_042: { message: "지금은 펀딩을 마감할 수 없어요.", action: "dialog" },
+  FUNDING_056: { message: "실행 취소할 수 있는 시간이 지났어요.", action: "dialog" },
   FUNDING_061: { message: "지금은 펀딩을 마감할 수 없어요.", action: "dialog" },
   // 입금 미확인 보탬에 감사 카드를 보내면 시트가 입금 확인 안내 Dialog를 직접 띄운다
   FUNDING_049: { message: "입금을 먼저 확인해주세요.", action: "inline" },

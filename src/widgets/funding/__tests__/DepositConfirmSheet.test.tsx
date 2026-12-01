@@ -47,11 +47,11 @@ const BASE = `*/api/fundings/${FUNDING_ID}/contributions`;
 
 const INITIAL: PendingContributionResponse[] = [
   {
-    contributionId: 1,
-    participantName: "하린이",
+    contributionId: 3,
+    participantName: "서준이",
     profileImageUrl: null,
-    participatedAt: "2026-11-18T11:20:00",
-    amount: 45000,
+    participatedAt: "2026-11-16T08:00:00",
+    amount: 20000,
   },
   {
     contributionId: 2,
@@ -61,11 +61,11 @@ const INITIAL: PendingContributionResponse[] = [
     amount: 30000,
   },
   {
-    contributionId: 3,
-    participantName: "서준이",
+    contributionId: 1,
+    participantName: "하린이",
     profileImageUrl: null,
-    participatedAt: "2026-11-16T08:00:00",
-    amount: 20000,
+    participatedAt: "2026-11-18T11:20:00",
+    amount: 45000,
   },
 ];
 
@@ -282,7 +282,7 @@ describe("DepositConfirmSheet 처리와 토스트", () => {
     await userEvent.click(screen.getByRole("button", { name: "받았어요" }));
 
     expect(await screen.findByText(/모든 건의 입금을 확인했어요/)).toBeInTheDocument();
-    expect(requests).toEqual(["CONFIRM:1,2,3"]);
+    expect(requests).toEqual(["CONFIRM:3,2,1"]);
     expect(screen.getByRole("heading", { name: "입금 확인 0건" })).toBeInTheDocument();
     expect(screen.getByText("모든 내역을 확인했어요")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "팡! 열어보기" })).not.toBeInTheDocument();
@@ -363,7 +363,7 @@ describe("DepositConfirmSheet 처리와 토스트", () => {
   };
 
   it("응답 전에 처리한 건이 목록에서 빠지고, 공개 버튼은 응답이 온 뒤에 눌린다", async () => {
-    pending = [INITIAL[0]];
+    pending = [INITIAL[2]];
     const release = holdDecision();
     renderSheet({ variant: "preReveal", onReveal: vi.fn() });
     await userEvent.click(await screen.findByRole("checkbox", { name: /하린이의 보탬/ }));
@@ -445,7 +445,7 @@ describe("DepositConfirmSheet 처리와 토스트", () => {
     await waitForList();
     await userEvent.click(checkbox("하린이의 보탬"));
 
-    pending = [INITIAL[1], INITIAL[2]];
+    pending = [INITIAL[0], INITIAL[1]];
     refetchOnFocus();
 
     await screen.findByRole("heading", { name: "입금 확인 2건" });
@@ -458,7 +458,7 @@ describe("DepositConfirmSheet 처리와 토스트", () => {
     await waitForList();
     await userEvent.click(checkbox("하린이의 보탬"));
     await userEvent.click(checkbox("도윤이의 보탬"));
-    pending = [INITIAL[1], INITIAL[2]];
+    pending = [INITIAL[0], INITIAL[1]];
     refetchOnFocus();
     await screen.findByRole("heading", { name: "입금 확인 2건" });
 
@@ -506,6 +506,116 @@ describe("DepositConfirmSheet 처리와 토스트", () => {
     expect(checkbox("도윤이의 보탬")).toBeChecked();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "실행 취소" })).not.toBeInTheDocument();
+  });
+});
+
+describe("DepositConfirmSheet 실행 취소", () => {
+  // 응답을 release()까지 붙잡은 뒤 기본 핸들러로 넘긴다
+  const hold = (path: "decisions" | "decisions/undo") => {
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => (release = resolve));
+    server.use(
+      http.post(`${BASE}/${path}`, async () => {
+        await gate;
+      }),
+    );
+    return release;
+  };
+
+  const selectAll = () => screen.getByRole("checkbox", { name: "전체 선택" });
+
+  const confirmHarin = async () => {
+    renderSheet();
+    await waitForList();
+    await userEvent.click(checkbox("하린이의 보탬"));
+    await userEvent.click(screen.getByRole("button", { name: "받았어요" }));
+    await screen.findByRole("button", { name: "실행 취소" });
+    await waitFor(() => expect(selectAll()).toBeEnabled());
+  };
+
+  it("응답 전에 항목이 원래 순서로 돌아오고, 처리 버튼은 응답이 온 뒤에 눌린다", async () => {
+    await confirmHarin();
+    const release = hold("decisions/undo");
+
+    await userEvent.click(screen.getByRole("button", { name: "실행 취소" }));
+
+    await waitForList();
+    expect(screen.getAllByRole("checkbox", { name: /의 보탬/ }).at(-1)).toBe(
+      checkbox("하린이의 보탬"),
+    );
+    expect(requests).toEqual(["CONFIRM:1"]);
+    expect(selectAll()).toBeDisabled();
+
+    release();
+
+    await waitFor(() => expect(selectAll()).toBeEnabled());
+    expect(requests).toEqual(["CONFIRM:1", "UNDO:1"]);
+    expect(checkbox("하린이의 보탬")).toBeInTheDocument();
+  });
+
+  it("10초가 지나 실패하면 되살린 항목을 다시 뺀다", async () => {
+    await confirmHarin();
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => (release = resolve));
+    server.use(
+      http.post(`${BASE}/decisions/undo`, async () => {
+        await gate;
+        return HttpResponse.json(
+          { success: false, data: null, error: { code: "FUNDING_056", message: "시간 초과" } },
+          { status: 409 },
+        );
+      }),
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "실행 취소" }));
+    await waitForList();
+
+    release();
+
+    expect(await screen.findByRole("heading", { name: "입금 확인 2건" })).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: /하린이의 보탬/ })).not.toBeInTheDocument();
+  });
+
+  it("다음 처리 요청 중에 직전 토스트의 실행 취소를 눌러도 최종 목록이 서버와 같다", async () => {
+    await confirmHarin();
+    const releaseDecision = hold("decisions");
+    await userEvent.click(checkbox("도윤이의 보탬"));
+    await userEvent.click(screen.getByRole("button", { name: "받았어요" }));
+    await screen.findByRole("heading", { name: "입금 확인 1건" });
+
+    await userEvent.click(screen.getByRole("button", { name: "실행 취소" }));
+    expect(await screen.findByRole("checkbox", { name: /하린이의 보탬/ })).toBeInTheDocument();
+
+    releaseDecision();
+
+    await waitFor(() => expect(selectAll()).toBeEnabled());
+    expect(await screen.findByRole("heading", { name: "입금 확인 2건" })).toBeInTheDocument();
+    expect(checkbox("하린이의 보탬")).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: /도윤이의 보탬/ })).not.toBeInTheDocument();
+    expect(requests).toContain("UNDO:1");
+    expect(requests).toContain("CONFIRM:2");
+  });
+
+  it("앞선 실행 취소가 요청 중이면 눌러도 토스트가 남아, 끝난 뒤 다시 누를 수 있다", async () => {
+    await confirmHarin();
+    const releaseDecision = hold("decisions");
+    await userEvent.click(checkbox("도윤이의 보탬"));
+    await userEvent.click(screen.getByRole("button", { name: "받았어요" }));
+    await screen.findByRole("heading", { name: "입금 확인 1건" });
+    const releaseUndo = hold("decisions/undo");
+    await userEvent.click(screen.getByRole("button", { name: "실행 취소" }));
+    releaseDecision();
+    await screen.findByText(/1건의 입금을 모두 확인했어요/);
+    await waitFor(() => expect(requests).toContain("CONFIRM:2"));
+
+    await userEvent.click(await screen.findByRole("button", { name: "실행 취소" }));
+
+    expect(screen.getByRole("button", { name: "실행 취소" })).toBeInTheDocument();
+    releaseUndo();
+    await waitFor(() => expect(selectAll()).toBeEnabled());
+    await userEvent.click(screen.getByRole("button", { name: "실행 취소" }));
+    await waitForList();
+    await waitFor(() => expect(requests).toContain("UNDO:2"));
   });
 });
 

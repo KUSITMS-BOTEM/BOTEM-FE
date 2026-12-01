@@ -25,7 +25,7 @@ export const formatDepositTime = (depositedAt: string) => {
   return Number.isNaN(date.getTime()) ? "" : `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
-// 입력 순서(최신순)를 그대로 유지하면서 같은 날짜끼리 묶는다
+// 입력 순서를 그대로 유지하면서 같은 날짜끼리 묶는다
 export const groupDepositsByDate = (deposits: DepositItem[]): DepositGroup[] => {
   const groups: DepositGroup[] = [];
   for (const deposit of deposits) {

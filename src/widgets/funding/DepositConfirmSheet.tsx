@@ -13,6 +13,7 @@ import ToastMessage from "@/components/ToastMessage";
 import { useDecideContributionsMutation } from "@/hooks/mutations/contribution/useDecideContributionsMutation";
 import { useUndoContributionDecisionsMutation } from "@/hooks/mutations/contribution/useUndoContributionDecisionsMutation";
 import { usePendingContributionsQuery } from "@/hooks/queries/contribution/usePendingContributionsQuery";
+import type { PendingContributionResponse } from "@/types/contribution/contribution";
 import {
   type DepositAction,
   type DepositItem,
@@ -34,7 +35,7 @@ type DepositToast = {
   text: string;
   show: boolean;
   // 있으면 처리 결과 토스트라 '실행 취소' 버튼을 붙이고, 누르면 이 참여들을 되돌린다
-  undo?: { fundingId: number; contributionIds: number[] };
+  undo?: { fundingId: number; contributions: PendingContributionResponse[] };
 };
 
 // preReveal: 마감 후 공개 전에 남은 입금을 확인하는 시트라, 모두 확인하면 공개 화면으로 보낼 수 있다
@@ -111,12 +112,16 @@ export default function DepositConfirmSheet({
       // 목록이 먼저 갱신돼 요청 중에 다음 건을 고를 수 있으므로 누르기 전의 선택만 비운다
       setSelectedIds(prev => prev.filter(id => !selectedIds.includes(id)));
       // 이미 같은 결과였던 참여까지 되돌리면 원래 상태가 바뀌므로 이번에 바뀐 참여만 실행 취소 대상이다
-      const undoIds = (data?.contributions ?? [])
+      const changedIds = (data?.contributions ?? [])
         .filter(({ changed }) => changed)
         .map(({ contributionId }) => contributionId);
+      // query는 누른 시점의 값이라 처리로 빠지기 전 항목이 남아 있다
+      const undoTargets = (query.data?.contributions ?? []).filter(({ contributionId }) =>
+        changedIds.includes(contributionId),
+      );
       showToast({
         text: getDepositToastText(action, ids.length, count),
-        undo: undoIds.length > 0 ? { fundingId, contributionIds: undoIds } : undefined,
+        undo: undoTargets.length > 0 ? { fundingId, contributions: undoTargets } : undefined,
       });
     } catch {
       // 안내는 전역 MutationCache onError가 맡는다. 되돌아온 건에 새 선택이 섞여 함께 처리되지 않도록 보낸 선택만 남긴다
@@ -134,9 +139,11 @@ export default function DepositConfirmSheet({
   // 실패(10초 경과 등) 안내는 전역 MutationCache onError가 맡는다
   const handleUndo = () => {
     const undo = toast?.undo;
+    // 앞선 실행 취소가 요청 중이면 토스트를 남겨 다시 누를 수 있게 한다
+    if (!undo || undoMutation.isPending) return;
     clearTimeout(toastTimerRef.current);
     setToast(prev => prev && { ...prev, show: false });
-    if (undo && !undoMutation.isPending) undoMutation.mutate(undo);
+    undoMutation.mutate(undo);
   };
 
   const handleClose = () => {
