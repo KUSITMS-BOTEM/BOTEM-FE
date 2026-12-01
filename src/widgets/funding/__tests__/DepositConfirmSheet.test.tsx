@@ -1,7 +1,7 @@
 import { createElement, type ReactNode } from "react";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
@@ -405,6 +405,71 @@ describe("DepositConfirmSheet 처리와 토스트", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "받았어요" })).toBeEnabled());
     expect(checkbox("하린이의 보탬")).toBeChecked();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("요청이 실패하면 요청 중에 새로 고른 선택은 비우고 보냈던 선택만 남긴다", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => (release = resolve));
+    server.use(
+      http.post(`${BASE}/decisions`, async () => {
+        await gate;
+        return HttpResponse.json({}, { status: 500 });
+      }),
+    );
+    renderSheet();
+    await waitForList();
+    await userEvent.click(checkbox("하린이의 보탬"));
+    await userEvent.click(screen.getByRole("button", { name: "받았어요" }));
+    await screen.findByRole("heading", { name: "입금 확인 2건" });
+    await userEvent.click(checkbox("도윤이의 보탬"));
+
+    release();
+
+    await waitForList();
+    await waitFor(() => expect(screen.getByRole("button", { name: "받았어요" })).toBeEnabled());
+    expect(checkbox("하린이의 보탬")).toBeChecked();
+    expect(checkbox("도윤이의 보탬")).not.toBeChecked();
+  });
+
+  // 앱으로 돌아올 때의 재조회로, 다른 기기에서 바뀐 목록을 받아온다
+  const refetchOnFocus = () => {
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    focusManager.setFocused(undefined);
+  };
+
+  it("선택한 건이 재조회에서 모두 빠지면 처리 버튼이 비활성이 된다", async () => {
+    renderSheet();
+    await waitForList();
+    await userEvent.click(checkbox("하린이의 보탬"));
+
+    pending = [INITIAL[1], INITIAL[2]];
+    refetchOnFocus();
+
+    await screen.findByRole("heading", { name: "입금 확인 2건" });
+    expect(screen.getByRole("button", { name: "받았어요" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "못받았어요" })).toBeDisabled();
+  });
+
+  it("처리에 성공하면 목록에서 빠졌던 선택도 비워, 다시 나타나도 체크돼 있지 않다", async () => {
+    renderSheet();
+    await waitForList();
+    await userEvent.click(checkbox("하린이의 보탬"));
+    await userEvent.click(checkbox("도윤이의 보탬"));
+    pending = [INITIAL[1], INITIAL[2]];
+    refetchOnFocus();
+    await screen.findByRole("heading", { name: "입금 확인 2건" });
+
+    await userEvent.click(screen.getByRole("button", { name: "받았어요" }));
+    await screen.findByText(/건의 입금을 모두 확인했어요/);
+    await waitFor(() => expect(screen.getByRole("checkbox", { name: "전체 선택" })).toBeEnabled());
+    pending = [INITIAL[0], INITIAL[2]];
+    refetchOnFocus();
+
+    await waitFor(() => expect(checkbox("하린이의 보탬")).not.toBeChecked());
+    expect(requests).toEqual(["CONFIRM:2"]);
   });
 
   it("처리 요청 중에 시트를 닫았다 다시 열면 늦게 온 응답이 새 선택을 비우거나 토스트를 띄우지 않는다", async () => {
