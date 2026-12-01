@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import DatePickerPopover from "@/components/DatePickerPopover";
@@ -74,6 +74,36 @@ describe("DatePickerPopover", () => {
 
     expect(onSelect).toHaveBeenCalledWith("2026-11-20");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("날짜를 고르면 닫힌 뒤 포커스가 트리거로 돌아온다", async () => {
+    const { user, trigger } = setup();
+
+    await user.click(trigger);
+    await user.click(screen.getByRole("button", { name: /11월 20일/ }));
+
+    expect(trigger).toHaveFocus();
+  });
+
+  it("Escape를 누르면 닫히고 포커스가 트리거로 돌아온다", async () => {
+    const { user, trigger } = setup();
+
+    await user.click(trigger);
+    await user.keyboard("{Escape}");
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  it("Escape의 기본 동작을 막아 바깥 시트의 닫기 요청으로 이어지지 않는다", async () => {
+    const { user, trigger } = setup();
+    await user.click(trigger);
+
+    const notPrevented = fireEvent.keyDown(document.activeElement ?? document.body, {
+      key: "Escape",
+    });
+
+    expect(notPrevented).toBe(false);
   });
 
   it("birth는 날짜를 고르면 onSelect가 2000-MM-DD로 호출된다", async () => {
