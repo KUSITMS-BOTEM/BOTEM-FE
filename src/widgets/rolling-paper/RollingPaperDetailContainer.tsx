@@ -70,7 +70,7 @@ export default function RollingPaperDetailContainer({
 
   return (
     <PageExitMotion exit={pageExit}>
-      <div className="bg-base-gray-100 relative flex flex-1 flex-col overflow-hidden">
+      <main className="bg-base-gray-100 relative flex flex-1 flex-col overflow-hidden">
         <motion.div
           aria-hidden
           className="absolute inset-0"
@@ -85,6 +85,8 @@ export default function RollingPaperDetailContainer({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={ARRIVAL_BACK_BUTTON_TRANSITION}>
+          {/* 화면에 제목 글자가 없어 스크린리더용 페이지 제목만 둔다 */}
+          <h1 className="sr-only">롤링페이퍼</h1>
           <IconButton
             size="xlarge"
             icon={<IconLeft />}
@@ -93,7 +95,7 @@ export default function RollingPaperDetailContainer({
             className="absolute top-3 left-2.5"
           />
         </motion.header>
-      </div>
+      </main>
     </PageExitMotion>
   );
 }

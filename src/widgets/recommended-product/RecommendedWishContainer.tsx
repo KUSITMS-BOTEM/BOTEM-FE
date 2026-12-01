@@ -54,7 +54,7 @@ export default function RecommendedWishContainer() {
             onClick: () => exitPage("slide", () => router.back()),
           }}
         />
-        <div className="flex flex-col gap-6 px-5 pb-8">
+        <main className="flex flex-col gap-6 px-5 pb-8">
           <div className="flex flex-col gap-3">
             <Title
               type="a2z"
@@ -102,7 +102,7 @@ export default function RecommendedWishContainer() {
               onClick={() => router.push("/wish/request")}
             />
           )}
-        </div>
+        </main>
       </div>
     </PageExitMotion>
   );

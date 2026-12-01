@@ -79,7 +79,7 @@ export default function WishRequestContainer() {
             onClick: () => exitPage("slide", () => router.back()),
           }}
         />
-        <div className="flex flex-col px-5 pb-44">
+        <main className="flex flex-col px-5 pb-44">
           <Title
             type="a2z"
             title={"보탬에 어떤 선물을\n추가할까요?"}
@@ -106,7 +106,7 @@ export default function WishRequestContainer() {
             <ToastMessage show={toastText !== null} text={toastText ?? ""} state={false} />
           </div>
           <CoupangMoveGuide className="mt-6" />
-        </div>
+        </main>
         <BottomCTA
           lower={
             <p className="text-semantic-text-tertiary text-center [letter-spacing:var(--letter-spacing-default)] whitespace-pre-line [font:var(--semantic-label-x-small-weak)]">

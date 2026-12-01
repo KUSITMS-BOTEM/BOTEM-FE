@@ -14,6 +14,7 @@ export default function Home() {
         <main className="flex flex-1 flex-col gap-2 px-5">
           <Title
             type="a2z"
+            as="h1"
             title={"갖고 싶은 걸 등록하면\n친구들이 보태줘요"}
             className="h-[131px]"
           />

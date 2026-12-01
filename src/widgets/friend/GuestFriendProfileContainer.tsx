@@ -84,6 +84,8 @@ export default function GuestFriendProfileContainer({
           </div>
         ) : (
           <>
+            {/* 로그인 사용자용 친구 프로필은 Header가 제목을 보여주지만, 비회원 화면은 로고만 있어 스크린리더용 제목을 둔다 */}
+            <h1 className="sr-only">{data.name} 프로필</h1>
             <FriendProfileSummary
               profile={data}
               fundingNotice={

@@ -79,7 +79,7 @@ export default function ProductDetailView({
 
   return (
     <PageExitMotion exit={pageExit}>
-      <div className="flex flex-col">
+      <main className="flex flex-col">
         <div className="bg-semantic-background-default max-w-app fixed inset-x-0 top-0 z-10 mx-auto w-full pt-[env(safe-area-inset-top)]">
           <Header
             title="위시 상품"
@@ -169,7 +169,7 @@ export default function ProductDetailView({
             {ctaLabel}
           </Button>
         </BottomCTA>
-      </div>
+      </main>
     </PageExitMotion>
   );
 }
