@@ -312,6 +312,7 @@ describe("ProfileCheckContainer", () => {
       "이미지 업로드에 실패했어요. 다시 시도해주세요",
     );
     useErrorDialogStore.getState().closeErrorDialog();
+    expect(container.querySelector("img")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "다음으로" }));
 
