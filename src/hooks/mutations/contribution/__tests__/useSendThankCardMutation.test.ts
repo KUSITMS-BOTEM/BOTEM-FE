@@ -19,7 +19,7 @@ const setup = () => {
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries");
   const wrapper = ({ children }: { children: ReactNode }) =>
     createElement(QueryClientProvider, { client: queryClient }, children);
-  return { wrapper, invalidateQueries };
+  return { wrapper, queryClient, invalidateQueries };
 };
 
 const variables = {
@@ -48,38 +48,50 @@ describe("useSendThankCardMutation", () => {
     });
   });
 
-  it("성공하면 해당 펀딩의 관리 상세와 서프라이즈 고마운 친구 목록 쿼리를 무효화한다", async () => {
+  it("성공하면 두 캐시의 해당 참여만 thankCardSent: true로 바꾸고 재조회하지 않는다", async () => {
     vi.mocked(contributionService.sendThankCard).mockResolvedValue({} as never);
-    const { wrapper, invalidateQueries } = setup();
+    const { wrapper, queryClient, invalidateQueries } = setup();
+    queryClient.setQueryData(fundingManagementQueryKey(5), {
+      participants: [
+        { contributionId: 31, thankCardSent: false },
+        { contributionId: 32, thankCardSent: false },
+      ],
+    });
+    queryClient.setQueryData(surpriseThankCardFriendsQueryKey(5), {
+      friends: [
+        { contributionId: 31, thankCardSent: false },
+        { contributionId: 32, thankCardSent: false },
+      ],
+    });
     const { result } = renderHook(() => useSendThankCardMutation(), { wrapper });
 
     result.current.mutate(variables);
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: fundingManagementQueryKey(5) });
-    expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: surpriseThankCardFriendsQueryKey(5),
+    expect(queryClient.getQueryData(fundingManagementQueryKey(5))).toEqual({
+      participants: [
+        { contributionId: 31, thankCardSent: true },
+        { contributionId: 32, thankCardSent: false },
+      ],
     });
+    expect(queryClient.getQueryData(surpriseThankCardFriendsQueryKey(5))).toEqual({
+      friends: [
+        { contributionId: 31, thankCardSent: true },
+        { contributionId: 32, thankCardSent: false },
+      ],
+    });
+    expect(invalidateQueries).not.toHaveBeenCalled();
   });
 
-  it("재조회가 모두 끝날 때까지 isPending을 유지한다", async () => {
+  it("캐시가 없으면 새로 만들지 않는다", async () => {
     vi.mocked(contributionService.sendThankCard).mockResolvedValue({} as never);
-    const { wrapper, invalidateQueries } = setup();
-    const resolvers: (() => void)[] = [];
-    const finishRefetch = () => resolvers.forEach(resolve => resolve());
-    invalidateQueries.mockImplementation(
-      () => new Promise<void>(resolve => resolvers.push(resolve)),
-    );
+    const { wrapper, queryClient } = setup();
     const { result } = renderHook(() => useSendThankCardMutation(), { wrapper });
 
     result.current.mutate(variables);
 
-    await waitFor(() => expect(invalidateQueries).toHaveBeenCalled());
-    expect(result.current.isPending).toBe(true);
-
-    finishRefetch();
-
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(queryClient.getQueryData(fundingManagementQueryKey(5))).toBeUndefined();
   });
 
   it("서비스가 실패하면 isError가 true가 되고 쿼리를 무효화하지 않는다", async () => {
