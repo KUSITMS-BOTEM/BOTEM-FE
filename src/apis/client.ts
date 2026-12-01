@@ -61,6 +61,14 @@ const baseKy = ky.create({
 
 let refreshPromise: Promise<ReissueTokens> | null = null;
 
+// isLoggedIn 쿠키는 httpOnly라 JS가 읽지 못한다. proxy가 로그인을 보장하는 (afterLogin) 화면이 렌더될 때 표시해 둔다
+let hasSession = false;
+let sessionRejected = false;
+
+export function markSessionStarted() {
+  hasSession = true;
+}
+
 // 시도 1회당 timeout — 즉시 재시도 1회를 포함한 최악 대기 시간이 5초(2 × 2.5초)가 되도록 잡는다
 const REISSUE_TIMEOUT_MS = 2500;
 
@@ -124,6 +132,9 @@ async function reissueOrThrow(): Promise<ReissueTokens> {
   } catch (error) {
     // 일시 장애는 로그아웃으로 처리하지 않는다 — accessToken을 유지하고 호출부가 "다시 시도"를 안내한다
     if (error instanceof ApiError && error.code === REISSUE_UNAVAILABLE) throw error;
+    // 세션이 끝났으니 이후 요청은 예전처럼 토큰 없이 보낸다. 레이아웃이 다시 렌더돼 세션 표시를 켜도 유지된다
+    // (안 그러면 만료 뒤 앱 안에서 이동한 게스트 /share 요청까지 재발급에 막힌다)
+    sessionRejected = true;
     useAuthStore.getState().clearAccessToken();
     throw new ApiError(AUTH_EXPIRED, "인증이 만료되었습니다. 다시 로그인해주세요.");
   }
@@ -140,9 +151,15 @@ const clientKy = ky.create({
   hooks: {
     beforeRequest: [
       async ({ request }) => {
+        const { signedOut } = useAuthStore.getState();
         let { accessToken } = useAuthStore.getState();
+        // 새로고침 직후엔 메모리 토큰이 없다. 토큰 없이 보내면 401 → 재발급 → 재시도(backoff 포함)로 왕복이 늘어
+        // 첫 요청 전에 재발급을 기다린다. 동시 요청은 refreshPromise 하나를 같이 기다린다
+        const needsReissue = accessToken
+          ? isTokenExpired(accessToken)
+          : hasSession && !sessionRejected && !signedOut;
 
-        if (accessToken && isTokenExpired(accessToken)) {
+        if (needsReissue) {
           const tokens = await reissueOrThrow();
           useAuthStore.getState().setAccessToken(tokens.accessToken);
           accessToken = tokens.accessToken;

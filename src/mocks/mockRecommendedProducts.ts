@@ -12,6 +12,7 @@ export const MOCK_RECOMMENDED_PRODUCTS = [
     status: "ON_SALE",
     wishId: 1,
     fundingId: null,
+    fundingInProgress: false,
   },
   {
     id: 2,
@@ -24,6 +25,7 @@ export const MOCK_RECOMMENDED_PRODUCTS = [
     status: "ON_SALE",
     wishId: 2,
     fundingId: 1,
+    fundingInProgress: true,
   },
   {
     id: 3,

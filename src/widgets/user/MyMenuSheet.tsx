@@ -134,7 +134,7 @@ export default function MyMenuSheet({ open, onClose, slideInOnOpen }: MyMenuShee
             disabled={isLoggingOut}
             onClick={() => {
               setIsLoggingOut(true);
-              handleLogoutClick(logout, router, () => setIsLoggingOut(false));
+              handleLogoutClick(logout, () => setIsLoggingOut(false));
             }}
             className={MENU_TEXT_BUTTON_CLASS}
           />

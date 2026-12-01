@@ -30,12 +30,20 @@ type MutateOptions = { onSuccess?: () => void; onError?: () => void };
 const mutate = vi.fn<(variables: undefined, options: MutateOptions) => void>();
 let queryClient: QueryClient;
 
-const renderDialog = (onClose = vi.fn()) => {
-  render(<GiftPurchaseCheckDialog fundingId={7} productName="무선 헤드폰" onClose={onClose} />, {
-    wrapper: ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    ),
-  });
+const renderDialog = (onClose = vi.fn(), isSurprise = false) => {
+  render(
+    <GiftPurchaseCheckDialog
+      fundingId={7}
+      productName="무선 헤드폰"
+      isSurprise={isSurprise}
+      onClose={onClose}
+    />,
+    {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      ),
+    },
+  );
   return { onClose, dialog: screen.getByRole("dialog", { name: /무선 헤드폰을\s구매했나요\?/ }) };
 };
 
@@ -107,6 +115,24 @@ describe("GiftPurchaseCheckDialog", () => {
 
     expect(push).toHaveBeenCalledWith("/funding/7/result");
     expect(mutate).not.toHaveBeenCalled();
+  });
+
+  it("서프라이즈에서 아니오를 누르면 받는 사람의 서프라이즈 결과 화면으로 이동한다", async () => {
+    renderDialog(vi.fn(), true);
+
+    await userEvent.click(screen.getByRole("button", { name: "아니오" }));
+
+    expect(push).toHaveBeenCalledWith("/surprised/7/result");
+    expect(mutate).not.toHaveBeenCalled();
+  });
+
+  it("서프라이즈에서 예를 누르면 생일 펀딩과 같은 선물 도착 인증 화면으로 이동한다", async () => {
+    mutate.mockImplementation((_, options) => options.onSuccess?.());
+    renderDialog(vi.fn(), true);
+
+    await userEvent.click(screen.getByRole("button", { name: "예" }));
+
+    expect(push).toHaveBeenCalledWith("/funding/7/verify");
   });
 
   it("ESC로 닫으면 이동하지 않고 닫기만 한다", () => {

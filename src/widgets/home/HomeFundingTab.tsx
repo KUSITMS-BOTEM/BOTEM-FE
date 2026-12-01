@@ -47,7 +47,7 @@ type HomeFundingTabProps = {
   onOpenFunding?: (wish: HomeWishCardResponse) => void;
 };
 
-type PurchaseCheck = { fundingId: number; productName: string };
+type PurchaseCheck = { fundingId: number; productName: string; isSurprise: boolean };
 
 export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFundingTabProps) {
   const profileQuery = useMyProfileQuery();
@@ -59,13 +59,26 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
   // X는 이번 방문에서만 숨긴다. 열기 전까지는 서버가 계속 공개 카드를 내려준다
   const [surpriseBannerClosed, setSurpriseBannerClosed] = useState(false);
   const hasNoFunding = fundingCards?.length === 0;
-  const noFundingQuery = useHomeNoFundingQuery({ enabled: hasNoFunding });
+  const noFundingQuery = useHomeNoFundingQuery();
+  const { refetch: refetchFundings } = fundingsQuery;
+  const { refetch: refetchNoFunding } = noFundingQuery;
+  // 두 조회를 동시에 보내 그 사이 펀딩이 생기거나 사라지면 답이 어긋난다. 한 번 다시 받아도 어긋나면 실패로 본다
+  const fundingStateMismatch = hasNoFunding && noFundingQuery.data?.state === "HAS_FUNDING";
+  const [mismatchRefetched, setMismatchRefetched] = useState(false);
+  // 어긋남이 풀리면 다음에 다시 어긋날 때도 한 번은 다시 받아 본다
+  if (!fundingStateMismatch && mismatchRefetched) setMismatchRefetched(false);
+  const mismatchFailed = fundingStateMismatch && mismatchRefetched;
+  useEffect(() => {
+    if (!fundingStateMismatch || mismatchRefetched) return;
+    // 마운트 재조회가 이미 날아가는 중이면 취소하고 다시 보내지 않고 그 응답을 기다린다
+    const options = { cancelRefetch: false };
+    void Promise.all([refetchFundings(options), refetchNoFunding(options)]).finally(() =>
+      setMismatchRefetched(true),
+    );
+  }, [fundingStateMismatch, mismatchRefetched, refetchFundings, refetchNoFunding]);
   const fundingsFailed = fundingsQuery.isError && !fundingCards;
   const noFundingFailed = hasNoFunding && noFundingQuery.isError && !noFundingQuery.data;
-  // 프로필(닉네임)은 펀딩 카드 문구에만 쓰여, 카드가 있을 때만 실패를 화면에 드러낸다
   const profileFailed = !!fundingCards?.length && profileQuery.isError && !profile;
-  // 첫 화면의 가장 큰 사진(첫 카드 또는 첫 추천 위시)만 받은 뒤 스켈레톤을 내린다.
-  // 참여자 프로필·옆 카드까지 기다리면 LCP가 그만큼 늦어진다 (Lighthouse MSW 빌드 측정)
   const leadImageUrl =
     fundingCards?.[0]?.productImageUrl ?? noFundingQuery.data?.wishes.content[0]?.productImageUrl;
   const imagesReady = useImagesReady(
@@ -103,6 +116,16 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
     );
   }
 
+  if (mismatchFailed) {
+    return (
+      <HomeLoadError
+        message="홈 정보를 불러오지 못했어요"
+        onRetry={() => Promise.all([refetchFundings(), refetchNoFunding()])}
+        isRetrying={fundingsQuery.isFetching || noFundingQuery.isFetching}
+      />
+    );
+  }
+
   // 결과 화면에 로딩 상태가 끼지 않도록 데이터를 받아 둔 뒤 이동한다 (실패 시 결과 화면의 재시도 UI에 맡긴다)
   // 모션 줄이기 설정에서는 탭 즉시 호출돼 받는 동안의 연타를 막아야 한다 — 이동하면 언마운트되므로 풀지 않는다
   const openReveal = async (fundingId: number) => {
@@ -133,16 +156,21 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
     // 마감된 카드 응답엔 마감일이 없어 정렬은 서버에 맡기고 받은 순서 그대로 보여준다
     const cards = fundingCards.map(card => {
       const data = toFundingCardData(card, getDisplayName(profile));
+      // 받는 사람의 서프라이즈 인증 카드에 surpriseStage가 함께 와도 주최자용 선물 준비 화면으로 가지 않게 먼저 본다
+      if (data.type === "verify") {
+        const check = {
+          fundingId: card.fundingId,
+          productName: card.productName,
+          isSurprise: card.fundingType === "SURPRISE",
+        };
+        return { ...data, onClick: () => setPurchaseCheck(check) };
+      }
       // 서프라이즈는 팡 열기(결과 화면) 대신 선물 준비 화면으로 간다. 확인 대기가 남았으면 아래 입금 확인 시트를 먼저 연다
       if (isClosedSurprise(card) && data.type !== "notification") {
         return { ...data, onClick: () => router.push(`/funding/${card.fundingId}/surprise-gift`) };
       }
       if (card.fundingType === "SURPRISE" && data.type === "earlyComplete") {
         return { ...data, onClick: () => setSendNowFundingId(card.fundingId) };
-      }
-      if (data.type === "verify") {
-        const check = { fundingId: card.fundingId, productName: card.productName };
-        return { ...data, onClick: () => setPurchaseCheck(check) };
       }
       if (data.type === "default") {
         return { ...data, onClick: () => router.push(`/funding/${card.fundingId}`) };
@@ -154,7 +182,6 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
         setSheetFundingId(card.fundingId);
         setIsSheetOpen(true);
       };
-      // 시트가 떠 있는 동안 해당 카드의 흔들림 루프를 멈춘다 (닫히면 재개)
       const fxPaused = isSheetOpen && sheetFundingId === card.fundingId;
       return { ...data, fxPaused, onClick: openCardSheet };
     });
@@ -192,6 +219,7 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
           <GiftPurchaseCheckDialog
             fundingId={purchaseCheck.fundingId}
             productName={purchaseCheck.productName}
+            isSurprise={purchaseCheck.isSurprise}
             onClose={() => setPurchaseCheck(null)}
           />
         )}
@@ -200,7 +228,9 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
   }
 
   const noFunding = noFundingQuery.data;
-  if (!noFunding || !imagesReady) return <HomeFundingTabSkeleton />;
+  if (!noFunding || !imagesReady || noFunding.state === "HAS_FUNDING") {
+    return <HomeFundingTabSkeleton />;
+  }
   if (noFunding.state === "EMPTY") return <HomeEmptyView onAddWish={onAddWish} banner={banner} />;
   return (
     <HomeWishRecommendation

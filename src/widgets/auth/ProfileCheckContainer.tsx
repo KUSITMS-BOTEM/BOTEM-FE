@@ -22,8 +22,6 @@ import { useLogoutMutation } from "@/hooks/mutations/auth/useLogoutMutation";
 import { useUploadProfileImageMutation } from "@/hooks/mutations/user/useUploadProfileImageMutation";
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
 import { usePageExit } from "@/hooks/usePageExit";
-import { queryClient } from "@/lib/queryClient";
-import { useAuthStore } from "@/store/authStore";
 import { useErrorDialogStore } from "@/store/errorDialogStore";
 import type { MyProfile } from "@/types/user/profile";
 import { getSignupFlow, setSignupFlow } from "@/utils/auth/signupFlowStorage";
@@ -89,14 +87,9 @@ export default function ProfileCheckContainer() {
     setIsLeaving(true);
     logout(undefined, {
       onError: () => setIsLeaving(false),
-      // 로그아웃이 실패하면 화면을 그대로 두고, 성공한 뒤에만 빠져나간다
-      onSuccess: () =>
-        exitPage("slide", () => {
-          useAuthStore.getState().markSignedOut();
-          queryClient.removeQueries({ queryKey: ["users", "me"] });
-          queryClient.removeQueries({ queryKey: ["friends"] });
-          router.replace("/");
-        }),
+      // 로그아웃이 실패하면 화면을 그대로 두고, 성공한 뒤에만 빠져나간다.
+      // 랜딩 새로고침은 훅이 시작하고, 새 문서가 올 때까지 화면을 밀어낸다
+      onSuccess: () => exitPage("slide", () => {}, { recover: false }),
     });
   };
 

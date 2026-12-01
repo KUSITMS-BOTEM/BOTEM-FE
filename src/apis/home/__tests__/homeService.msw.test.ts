@@ -63,12 +63,13 @@ describe("homeHandlers", () => {
     }
   });
 
-  it("펀딩이 있으면 GET /api/home/no-funding은 409와 HOME_001을 반환한다", async () => {
+  it("펀딩이 있으면 GET /api/home/no-funding은 200과 state HAS_FUNDING, 빈 위시를 반환한다", async () => {
     const response = await fetch("http://localhost/api/home/no-funding");
     const body = await response.json();
 
-    expect(response.status).toBe(409);
-    expect(body.success).toBe(false);
-    expect(body.error.code).toBe("HOME_001");
+    expect(response.status).toBe(200);
+    expect(body.data.state).toBe("HAS_FUNDING");
+    expect(body.data.birthdayDday).toBeNull();
+    expect(body.data.wishes.content).toEqual([]);
   });
 });
