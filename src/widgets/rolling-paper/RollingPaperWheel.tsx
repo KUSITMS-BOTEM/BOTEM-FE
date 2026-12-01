@@ -121,6 +121,8 @@ export default function RollingPaperWheel({ letters, voices = [] }: RollingPaper
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") {
+      // 재생 버튼에 포커스가 있으면 플레이어가 inert가 되며 포커스가 사라져, 먼저 휠로 옮긴다
+      event.currentTarget.focus();
       collapse();
       return;
     }

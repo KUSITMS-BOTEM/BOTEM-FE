@@ -151,7 +151,8 @@ export default function BottomSheet({
                 </div>
                 <div className="relative flex w-full shrink-0 flex-col items-start">
                   {toast && (
-                    <div className="absolute inset-x-0 bottom-full flex justify-center px-5 pb-3">
+                    // 토스트가 숨은 동안에도 live region을 위해 마운트돼 있어, 빈 래퍼가 아래 본문 탭을 가로채지 않게 한다
+                    <div className="pointer-events-none absolute inset-x-0 bottom-full flex justify-center px-5 pb-3 *:pointer-events-auto">
                       {toast}
                     </div>
                   )}
