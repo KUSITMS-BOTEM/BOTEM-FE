@@ -8,6 +8,7 @@ import { useCloseFundingMutation } from "@/hooks/mutations/funding/useCloseFundi
 import { closedFundingsQueryKey } from "@/hooks/queries/funding/useClosedFundingsQuery";
 import { fundingManagementQueryKey } from "@/hooks/queries/funding/useFundingManagementQuery";
 import { homeQueryKey } from "@/hooks/queries/home/useHomeFundingsQuery";
+import { recommendedProductsQueryKey } from "@/hooks/queries/recommended-product/useRecommendedProductsQuery";
 import { wishesQueryKey } from "@/hooks/queries/wish/useWishesQuery";
 
 vi.mock("@/apis/funding/fundingService", () => ({
@@ -46,7 +47,7 @@ describe("useCloseFundingMutation", () => {
     expect(vi.mocked(fundingService.closeFunding).mock.calls[0][0]).toBe(7);
   });
 
-  it("성공하면 그 펀딩의 관리(상세)·홈·보관함·위시 캐시를 무효화한다", async () => {
+  it("성공하면 그 펀딩의 관리(상세)·홈·보관함·위시·추천 상품 캐시를 무효화한다", async () => {
     vi.mocked(fundingService.closeFunding).mockResolvedValue(closeResponse);
     const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
     const { result } = renderHook(() => useCloseFundingMutation(), { wrapper: createWrapper() });
@@ -58,6 +59,7 @@ describe("useCloseFundingMutation", () => {
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: homeQueryKey });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: closedFundingsQueryKey });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: wishesQueryKey });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: recommendedProductsQueryKey });
   });
 
   it("종료(CANCELLED) 응답이면 사라진 펀딩의 관리 캐시는 무효화하지 않는다", async () => {

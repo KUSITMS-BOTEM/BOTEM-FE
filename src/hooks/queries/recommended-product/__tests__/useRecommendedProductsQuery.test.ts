@@ -84,6 +84,21 @@ describe("useRecommendedProductsQuery", () => {
     expect(result.current.hasNextPage).toBe(false);
   });
 
+  it("받은 지 60초 안에 다시 마운트하면 재요청하지 않는다", async () => {
+    vi.mocked(recommendedProductService.getRecommendedProducts)
+      .mockClear()
+      .mockResolvedValue(createPage(mockRecommendedProducts));
+    const wrapper = createWrapper();
+    const first = renderHook(() => useRecommendedProductsQuery(), { wrapper });
+    await waitFor(() => expect(first.result.current.isSuccess).toBe(true));
+    first.unmount();
+
+    const second = renderHook(() => useRecommendedProductsQuery(), { wrapper });
+
+    expect(second.result.current.isFetching).toBe(false);
+    expect(recommendedProductService.getRecommendedProducts).toHaveBeenCalledTimes(1);
+  });
+
   it("recommendedProductService.getRecommendedProducts가 실패하면 isError가 true가 되고 error가 반영된다", async () => {
     const error = new Error("추천 상품 조회 실패");
     vi.mocked(recommendedProductService.getRecommendedProducts).mockRejectedValue(error);
