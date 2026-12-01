@@ -11,7 +11,7 @@ import ProgressBar from "@/components/ProgressBar";
 import IconLock from "@/assets/icons/icon-lock.svg?react";
 
 export type FundingCardType =
-  "default" | "notification" | "complete" | "earlyComplete" | "open" | "verify";
+  "default" | "notification" | "complete" | "earlyComplete" | "open" | "verify" | "surpriseReveal";
 
 const FX_LABEL: Partial<Record<FundingCardType, (pendingCount: number) => string>> = {
   notification: count => `확인 대기 ${count}건을 확인하면 열어볼 수 있어요`,
@@ -19,9 +19,13 @@ const FX_LABEL: Partial<Record<FundingCardType, (pendingCount: number) => string
   earlyComplete: () => "마감일이 아직 안지났지만 지금 펑! 열까요?",
   open: () => "기간이 만료되었어요.",
   verify: () => "선물 인증하러가기",
+  surpriseReveal: () => "열어보기",
 };
 
-const VERIFY_TOOLTIP = "선물을 구매했나요?";
+const TOOLTIP: Partial<Record<FundingCardType, string>> = {
+  verify: "선물을 구매했나요?",
+  surpriseReveal: "친구들이 몰래 준비한 선물이 있어요",
+};
 
 export type FundingCardProps = {
   type?: FundingCardType;
@@ -76,10 +80,11 @@ export default function FundingCard({
   const reduceMotion = useReducedMotion();
   const [fxPhase, setFxPhase] = useState<FundingCardFxPhase>("idle");
   const fxAnimate = animate && !reduceMotion;
+  const tooltip = TOOLTIP[type];
 
   const handleClick = () => {
-    // 이미 펑 공개를 마친 카드라 눌림·폭발 연출 없이 바로 구매 확인으로 넘어간다
-    if (type === "verify" || !fxLabel || !fxAnimate) return onClick?.();
+    // 말풍선 카드는 이미 공개된 선물이라 눌림·폭발 연출 없이 바로 다음 화면으로 넘어간다
+    if (tooltip || !fxLabel || !fxAnimate) return onClick?.();
     if (fxPhase !== "idle") return;
     if (type === "complete" || type === "earlyComplete") return setFxPhase("burst");
     if (type === "open") return setFxPhase("press");
@@ -186,7 +191,7 @@ export default function FundingCard({
           labelId={fxLabelId}
           phase={fxPhase}
           animate={fxAnimate && !(fxPaused && fxPhase === "idle")}
-          tooltip={type === "verify" ? VERIFY_TOOLTIP : undefined}
+          tooltip={tooltip}
           onPressEnd={() => setFxPhase("idle")}
           onBurstEnd={() => onClick?.()}>
           {card}
@@ -199,11 +204,7 @@ export default function FundingCard({
           type="button"
           aria-labelledby={titleId}
           aria-describedby={
-            type === "verify"
-              ? `${fxLabelId}-tooltip ${fxLabelId}`
-              : fxLabel
-                ? fxLabelId
-                : undefined
+            tooltip ? `${fxLabelId}-tooltip ${fxLabelId}` : fxLabel ? fxLabelId : undefined
           }
           onClick={handleClick}
           className="focus-visible:ring-semantic-border-strong absolute inset-0 cursor-pointer rounded-3xl focus-visible:ring-2 focus-visible:outline-none"
