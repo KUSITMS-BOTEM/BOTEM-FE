@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 
+import dynamic from "next/dynamic";
+
 import BottomCTA from "@/components/BottomCTA";
 import Button from "@/components/Button";
 import Dialog from "@/components/Dialog";
 import Header from "@/components/Header";
+import MountOnOpen from "@/components/MountOnOpen";
 import PageExitMotion from "@/components/effects/PageExitMotion";
 import ProfileBox from "@/components/ProfileBox";
 import ToastMessage from "@/components/ToastMessage";
@@ -23,26 +26,39 @@ import type { FundingDetailResponse } from "@/types/funding/fundingDetail";
 import type { OwnerFundingDetailResponse } from "@/types/funding/ownerFundingDetail";
 import { getClosedLabel } from "@/utils/funding/fundingProgress";
 import { formatSurpriseTitle, toOwnerFundingView } from "@/utils/funding/toOwnerFundingView";
-import BotemEditFlow from "@/widgets/funding/BotemEditFlow";
-import BotemEditSheet from "@/widgets/funding/BotemEditSheet";
-import BotemPopup, { type BotemPopupFriend } from "@/widgets/funding/BotemPopup";
+import type { BotemPopupFriend } from "@/widgets/funding/BotemPopup";
 import { useContributionFlow } from "@/widgets/funding/useContributionFlow";
 import { useMyBotem } from "@/widgets/funding/useMyBotem";
-import MyBotemSheet from "@/widgets/funding/MyBotemSheet";
-import DepositConfirmSheet from "@/widgets/funding/DepositConfirmSheet";
-import FundingContributeSheet from "@/widgets/funding/FundingContributeSheet";
 import FundingMessage from "@/widgets/funding/FundingMessage";
-import FundingMoreFlow from "@/widgets/funding/FundingMoreFlow";
 import FundingPasswordSheet from "@/widgets/funding/FundingPasswordSheet";
 import FundingProgressCard from "@/widgets/funding/FundingProgressCard";
 import FundingTransferGuideSheet from "@/widgets/funding/FundingTransferGuideSheet";
-import ThankCardSheet from "@/widgets/funding/ThankCardSheet";
-import LetterWriteSheet from "@/widgets/letter-paper/LetterWriteSheet";
-import RollingPaperContainer from "@/widgets/rolling-paper/RollingPaperContainer";
 import IconShare from "@/assets/icons/icon-share.svg?react";
 import IconDotVertical from "@/assets/icons/icon-dotvertical.svg?react";
 import IconLeft from "@/assets/icons/icon-left.svg?react";
 import ProfilePink from "@/assets/icons/multicolor/profile-pink.svg?react";
+
+// 첫 화면에서 닫혀 있는 시트는 초기 번들에서 뺀다. 송금 안내·비밀번호 시트는 코드를 받지 못하면
+// 작성한 편지나 접수한 보탬의 계좌 안내를 잃을 수 있어 함께 싣는다
+const BotemEditFlow = dynamic(() => import("@/widgets/funding/BotemEditFlow"), { ssr: false });
+const BotemEditSheet = dynamic(() => import("@/widgets/funding/BotemEditSheet"), { ssr: false });
+const BotemPopup = dynamic(() => import("@/widgets/funding/BotemPopup"), { ssr: false });
+const MyBotemSheet = dynamic(() => import("@/widgets/funding/MyBotemSheet"), { ssr: false });
+const DepositConfirmSheet = dynamic(() => import("@/widgets/funding/DepositConfirmSheet"), {
+  ssr: false,
+});
+const FundingContributeSheet = dynamic(() => import("@/widgets/funding/FundingContributeSheet"), {
+  ssr: false,
+});
+const FundingMoreFlow = dynamic(() => import("@/widgets/funding/FundingMoreFlow"), { ssr: false });
+const ThankCardSheet = dynamic(() => import("@/widgets/funding/ThankCardSheet"), { ssr: false });
+const LetterWriteSheet = dynamic(() => import("@/widgets/letter-paper/LetterWriteSheet"), {
+  ssr: false,
+});
+const RollingPaperContainer = dynamic(
+  () => import("@/widgets/rolling-paper/RollingPaperContainer"),
+  { ssr: false },
+);
 
 type FundingDetailViewBaseProps = {
   fundingId: string;
@@ -341,12 +357,14 @@ export default function FundingDetailView({
           </BottomCTA>
         )}
         {showRollingPaperCta && (
-          <RollingPaperContainer
-            fundingId={Number(fundingId)}
-            open={isRollingPaperOpen}
-            showGiftCta={false}
-            onClose={() => setIsRollingPaperOpen(false)}
-          />
+          <MountOnOpen open={isRollingPaperOpen}>
+            <RollingPaperContainer
+              fundingId={Number(fundingId)}
+              open={isRollingPaperOpen}
+              showGiftCta={false}
+              onClose={() => setIsRollingPaperOpen(false)}
+            />
+          </MountOnOpen>
         )}
         {showBottomCta && (
           <BottomCTA>
@@ -390,29 +408,31 @@ export default function FundingDetailView({
           </BottomCTA>
         )}
         {/* 일치하는 보탬이 있을 때만 확인 완료로 본다. 없으면 시트를 닫지 않고 안내해 재입력하게 한다 */}
-        <BotemEditSheet
-          open={isGuestFindOpen}
-          isPending={isGuestFinding || accessGuest.isPending}
-          errorMessage={guestFindError}
-          onClose={() => {
-            accessGuest.reset();
-            setIsGuestFindOpen(false);
-          }}
-          onSubmit={(name, password) => {
-            setIsGuestFinding(true);
-            accessGuest.mutate(
-              { participantName: name, guestPassword: password },
-              {
-                onSuccess: () => {
-                  useGuestBotemStore.getState().setIdentity(shareKey, name, password);
-                  setIsGuestFindOpen(false);
-                  setIsPopupOpen(true);
+        <MountOnOpen open={isGuestFindOpen}>
+          <BotemEditSheet
+            open={isGuestFindOpen}
+            isPending={isGuestFinding || accessGuest.isPending}
+            errorMessage={guestFindError}
+            onClose={() => {
+              accessGuest.reset();
+              setIsGuestFindOpen(false);
+            }}
+            onSubmit={(name, password) => {
+              setIsGuestFinding(true);
+              accessGuest.mutate(
+                { participantName: name, guestPassword: password },
+                {
+                  onSuccess: () => {
+                    useGuestBotemStore.getState().setIdentity(shareKey, name, password);
+                    setIsGuestFindOpen(false);
+                    setIsPopupOpen(true);
+                  },
+                  onError: () => setIsGuestFinding(false),
                 },
-                onError: () => setIsGuestFinding(false),
-              },
-            );
-          }}
-        />
+              );
+            }}
+          />
+        </MountOnOpen>
         {/* 확인 시트 밖(수정 진입)에서 본인 확인이 실패했을 때 안내한다 */}
         {!isGuestFindOpen && guestFindError && (
           <Dialog kind="alert" open title={guestFindError} onConfirm={accessGuest.reset} />
@@ -445,59 +465,63 @@ export default function FundingDetailView({
           }}
         />
         {isGuest ? (
-          <MyBotemSheet
-            open={isPopupOpen && hasConfirmedMyBotem}
-            unconfirmedCount={myUnconfirmedCount}
-            friends={myBotemFriends}
-            ownerName={funding.hostName}
-            isClosed={isClosed}
-            onClose={closePopup}
-            onEditClick={() => {
-              closePopup();
-              if (isMember) {
-                setIsEditOpen(true);
-                return;
-              }
-              // 비회원은 수정 전에 이름·비밀번호로 내 보탬(과 접근 토큰)을 먼저 받아 온다
-              const { name, password } = useGuestBotemStore.getState();
-              accessGuest.mutate(
-                { participantName: name ?? "", guestPassword: password ?? "" },
-                { onSuccess: () => setIsEditOpen(true) },
-              );
-            }}
-          />
+          <MountOnOpen open={isPopupOpen && hasConfirmedMyBotem}>
+            <MyBotemSheet
+              open={isPopupOpen && hasConfirmedMyBotem}
+              unconfirmedCount={myUnconfirmedCount}
+              friends={myBotemFriends}
+              ownerName={funding.hostName}
+              isClosed={isClosed}
+              onClose={closePopup}
+              onEditClick={() => {
+                closePopup();
+                if (isMember) {
+                  setIsEditOpen(true);
+                  return;
+                }
+                // 비회원은 수정 전에 이름·비밀번호로 내 보탬(과 접근 토큰)을 먼저 받아 온다
+                const { name, password } = useGuestBotemStore.getState();
+                accessGuest.mutate(
+                  { participantName: name ?? "", guestPassword: password ?? "" },
+                  { onSuccess: () => setIsEditOpen(true) },
+                );
+              }}
+            />
+          </MountOnOpen>
         ) : (
-          <BotemPopup
-            open={isPopupOpen}
-            hasMyBotem={hasConfirmedMyBotem}
-            isCheckingMyBotem={isCheckingMyBotem}
-            unconfirmedCount={unconfirmedCount}
-            friends={funding.friends}
-            ownerName={funding.hostName}
-            isClosed={isClosed}
-            isHost={isSurprise}
-            isOwner={isOwner}
-            messageCount={funding.messageCount}
-            onClose={closePopup}
-            // 팝업은 닫지 않는다 — 나중에 showModal된 다이얼로그가 top layer에서 위에 쌓인다
-            onUnconfirmedClick={confirmsDeposits ? () => setIsDepositOpen(true) : noop}
-            onEditClick={() => {
-              closePopup();
-              setIsEditOpen(true);
-            }}
-            onMessageClick={() => {
-              closePopup();
-              startMessage();
-            }}
-            onContributeClick={() => {
-              closePopup();
-              startContribute();
-            }}
-            onThankCardClick={friend => {
-              closePopup();
-              setThankCardFriend(friend);
-            }}
-          />
+          <MountOnOpen open={isPopupOpen}>
+            <BotemPopup
+              open={isPopupOpen}
+              hasMyBotem={hasConfirmedMyBotem}
+              isCheckingMyBotem={isCheckingMyBotem}
+              unconfirmedCount={unconfirmedCount}
+              friends={funding.friends}
+              ownerName={funding.hostName}
+              isClosed={isClosed}
+              isHost={isSurprise}
+              isOwner={isOwner}
+              messageCount={funding.messageCount}
+              onClose={closePopup}
+              // 팝업은 닫지 않는다 — 나중에 showModal된 다이얼로그가 top layer에서 위에 쌓인다
+              onUnconfirmedClick={confirmsDeposits ? () => setIsDepositOpen(true) : noop}
+              onEditClick={() => {
+                closePopup();
+                setIsEditOpen(true);
+              }}
+              onMessageClick={() => {
+                closePopup();
+                startMessage();
+              }}
+              onContributeClick={() => {
+                closePopup();
+                startContribute();
+              }}
+              onThankCardClick={friend => {
+                closePopup();
+                setThankCardFriend(friend);
+              }}
+            />
+          </MountOnOpen>
         )}
         {/* 닫으면 언마운트돼 다음 친구에게는 빈 카드로 다시 시작한다 */}
         {isOwner && thankCardFriend?.thankCardContributionId !== undefined && (
@@ -515,55 +539,63 @@ export default function FundingDetailView({
           />
         )}
         {/* 처리 뒤 관리 상세가 다시 조회돼 owner의 확인 대기 건수·알림 점이 함께 갱신된다 */}
-        <DepositConfirmSheet
-          open={isDepositOpen}
-          fundingId={Number(fundingId)}
-          onClose={() => setIsDepositOpen(false)}
-        />
-        {confirmsDeposits && (
-          <FundingMoreFlow
-            open={isMoreOpen}
+        <MountOnOpen open={isDepositOpen}>
+          <DepositConfirmSheet
+            open={isDepositOpen}
             fundingId={Number(fundingId)}
-            shareKey={shareKey}
-            extended={funding.extended}
-            actions={funding.actions}
-            shareCard={{
-              cardTitle: funding.title,
-              wish: {
-                id: 0,
-                productName: funding.productName,
-                productImageUrl: funding.productImageUrl,
-                price: funding.targetAmount,
-              },
-              info: { targetAmount: String(funding.targetAmount), deadline: funding.deadline },
-              progress: funding.progress,
-            }}
-            onClose={() => setIsMoreOpen(false)}
+            onClose={() => setIsDepositOpen(false)}
           />
+        </MountOnOpen>
+        {confirmsDeposits && (
+          <MountOnOpen open={isMoreOpen}>
+            <FundingMoreFlow
+              open={isMoreOpen}
+              fundingId={Number(fundingId)}
+              shareKey={shareKey}
+              extended={funding.extended}
+              actions={funding.actions}
+              shareCard={{
+                cardTitle: funding.title,
+                wish: {
+                  id: 0,
+                  productName: funding.productName,
+                  productImageUrl: funding.productImageUrl,
+                  price: funding.targetAmount,
+                },
+                info: { targetAmount: String(funding.targetAmount), deadline: funding.deadline },
+                progress: funding.progress,
+              }}
+              onClose={() => setIsMoreOpen(false)}
+            />
+          </MountOnOpen>
         )}
-        <BotemEditFlow
-          open={isEditOpen}
-          recipientName={funding.hostName}
-          shareKey={shareKey}
-          contribution={
-            (isMember ? myContributions.data?.contributions[0] : accessGuest.data) ?? undefined
-          }
-          skipIdentity={hasConfirmedMyBotem}
-          isLoggedIn={isMember}
-          memberName={memberName}
-          onClose={() => setIsEditOpen(false)}
-        />
+        <MountOnOpen open={isEditOpen}>
+          <BotemEditFlow
+            open={isEditOpen}
+            recipientName={funding.hostName}
+            shareKey={shareKey}
+            contribution={
+              (isMember ? myContributions.data?.contributions[0] : accessGuest.data) ?? undefined
+            }
+            skipIdentity={hasConfirmedMyBotem}
+            isLoggedIn={isMember}
+            memberName={memberName}
+            onClose={() => setIsEditOpen(false)}
+          />
+        </MountOnOpen>
         {/* 앞 단계 시트는 열어 둔 채 위에 다음 시트를 띄워(금액 → 편지 → 비밀번호), 이전을 누르면 직전 시트로 돌아온다 */}
-        <FundingContributeSheet
-          key={`contribute-${flowKey}`}
-          open={isContributeOpen}
-          hostName={funding.hostName}
-          maxAmount={funding.remainingAmount}
-          recommendedAmount={funding.recommendedAmount}
-          onClose={() => setIsContributeOpen(false)}
-          onExit={requestExit}
-          onNext={requestAmountConfirm}
-        />
+        <MountOnOpen open={isContributeOpen}>
+          <FundingContributeSheet
+            key={`contribute-${flowKey}`}
+            open={isContributeOpen}
+            hostName={funding.hostName}
+            maxAmount={funding.remainingAmount}
+            recommendedAmount={funding.recommendedAmount}
+            onClose={() => setIsContributeOpen(false)}
+            onExit={requestExit}
+            onNext={requestAmountConfirm}
+          />
+        </MountOnOpen>
         <Dialog
           kind="confirm"
           open={isAmountConfirmOpen}
@@ -573,22 +605,24 @@ export default function FundingDetailView({
           onCancel={cancelAmountConfirm}
           onConfirm={confirmAmount}
         />
-        <LetterWriteSheet
-          key={`letter-${flowKey}`}
-          open={isLetterOpen}
-          recipientName={funding.hostName}
-          isLoggedIn={isMember}
-          memberName={memberName}
-          onClose={() => setIsLetterOpen(false)}
-          onExit={requestExit}
-          isNextPending={isSubmitting}
-          onNext={values => {
-            setLetter(values);
-            // 회원은 비밀번호를 정하지 않으므로 바로 제출한다
-            if (!isMember) setIsPasswordOpen(true);
-            else submitContribution();
-          }}
-        />
+        <MountOnOpen open={isLetterOpen}>
+          <LetterWriteSheet
+            key={`letter-${flowKey}`}
+            open={isLetterOpen}
+            recipientName={funding.hostName}
+            isLoggedIn={isMember}
+            memberName={memberName}
+            onClose={() => setIsLetterOpen(false)}
+            onExit={requestExit}
+            isNextPending={isSubmitting}
+            onNext={values => {
+              setLetter(values);
+              // 회원은 비밀번호를 정하지 않으므로 바로 제출한다
+              if (!isMember) setIsPasswordOpen(true);
+              else submitContribution();
+            }}
+          />
+        </MountOnOpen>
         {/* replace라 완료 뒤 뒤로가기로 보태기 플로우에 돌아오지 않는다 */}
         {/* 참여가 이미 서버에 저장돼 이전 시트로 돌아가 금액을 바꾸면 중복 참여로 막히므로, 이전은 종료 확인으로만 받는다 */}
         {submitted && (
