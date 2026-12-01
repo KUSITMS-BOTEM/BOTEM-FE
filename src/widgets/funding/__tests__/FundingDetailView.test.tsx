@@ -23,7 +23,9 @@ import type { OwnerFundingDetailResponse } from "@/types/funding/ownerFundingDet
 import FundingDetailView from "@/widgets/funding/FundingDetailView";
 
 const replaceMock = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: replaceMock }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: replaceMock, prefetch: vi.fn() }),
+}));
 
 // 로그인 뮤테이션은 QueryClient가 필요하므로 대체하고, 카카오 로그인 요청은 호출 인자만 확인한다
 const kakaoLoginMock = vi.fn();

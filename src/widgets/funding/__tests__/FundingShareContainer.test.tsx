@@ -8,7 +8,9 @@ import FundingShareContainer from "@/widgets/funding/FundingShareContainer";
 
 const push = vi.hoisted(() => vi.fn());
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: vi.fn(), push, prefetch: vi.fn() }),
+}));
 vi.mock("@/hooks/mutations/auth/useKakaoLoginUriMutation", () => ({
   useKakaoLoginUriMutation: () => ({ mutate: vi.fn() }),
 }));
