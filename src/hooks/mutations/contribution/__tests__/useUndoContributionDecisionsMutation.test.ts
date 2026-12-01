@@ -136,6 +136,27 @@ describe("useUndoContributionDecisionsMutation", () => {
     expect(cached(queryClient)?.pendingContributionCount).toBe(0);
   });
 
+  it("진행 중인 재조회를 취소해, 늦게 도착한 이전 목록이 되살린 항목을 지우지 않는다", async () => {
+    vi.mocked(contributionService.undoContributionDecisions).mockReturnValue(new Promise(() => {}));
+    const { wrapper, queryClient } = setup();
+    seed(queryClient, []);
+    let arrive!: (data: PendingContributionListResponse) => void;
+    const staleFetch = queryClient
+      .fetchQuery({
+        queryKey: pendingContributionsQueryKey(5),
+        queryFn: () => new Promise<PendingContributionListResponse>(resolve => (arrive = resolve)),
+      })
+      .catch(() => {});
+    const { result } = renderHook(() => useUndoContributionDecisionsMutation(), { wrapper });
+
+    result.current.mutate(variables);
+    await waitFor(() => expect(cachedIds(queryClient)).toEqual([31]));
+    arrive({ pendingContributionCount: 0, contributions: [] });
+    await staleFetch;
+
+    expect(cachedIds(queryClient)).toEqual([31]);
+  });
+
   it("조회한 적 없는 목록은 새로 만들지 않는다", async () => {
     vi.mocked(contributionService.undoContributionDecisions).mockResolvedValue(response);
     const { wrapper, queryClient } = setup();

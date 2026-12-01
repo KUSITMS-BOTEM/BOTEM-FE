@@ -510,6 +510,16 @@ describe("DepositConfirmSheet 처리와 토스트", () => {
 });
 
 describe("DepositConfirmSheet 실행 취소", () => {
+  // 느린 환경에서 누르기 전에 토스트가 닫히지 않도록 토스트 타이머(2.5초)만 멈춘다
+  beforeEach(() => {
+    const realSetTimeout = globalThis.setTimeout;
+    const spy = vi
+      .spyOn(globalThis, "setTimeout")
+      .mockImplementation(((handler: () => void, ms?: number) =>
+        ms === 2500 ? 0 : realSetTimeout(handler, ms)) as unknown as typeof setTimeout);
+    return () => spy.mockRestore();
+  });
+
   // 응답을 release()까지 붙잡은 뒤 기본 핸들러로 넘긴다
   const hold = (path: "decisions" | "decisions/undo") => {
     let release!: () => void;
