@@ -172,14 +172,22 @@ beforeEach(() => {
 });
 
 describe("HomeFundingTab", () => {
-  it("펀딩 카드가 있으면 카드 캐러셀을 보여주고 펀딩 없는 홈은 요청하지 않는다", () => {
+  it("펀딩 카드가 있으면 카드 캐러셀을 보여준다", () => {
     mockQueries({ data: fundingList([fundingCard]) });
 
     renderTab();
 
     expect(screen.getByText("작은 보탬들이 차곡차곡 쌓이고 있어요")).toBeInTheDocument();
     expect(screen.getByText("지유님의 펀딩")).toBeInTheDocument();
-    expect(useHomeNoFundingQuery).toHaveBeenCalledWith({ enabled: false });
+  });
+
+  it("펀딩 카드가 있으면 함께 보낸 펀딩 없는 홈 조회가 실패(HOME_001)해도 에러 화면을 띄우지 않는다", () => {
+    mockQueries({ data: fundingList([fundingCard]) }, { isError: true });
+
+    renderTab();
+
+    expect(screen.getByText("지유님의 펀딩")).toBeInTheDocument();
+    expect(screen.queryByText("홈 정보를 불러오지 못했어요")).not.toBeInTheDocument();
   });
 
   it("서버가 내려준 순서 그대로 카드를 보여준다", async () => {
@@ -217,7 +225,6 @@ describe("HomeFundingTab", () => {
 
     renderTab();
 
-    expect(useHomeNoFundingQuery).toHaveBeenCalledWith({ enabled: true });
     expect(screen.getByText("지유님, 펀딩 열어볼까요?")).toBeInTheDocument();
     expect(screen.getByText("다이슨 에어랩")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "펀딩 열기" })).toBeInTheDocument();

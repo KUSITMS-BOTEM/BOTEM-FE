@@ -33,18 +33,10 @@ beforeEach(() => {
 });
 
 describe("useHomeNoFundingQuery", () => {
-  it("enabled가 false면 homeService.getNoFunding을 호출하지 않는다", () => {
-    renderHook(() => useHomeNoFundingQuery({ enabled: false }), { wrapper: createWrapper() });
-
-    expect(homeService.getNoFunding).not.toHaveBeenCalled();
-  });
-
-  it("enabled가 true면 homeService.getNoFunding을 호출하고 반환 데이터를 돌려준다", async () => {
+  it("펀딩 목록 응답을 기다리지 않고 바로 homeService.getNoFunding을 호출해 데이터를 돌려준다", async () => {
     vi.mocked(homeService.getNoFunding).mockResolvedValue(mockNoFunding);
 
-    const { result } = renderHook(() => useHomeNoFundingQuery({ enabled: true }), {
-      wrapper: createWrapper(),
-    });
+    const { result } = renderHook(() => useHomeNoFundingQuery(), { wrapper: createWrapper() });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(homeService.getNoFunding).toHaveBeenCalledTimes(1);
@@ -54,9 +46,7 @@ describe("useHomeNoFundingQuery", () => {
   it("homeService.getNoFunding이 실패하면 isError가 true가 된다", async () => {
     vi.mocked(homeService.getNoFunding).mockRejectedValue(new Error("conflict"));
 
-    const { result } = renderHook(() => useHomeNoFundingQuery({ enabled: true }), {
-      wrapper: createWrapper(),
-    });
+    const { result } = renderHook(() => useHomeNoFundingQuery(), { wrapper: createWrapper() });
 
     await waitFor(() => expect(result.current.isError).toBe(true));
   });

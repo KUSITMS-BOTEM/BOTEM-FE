@@ -74,7 +74,8 @@ export function showErrorDialogThen(error: Error, onClose: () => void) {
 }
 
 // 인증 만료·재발급 일시 장애·로그아웃 뒤 401은 reissue가 이미 재시도를 마친 결과라 다시 시도하면 지연만 늘어난다 (기본 retry 3회 ≈ 7초)
-const NON_RETRYABLE_CODES = [AUTH_EXPIRED, REISSUE_UNAVAILABLE, SIGNED_OUT];
+// HOME_001(홈에 펀딩이 있음)은 에러가 아닌 분기 신호라 다시 물어도 같은 답이다
+const NON_RETRYABLE_CODES = [AUTH_EXPIRED, REISSUE_UNAVAILABLE, SIGNED_OUT, "HOME_001"];
 
 // 다음 재조회(폴링)가 스스로 복구할 수 있는 장애만 넘긴다. 인증·비즈니스 에러는 값이 있어도 안내해야 한다
 const QUIET_REFETCH_CODES = ["NETWORK_ERROR", "INVALID_RESPONSE"];
