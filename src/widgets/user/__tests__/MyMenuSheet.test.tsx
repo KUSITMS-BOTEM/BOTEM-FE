@@ -13,11 +13,12 @@ import type { PayoutAccountResponse } from "@/types/payout-account/payoutAccount
 import type { MyProfile } from "@/types/user/profile";
 import MyMenuSheet from "@/widgets/user/MyMenuSheet";
 
+// 로그아웃·탈퇴 뒤 이동은 전체 새로고침(location.replace)이다
 const replace = vi.fn();
 const push = vi.fn();
 const logout = vi.fn();
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, push }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/lib/queryClient", () => ({ showGlobalErrorDialog: vi.fn() }));
 vi.mock("@/hooks/mutations/auth/useLogoutMutation");
 vi.mock("@/hooks/queries/funding/useClosedFundingsQuery");
@@ -104,12 +105,14 @@ const renderSheet = (open = true) => render(<MyMenuSheet open={open} onClose={vi
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubGlobal("location", { ...window.location, replace });
   vi.mocked(useLogoutMutation).mockReturnValue({ mutate: logout } as unknown as ReturnType<
     typeof useLogoutMutation
   >);
   mockProfile(PROFILE);
   mockAllSuccess();
 });
+afterEach(() => vi.unstubAllGlobals());
 
 describe("MyMenuSheet", () => {
   it("프로필·친구 수·마감된 펀딩 수·대표 계좌 은행을 보여준다", () => {

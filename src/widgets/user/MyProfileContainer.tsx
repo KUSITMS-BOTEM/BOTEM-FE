@@ -162,7 +162,7 @@ export default function MyProfileContainer() {
                 disabled={isWithdrawing}
                 onClick={() => {
                   setIsWithdrawing(true);
-                  handleWithdrawClick(withdraw, router, () => setIsWithdrawing(false));
+                  handleWithdrawClick(withdraw, () => setIsWithdrawing(false));
                 }}
                 className="text-semantic-text-secondary"
               />

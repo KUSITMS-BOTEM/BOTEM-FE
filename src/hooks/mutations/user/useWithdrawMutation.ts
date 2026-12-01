@@ -1,15 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
 
 import { userService } from "@/apis/user/userService";
-import { queryClient } from "@/lib/queryClient";
-import { useAuthStore } from "@/store/authStore";
+import { clearSignedOutSession } from "@/utils/auth/clearSignedOutSession";
 
 export const useWithdrawMutation = () =>
   useMutation({
     mutationFn: userService.withdraw,
-    onSuccess: () => {
-      useAuthStore.getState().markSignedOut();
-      queryClient.removeQueries({ queryKey: ["users", "me"] });
-      queryClient.removeQueries({ queryKey: ["friends"] });
-    },
+    onSuccess: clearSignedOutSession,
   });

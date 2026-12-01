@@ -6,12 +6,13 @@ import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
 import type { MyProfile } from "@/types/user/profile";
 import MyProfileContainer from "@/widgets/user/MyProfileContainer";
 
+// 로그아웃·탈퇴 뒤 이동은 전체 새로고침(location.replace)이다
 const replace = vi.fn();
 const push = vi.fn();
 const back = vi.fn();
 const withdraw = vi.fn();
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ back, replace, push }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ back, push }) }));
 vi.mock("@/hooks/mutations/user/useWithdrawMutation");
 vi.mock("@/hooks/queries/user/useMyProfileQuery");
 vi.mock("@/hooks/mutations/user/useUpdateMyProfileMutation", () => ({
@@ -52,11 +53,13 @@ beforeAll(() => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubGlobal("location", { ...window.location, replace });
   vi.mocked(useWithdrawMutation).mockReturnValue({ mutate: withdraw } as unknown as ReturnType<
     typeof useWithdrawMutation
   >);
   mockProfile(PROFILE);
 });
+afterEach(() => vi.unstubAllGlobals());
 
 describe("MyProfileContainer", () => {
   it("위시 프로필 링크를 프로토콜 없이 보여주고, 링크 복사 시 전체 URL을 클립보드에 쓴다", async () => {
