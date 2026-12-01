@@ -11,7 +11,8 @@ import type { LetterWriteValues } from "@/widgets/letter-paper/LetterWriteSheet"
 import { useContributionFlow } from "@/widgets/funding/useContributionFlow";
 
 const replace = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
+const prefetch = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, prefetch }) }));
 vi.mock("@/apis/contribution/contributionService", () => ({
   contributionService: {
     createMessageContribution: vi.fn(),
@@ -64,6 +65,26 @@ describe("useContributionFlow", () => {
       password: "1234",
     });
     expect(result.current.isLetterOpen).toBe(true);
+  });
+
+  it("비회원은 비밀번호 시트가 열릴 때 완료 화면을 전부 미리 받는다", () => {
+    const { result } = render();
+
+    act(() => result.current.startMessage());
+    expect(prefetch).not.toHaveBeenCalled();
+    act(() => result.current.setIsPasswordOpen(true));
+
+    expect(prefetch).toHaveBeenCalledWith("/share/share-key-5/complete", { kind: "full" });
+  });
+
+  it("회원은 비밀번호가 없어 편지 시트가 열릴 때 완료 화면을 미리 받는다", () => {
+    const { result } = render(true);
+
+    act(() => result.current.startContribute());
+    expect(prefetch).not.toHaveBeenCalled();
+    act(() => result.current.setIsLetterOpen(true));
+
+    expect(prefetch).toHaveBeenCalledWith("/share/share-key-5/complete", { kind: "full" });
   });
 
   it("금액 보태기를 제출하면 응답 계좌로 송금 안내를 연다", async () => {

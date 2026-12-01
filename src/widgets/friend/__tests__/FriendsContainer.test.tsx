@@ -28,6 +28,7 @@ const friend = (userId: number, name: string, birthdayDday: number | null): Frie
   wishCount: 1,
   fundingInProgress: false,
   surpriseFundingInProgress: false,
+  fundingDeadline: null,
 });
 
 const WISH_PROFILE_URL = "https://botem.me/@wish-key";

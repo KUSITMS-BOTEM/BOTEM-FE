@@ -81,13 +81,17 @@ describe("useFundingManagementQuery 폴링", () => {
     vi.useRealTimers();
   });
 
-  const renderPolling = async (managementState: string) => {
+  const renderPolling = async (
+    managementState: string,
+    { poll = true, deadline = mockManagement.deadline } = {},
+  ) => {
     vi.mocked(fundingService.getFundingManagement).mockResolvedValue({
       ...mockManagement,
       managementState,
+      deadline,
     } as OwnerFundingDetailResponse);
 
-    const { result } = renderHook(() => useFundingManagementQuery(12, { poll: true }), {
+    const { result } = renderHook(() => useFundingManagementQuery(12, { poll }), {
       wrapper: createWrapper(),
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -110,6 +114,39 @@ describe("useFundingManagementQuery 폴링", () => {
     await vi.advanceTimersByTimeAsync(POLL_INTERVAL);
 
     expect(fundingService.getFundingManagement).toHaveBeenCalledTimes(1);
+  });
+
+  describe("마감 시각", () => {
+    const NOW = Date.parse("2026-12-10T12:00:00+09:00");
+
+    beforeEach(() => vi.setSystemTime(NOW));
+
+    it("poll이 없어도 보탤 수 있는 동안이면 마감 1초 뒤 다시 요청한다", async () => {
+      await renderPolling("IN_PROGRESS", { poll: false, deadline: "2026-12-10T12:00:10" });
+
+      // 렌더를 기다리는 동안 시계가 흐르므로 기준 시각으로부터의 절대 시점까지 진행한다
+      await vi.advanceTimersByTimeAsync(NOW + 10_999 - Date.now());
+      expect(fundingService.getFundingManagement).toHaveBeenCalledTimes(1);
+
+      await vi.advanceTimersByTimeAsync(NOW + 11_000 - Date.now());
+      expect(fundingService.getFundingManagement).toHaveBeenCalledTimes(2);
+    });
+
+    it("poll이 켜져 있으면 20초 폴링보다 먼저 오는 마감에 맞춰 다시 요청한다", async () => {
+      await renderPolling("NO_PARTICIPANTS", { deadline: "2026-12-10T12:00:05" });
+
+      await vi.advanceTimersByTimeAsync(6_000);
+
+      expect(fundingService.getFundingManagement).toHaveBeenCalledTimes(2);
+    });
+
+    it("이미 마감 상태면 마감 시각이 남아 있어도 다시 요청하지 않는다", async () => {
+      await renderPolling("CLOSED", { poll: false, deadline: "2026-12-10T12:00:10" });
+
+      await vi.advanceTimersByTimeAsync(POLL_INTERVAL);
+
+      expect(fundingService.getFundingManagement).toHaveBeenCalledTimes(1);
+    });
   });
 });
 

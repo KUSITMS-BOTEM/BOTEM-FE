@@ -9,6 +9,8 @@ export type FriendResponse = {
   fundingInProgress: boolean;
   // 친구가 받는 사람이고 프로필 노출에 동의한 공개 전 서프라이즈가 있음('서프라이즈 펀딩중' 배지)
   surpriseFundingInProgress: boolean;
+  // 진행 중인 생일 펀딩의 마감 시각(여러 개면 가장 빠른 것). 마감에 맞춰 다시 조회할 때만 쓴다
+  fundingDeadline: string | null;
 };
 
 export type FriendListResponse = {

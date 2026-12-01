@@ -63,6 +63,18 @@ describe("useHomeSurpriseRevealsQuery", () => {
     expect(query?.meta).toEqual({ skipGlobalError: true });
   });
 
+  it("전역 기본값이 재시도여도 한 번 실패하면 다시 요청하지 않는다", async () => {
+    queryClient = new QueryClient({ defaultOptions: { queries: { retry: 3, retryDelay: 0 } } });
+    vi.mocked(homeService.getSurpriseReveals).mockRejectedValue(new Error("실패"));
+
+    const { result } = renderHook(() => useHomeSurpriseRevealsQuery(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(homeService.getSurpriseReveals).toHaveBeenCalledTimes(1);
+  });
+
   it("쿼리 키는 홈 접두사 아래에 있어 홈 무효화에 함께 묶인다", () => {
     expect(homeSurpriseRevealsQueryKey).toEqual(["home", "surprise-reveals"]);
   });

@@ -237,6 +237,21 @@ export const MOCK_FUNDING_CARDS = [
   },
 ];
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// 마감된 펀딩(remainingDays null)은 지난 날짜로 둔다. 홈 카드와 관리 상세가 같은 값을 쓴다
+export const toMockDeadline = (remainingDays: number | null) =>
+  remainingDays === null
+    ? "2026-11-10T23:59:59.999999"
+    : `${new Date(Date.now() + remainingDays * DAY_MS).toISOString().slice(0, 10)}T23:59:59.999999`;
+
+type MockFundingCard = (typeof MOCK_FUNDING_CARDS)[number];
+
+// 서프라이즈는 마감 뒤에도 홈 카드가 IN_PROGRESS라 단계로 마감 여부를 본다
+export const isMockFundingCardClosed = (card: MockFundingCard) =>
+  card.cardType === "CLOSED_UNOPENED" ||
+  (card.surpriseStage !== undefined && card.surpriseStage !== "IN_PROGRESS");
+
 const MOCK_HOME_WISHES = MOCK_RECOMMENDED_PRODUCTS.slice(0, 3).map(product => ({
   wishId: product.id,
   productName: product.name,
@@ -259,70 +274,78 @@ const getMockVerifyPendingCards = () =>
         pendingPercentage: 0,
         pendingContributionCount: 0,
         earlyOpenable: false,
-        recipientName: null,
+        recipientName: card.recipientName ?? null,
         surpriseStage: null,
+        deadline: toMockDeadline(null),
       },
     ];
   });
+
+// no-funding도 같은 카드로 HAS_FUNDING을 정해야 인증을 마쳐 카드가 0개가 된 뒤에도 두 응답이 어긋나지 않는다
+const getMockHomeFundingCards = (scenario: MockHomeScenario) => {
+  // 마감·조기 완료 시나리오는 생일 펀딩 분기 확인용이라 서프라이즈 카드는 SURPRISE 시나리오에서만 본다
+  const birthdayCards = MOCK_FUNDING_CARDS.filter(card => card.fundingType === "BIRTHDAY");
+  // 마감된 서프라이즈도 cardType이 IN_PROGRESS라 진행 중 시나리오에서는 단계로 걸러낸다
+  const ongoingCards = MOCK_FUNDING_CARDS.filter(
+    card =>
+      card.cardType === "IN_PROGRESS" && (card.surpriseStage ?? "IN_PROGRESS") === "IN_PROGRESS",
+  );
+  const scenarioCards = {
+    FUNDING: MOCK_FUNDING_CARDS,
+    IN_PROGRESS: ongoingCards.slice(0, MOCK_FUNDING_LIMIT),
+    SINGLE_FUNDING: ongoingCards.slice(0, 1),
+    CLOSED_PENDING: birthdayCards.filter(
+      card => card.cardType === "CLOSED_UNOPENED" && card.pendingContributionCount > 0,
+    ),
+    CLOSED_OPEN: birthdayCards.filter(
+      card =>
+        card.cardType === "CLOSED_UNOPENED" &&
+        card.pendingContributionCount === 0 &&
+        card.confirmedPercentage > 0,
+    ),
+    CLOSED_EMPTY: birthdayCards.filter(
+      card => card.cardType === "CLOSED_UNOPENED" && card.confirmedPercentage === 0,
+    ),
+    EARLY_COMPLETE: birthdayCards.filter(
+      card =>
+        card.cardType === "IN_PROGRESS" &&
+        card.confirmedPercentage >= 100 &&
+        card.pendingContributionCount === 0,
+    ),
+    SURPRISE: MOCK_FUNDING_CARDS.filter(card => card.fundingType === "SURPRISE"),
+    VERIFY_PENDING: [],
+    WISH_ONLY: [],
+    EMPTY: [],
+  }[scenario];
+  const fundingCards = scenarioCards.map(card => {
+    const progress = getMockContributionProgress(card.fundingId);
+    const confirmedPercentage = card.confirmedPercentage + progress.confirmedAddedPercentage;
+    return {
+      ...card,
+      shareKey: toMockShareKey(card.fundingId),
+      confirmedPercentage,
+      pendingPercentage: progress.pendingPercentage,
+      pendingContributionCount: progress.pendingContributionCount,
+      earlyOpenable:
+        card.cardType === "IN_PROGRESS" &&
+        card.fundingType === "BIRTHDAY" &&
+        confirmedPercentage >= 100 &&
+        progress.pendingContributionCount === 0,
+      recipientName: card.recipientName ?? null,
+      surpriseStage: card.surpriseStage ?? null,
+      deadline: toMockDeadline(isMockFundingCardClosed(card) ? null : card.remainingDays),
+    };
+  });
+  // 인증 대상(목)이 남아 있는 펀딩을 공개 후 인증 전 카드로 내려, 인증을 마치면 홈에서 빠지는 흐름을 본다
+  if (scenario === "VERIFY_PENDING") fundingCards.push(...getMockVerifyPendingCards());
+  return fundingCards;
+};
 
 export const createHomeHandlers = (defaultScenario: MockHomeScenario) => [
   http.get("*/api/home/fundings", async () => {
     const scenario = readScenarioCookie() ?? defaultScenario;
     await delay(800);
-    // 마감·조기 완료 시나리오는 생일 펀딩 분기 확인용이라 서프라이즈 카드는 SURPRISE 시나리오에서만 본다
-    const birthdayCards = MOCK_FUNDING_CARDS.filter(card => card.fundingType === "BIRTHDAY");
-    // 마감된 서프라이즈도 cardType이 IN_PROGRESS라 진행 중 시나리오에서는 단계로 걸러낸다
-    const ongoingCards = MOCK_FUNDING_CARDS.filter(
-      card =>
-        card.cardType === "IN_PROGRESS" && (card.surpriseStage ?? "IN_PROGRESS") === "IN_PROGRESS",
-    );
-    const scenarioCards = {
-      FUNDING: MOCK_FUNDING_CARDS,
-      IN_PROGRESS: ongoingCards.slice(0, MOCK_FUNDING_LIMIT),
-      SINGLE_FUNDING: ongoingCards.slice(0, 1),
-      CLOSED_PENDING: birthdayCards.filter(
-        card => card.cardType === "CLOSED_UNOPENED" && card.pendingContributionCount > 0,
-      ),
-      CLOSED_OPEN: birthdayCards.filter(
-        card =>
-          card.cardType === "CLOSED_UNOPENED" &&
-          card.pendingContributionCount === 0 &&
-          card.confirmedPercentage > 0,
-      ),
-      CLOSED_EMPTY: birthdayCards.filter(
-        card => card.cardType === "CLOSED_UNOPENED" && card.confirmedPercentage === 0,
-      ),
-      EARLY_COMPLETE: birthdayCards.filter(
-        card =>
-          card.cardType === "IN_PROGRESS" &&
-          card.confirmedPercentage >= 100 &&
-          card.pendingContributionCount === 0,
-      ),
-      SURPRISE: MOCK_FUNDING_CARDS.filter(card => card.fundingType === "SURPRISE"),
-      VERIFY_PENDING: [],
-      WISH_ONLY: [],
-      EMPTY: [],
-    }[scenario];
-    const fundingCards = scenarioCards.map(card => {
-      const progress = getMockContributionProgress(card.fundingId);
-      const confirmedPercentage = card.confirmedPercentage + progress.confirmedAddedPercentage;
-      return {
-        ...card,
-        shareKey: toMockShareKey(card.fundingId),
-        confirmedPercentage,
-        pendingPercentage: progress.pendingPercentage,
-        pendingContributionCount: progress.pendingContributionCount,
-        earlyOpenable:
-          card.cardType === "IN_PROGRESS" &&
-          card.fundingType === "BIRTHDAY" &&
-          confirmedPercentage >= 100 &&
-          progress.pendingContributionCount === 0,
-        recipientName: card.recipientName ?? null,
-        surpriseStage: card.surpriseStage ?? null,
-      };
-    });
-    // 인증 대상(목)이 남아 있는 펀딩을 공개 후 인증 전 카드로 내려, 인증을 마치면 홈에서 빠지는 흐름을 본다
-    if (scenario === "VERIFY_PENDING") fundingCards.push(...getMockVerifyPendingCards());
+    const fundingCards = getMockHomeFundingCards(scenario);
     const activeFundingCount = fundingCards.filter(card => card.cardType === "IN_PROGRESS").length;
 
     return HttpResponse.json({
@@ -338,24 +361,15 @@ export const createHomeHandlers = (defaultScenario: MockHomeScenario) => [
   http.get("*/api/home/no-funding", async () => {
     const scenario = readScenarioCookie() ?? defaultScenario;
     await delay(800);
-    if (scenario !== "WISH_ONLY" && scenario !== "EMPTY") {
-      return HttpResponse.json(
-        {
-          success: false,
-          data: null,
-          error: { code: "HOME_001", message: "홈에 표시할 펀딩이 존재합니다." },
-        },
-        { status: 409 },
-      );
-    }
-
-    const content = scenario === "WISH_ONLY" ? MOCK_HOME_WISHES : [];
+    const hasFunding = getMockHomeFundingCards(scenario).length > 0;
+    const content = !hasFunding && scenario === "WISH_ONLY" ? MOCK_HOME_WISHES : [];
+    const state = hasFunding ? "HAS_FUNDING" : content.length > 0 ? "WISH_RECOMMENDATION" : "EMPTY";
     return HttpResponse.json({
       success: true,
       data: {
-        state: content.length > 0 ? "WISH_RECOMMENDATION" : "EMPTY",
+        state,
         nickname: "지유",
-        birthdayDday: 23,
+        birthdayDday: hasFunding ? null : 23,
         wishes: { content, page: 0, size: 10, totalElements: content.length, hasNext: false },
       },
       error: null,

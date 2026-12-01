@@ -20,6 +20,8 @@ const mockRecommendedProducts: RecommendedProductResponse[] = [
     status: "ON_SALE",
     wishId: null,
     fundingId: null,
+    fundingInProgress: false,
+    deadline: null,
   },
 ];
 

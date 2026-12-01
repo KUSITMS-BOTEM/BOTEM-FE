@@ -317,6 +317,21 @@ describe("FundingCard verify 타입", () => {
   });
 });
 
+describe("FundingCard surpriseReveal 타입", () => {
+  const tapName = { name: "민지 생일 펀딩" };
+
+  it("말풍선과 열어보기 문구를 카드 버튼 설명으로 읽고, 탭하면 onClick을 즉시 호출한다", () => {
+    const onClick = vi.fn();
+    render(<FundingCard {...baseProps} type="surpriseReveal" onClick={onClick} />);
+
+    const card = screen.getByRole("button", tapName);
+    expect(card).toHaveAccessibleDescription("친구들이 몰래 준비한 선물이 있어요 열어보기");
+    fireEvent.click(card);
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("FundingCard statusLabel", () => {
   it("확인 대기가 없으면 statusLabel을 배지로 표시한다", () => {
     render(<FundingCard {...baseProps} statusLabel="지유가 아직 못받았어요" />);

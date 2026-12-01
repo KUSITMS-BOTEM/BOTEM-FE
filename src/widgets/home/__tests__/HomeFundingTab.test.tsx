@@ -28,9 +28,18 @@ vi.mock("@/widgets/home/SurpriseSendNowDialog", () => ({
     fundingId !== null ? <div role="alertdialog">지금 보낼까요 {fundingId}</div> : null,
 }));
 vi.mock("@/widgets/home/GiftPurchaseCheckDialog", () => ({
-  default: ({ fundingId, productName }: { fundingId: number; productName: string }) => (
+  default: ({
+    fundingId,
+    productName,
+    isSurprise,
+  }: {
+    fundingId: number;
+    productName: string;
+    isSurprise?: boolean;
+  }) => (
     <div role="dialog" aria-label="구매 확인">
       {productName} {fundingId}
+      {isSurprise ? " 서프라이즈" : ""}
     </div>
   ),
 }));
@@ -80,6 +89,7 @@ const fundingCard: HomeFundingCardResponse = {
   earlyOpenable: false,
   recipientName: null,
   surpriseStage: null,
+  deadline: "2026-12-10T23:59:59",
 };
 
 const makeNoFunding = (state: HomeNoFundingResponse["state"]): HomeNoFundingResponse => {
@@ -121,9 +131,10 @@ const mockQueries = (fundings: QueryState, noFunding: QueryState = {}) => {
   } as unknown as ReturnType<typeof useHomeNoFundingQuery>);
 };
 
-const mockSurpriseReveals = (cards: SurpriseRevealCardResponse[] | undefined) =>
+const mockSurpriseReveals = (cards: SurpriseRevealCardResponse[] | undefined, isPending = false) =>
   vi.mocked(useHomeSurpriseRevealsQuery).mockReturnValue({
     data: cards && { cards },
+    isPending,
   } as unknown as ReturnType<typeof useHomeSurpriseRevealsQuery>);
 
 const revealCard: SurpriseRevealCardResponse = {
@@ -172,14 +183,53 @@ beforeEach(() => {
 });
 
 describe("HomeFundingTab", () => {
-  it("펀딩 카드가 있으면 카드 캐러셀을 보여주고 펀딩 없는 홈은 요청하지 않는다", () => {
-    mockQueries({ data: fundingList([fundingCard]) });
+  it("펀딩 카드가 있으면 함께 받은 HAS_FUNDING 응답과 상관없이 카드 캐러셀을 보여준다", () => {
+    mockQueries({ data: fundingList([fundingCard]) }, { data: makeNoFunding("HAS_FUNDING") });
 
     renderTab();
 
     expect(screen.getByText("작은 보탬들이 차곡차곡 쌓이고 있어요")).toBeInTheDocument();
     expect(screen.getByText("지유님의 펀딩")).toBeInTheDocument();
-    expect(useHomeNoFundingQuery).toHaveBeenCalledWith({ enabled: false });
+    expect(fundingsRefetch).not.toHaveBeenCalled();
+    expect(noFundingRefetch).not.toHaveBeenCalled();
+  });
+
+  it("펀딩 목록은 비었는데 HAS_FUNDING이면 스켈레톤을 유지한 채 두 조회를 한 번 다시 요청한다", async () => {
+    mockQueries({ data: fundingList([]) }, { data: makeNoFunding("HAS_FUNDING") });
+
+    renderTab();
+
+    expect(screen.getByRole("region", { name: "펀딩 불러오는 중" })).toBeInTheDocument();
+    expect(fundingsRefetch).toHaveBeenCalledTimes(1);
+    expect(noFundingRefetch).toHaveBeenCalledTimes(1);
+    // 마운트 재조회가 진행 중이면 취소하지 않고 그 응답을 기다려야 요청이 겹치지 않는다
+    expect(fundingsRefetch).toHaveBeenCalledWith({ cancelRefetch: false });
+    expect(noFundingRefetch).toHaveBeenCalledWith({ cancelRefetch: false });
+  });
+
+  it("어긋남이 풀린 뒤 다시 어긋나면 두 조회를 한 번 더 다시 요청한다", async () => {
+    mockQueries({ data: fundingList([]) }, { data: makeNoFunding("HAS_FUNDING") });
+    const { rerender } = renderTab();
+    await waitFor(() => expect(fundingsRefetch).toHaveBeenCalledTimes(1));
+
+    mockQueries({ data: fundingList([]) }, { data: makeNoFunding("EMPTY") });
+    rerender(<HomeFundingTab onAddWish={vi.fn()} />);
+    mockQueries({ data: fundingList([]) }, { data: makeNoFunding("HAS_FUNDING") });
+    rerender(<HomeFundingTab onAddWish={vi.fn()} />);
+
+    await waitFor(() => expect(fundingsRefetch).toHaveBeenCalledTimes(2));
+    expect(noFundingRefetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("다시 받아도 펀딩 목록과 HAS_FUNDING이 어긋나면 다시 시도 화면을 보여주고 두 조회를 다시 요청한다", async () => {
+    mockQueries({ data: fundingList([]) }, { data: makeNoFunding("HAS_FUNDING") });
+
+    renderTab();
+    await userEvent.click(await screen.findByRole("button", { name: "다시 시도" }));
+
+    expect(screen.getByText("홈 정보를 불러오지 못했어요")).toBeInTheDocument();
+    expect(fundingsRefetch).toHaveBeenCalledTimes(2);
+    expect(noFundingRefetch).toHaveBeenCalledTimes(2);
   });
 
   it("서버가 내려준 순서 그대로 카드를 보여준다", async () => {
@@ -217,7 +267,6 @@ describe("HomeFundingTab", () => {
 
     renderTab();
 
-    expect(useHomeNoFundingQuery).toHaveBeenCalledWith({ enabled: true });
     expect(screen.getByText("지유님, 펀딩 열어볼까요?")).toBeInTheDocument();
     expect(screen.getByText("다이슨 에어랩")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "펀딩 열기" })).toBeInTheDocument();
@@ -644,53 +693,84 @@ describe("HomeFundingTab", () => {
       expect(screen.getByRole("dialog", { name: "구매 확인" })).toHaveTextContent("무선 헤드폰 7");
       expect(push).not.toHaveBeenCalled();
     });
+
+    it.each(["GIFT_PREPARING", "GIFT_PREPARED", null] as const)(
+      "받는 사람의 서프라이즈 인증 카드는 surpriseStage가 %s여도 선물 준비 화면 대신 서프라이즈 구매 확인 모달을 연다",
+      async surpriseStage => {
+        mockQueries({
+          data: fundingList([
+            { ...verifyCard, fundingType: "SURPRISE", recipientName: "지유", surpriseStage },
+          ]),
+        });
+        renderTab();
+
+        expect(screen.getByText("선물 인증하러가기")).toBeInTheDocument();
+        await userEvent.click(screen.getByRole("button", { name: "지유님의 펀딩" }));
+
+        expect(screen.getByRole("dialog", { name: "구매 확인" })).toHaveTextContent(
+          "무선 헤드폰 7 서프라이즈",
+        );
+        expect(push).not.toHaveBeenCalled();
+      },
+    );
   });
 
-  describe("서프라이즈 공개 배너", () => {
-    it("공개된 서프라이즈가 있으면 배너를 보여주고 열어보기를 누르면 받는 사람 공개 화면으로 이동한다", async () => {
+  describe("서프라이즈 공개 카드", () => {
+    it("펀딩 카드가 있으면 공개된 서프라이즈를 캐러셀 맨 앞 카드로 보여주고 누르면 받는 사람 공개 화면으로 이동한다", async () => {
       mockSurpriseReveals([revealCard]);
       mockQueries({ data: fundingList([fundingCard]) });
 
       renderTab();
-      const banner = screen.getByRole("region", { name: "서프라이즈 선물 안내" });
-      expect(banner).toHaveTextContent("친구들이 몰래 준비한 선물이 있어요");
-      expect(banner).toHaveTextContent("민준외 3명이 함께 준비했어요");
-      await userEvent.click(screen.getByRole("button", { name: "열어보기" }));
-
-      expect(push).toHaveBeenCalledWith("/surprised/77/reveal");
-    });
-
-    it("공개 카드는 펀딩 카드 캐러셀에 넣지 않는다", () => {
-      mockSurpriseReveals([revealCard]);
-      mockQueries({ data: fundingList([fundingCard]) });
-
-      renderTab();
-
-      expect(screen.queryByText(/준비한 서프라이즈/)).not.toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "지유님의 펀딩" })).toBeInTheDocument();
-    });
-
-    it("X를 누르면 이번 방문에서는 배너를 숨긴다", async () => {
-      mockSurpriseReveals([revealCard]);
-      mockQueries({ data: fundingList([fundingCard]) });
-      renderTab();
-
-      await userEvent.click(screen.getByRole("button", { name: "서프라이즈 선물 안내 닫기" }));
 
       expect(
         screen.queryByRole("region", { name: "서프라이즈 선물 안내" }),
       ).not.toBeInTheDocument();
+      expect(screen.getByText("친구들이 몰래 준비한 선물이 있어요")).toBeInTheDocument();
+      expect(screen.getByRole("group", { name: "2개 중 1번째" })).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("button", { name: "민준외 3명이 준비한 선물" }));
+
+      expect(push).toHaveBeenCalledWith("/surprised/77/reveal");
     });
 
-    it("공개 카드 조회 결과가 없으면 배너를 보여주지 않는다", () => {
+    it("공개 카드 조회 결과가 없으면 펀딩 카드만 보여준다", () => {
       mockSurpriseReveals(undefined);
       mockQueries({ data: fundingList([fundingCard]) });
 
       renderTab();
 
-      expect(
-        screen.queryByRole("region", { name: "서프라이즈 선물 안내" }),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText("친구들이 몰래 준비한 선물이 있어요")).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "지유님의 펀딩" })).toBeInTheDocument();
     });
+
+    it.each([
+      ["펀딩이 있는 홈", () => mockQueries({ data: fundingList([fundingCard]) })],
+      [
+        "펀딩이 없는 홈",
+        () => mockQueries({ data: fundingList([]) }, { data: makeNoFunding("EMPTY") }),
+      ],
+    ])("%s은 공개 카드 조회가 끝나기 전까지 스켈레톤을 유지한다", (_, mockHome) => {
+      mockSurpriseReveals(undefined, true);
+      mockHome();
+
+      renderTab();
+
+      expect(screen.getByRole("region", { name: "펀딩 불러오는 중" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "지유님의 펀딩" })).not.toBeInTheDocument();
+    });
+
+    it.each(["EMPTY", "WISH_RECOMMENDATION"] as const)(
+      "펀딩이 없는 홈(%s)에서도 공개 카드를 보여주고 누르면 받는 사람 공개 화면으로 이동한다",
+      async state => {
+        mockSurpriseReveals([revealCard]);
+        mockQueries({ data: fundingList([]) }, { data: makeNoFunding(state) });
+
+        renderTab();
+        await userEvent.click(
+          await screen.findByRole("button", { name: "민준외 3명이 준비한 선물" }),
+        );
+
+        expect(push).toHaveBeenCalledWith("/surprised/77/reveal");
+      },
+    );
   });
 });

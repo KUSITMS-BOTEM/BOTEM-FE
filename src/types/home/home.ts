@@ -1,4 +1,4 @@
-// OPENED_UNVERIFIED: 펑 공개를 마쳤지만 선물 인증 전인 생일 펀딩. 인증을 마치면 홈에서 빠진다
+// OPENED_UNVERIFIED: 펑 공개를 마쳤지만 선물 인증 전인 생일 펀딩, 또는 받는 사람이 선물을 고른 뒤 인증 전인 서프라이즈. 인증을 마치면 홈에서 빠진다
 export type HomeFundingCardType = "CLOSED_UNOPENED" | "IN_PROGRESS" | "OPENED_UNVERIFIED";
 
 export type FundingType = "BIRTHDAY" | "SURPRISE";
@@ -31,6 +31,8 @@ export type HomeFundingCardResponse = {
   recipientName: string | null;
   // 생일 펀딩은 null
   surpriseStage: SurpriseStage | null;
+  // 연장이 반영된 마감 시각. 화면 표시는 remainingDays·cardType으로 하고 마감에 맞춰 다시 조회할 때만 쓴다
+  deadline: string;
 };
 
 export type HomeFundingListResponse = {
@@ -67,7 +69,7 @@ export type SurpriseRevealCardListResponse = {
   cards: SurpriseRevealCardResponse[];
 };
 
-export type HomeNoFundingState = "WISH_RECOMMENDATION" | "EMPTY";
+export type HomeNoFundingState = "WISH_RECOMMENDATION" | "EMPTY" | "HAS_FUNDING";
 
 export type HomeWishCardResponse = {
   wishId: number;

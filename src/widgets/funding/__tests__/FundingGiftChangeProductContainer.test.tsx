@@ -24,6 +24,8 @@ const mockProduct: RecommendedProductResponse = {
   status: "ON_SALE",
   wishId: null,
   fundingId: null,
+  fundingInProgress: false,
+  deadline: null,
 };
 
 const mockProductQuery = (value: Partial<ReturnType<typeof useRecommendedProductQuery>>) => {

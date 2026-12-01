@@ -1,6 +1,6 @@
 import { createElement, type ReactNode } from "react";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 
 import { recommendedProductService } from "@/apis/recommended-product/recommendedProductService";
@@ -25,6 +25,8 @@ const mockRecommendedProduct: RecommendedProductResponse = {
   status: "ON_SALE",
   wishId: null,
   fundingId: null,
+  fundingInProgress: false,
+  deadline: null,
 };
 
 const createWrapper = () => {
@@ -103,5 +105,53 @@ describe("useRecommendedProductQuery", () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
 
     expect(recommendedProductService.getRecommendedProduct).toHaveBeenCalledTimes(4);
+  });
+});
+
+describe("useRecommendedProductQuery 마감 재조회", () => {
+  // 2026-12-10T12:00:00 서울 시각. 마감 시각은 이 기준 10초 뒤다
+  const NOW = new Date("2026-12-10T12:00:00+09:00");
+  const DEADLINE = "2026-12-10T12:00:10";
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(NOW);
+    focusManager.setFocused(true);
+  });
+
+  afterEach(() => {
+    focusManager.setFocused(undefined);
+    vi.useRealTimers();
+  });
+
+  const renderWithProduct = async (fundingInProgress: boolean) => {
+    vi.mocked(recommendedProductService.getRecommendedProduct).mockResolvedValue({
+      ...mockRecommendedProduct,
+      fundingId: 7,
+      fundingInProgress,
+      deadline: DEADLINE,
+    });
+    const { result } = renderHook(() => useRecommendedProductQuery("1"), {
+      wrapper: createWrapper(),
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  };
+
+  it("펀딩 중인 상품의 마감 시각이 지나면 다시 조회한다", async () => {
+    await renderWithProduct(true);
+
+    await vi.advanceTimersByTimeAsync(9_000);
+    expect(recommendedProductService.getRecommendedProduct).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(recommendedProductService.getRecommendedProduct).toHaveBeenCalledTimes(2);
+  });
+
+  it("펀딩 중이 아니면 deadline이 남아 있어도 다시 조회하지 않는다", async () => {
+    await renderWithProduct(false);
+
+    await vi.advanceTimersByTimeAsync(12_000);
+    expect(recommendedProductService.getRecommendedProduct).toHaveBeenCalledTimes(1);
   });
 });
