@@ -28,11 +28,15 @@ export const clickFundingCard = async (page: Page, productName: string) => {
 
   for (let index = 1; index <= total; index += 1) {
     const slide = carousel.getByRole("group", { name: `${total}개 중 ${index}번째` });
-    const cardButton = slide.getByRole("button", { name: /펀딩$/ });
-    // 상품명은 카드 버튼과 같은 FundingCard 안에 그려지므로, 버튼이 보인 뒤에 확인해야 덜 그려진 카드를 건너뛰지 않는다
+    // 맨 앞엔 서프라이즈 공개 카드("{개설자}외 N명이 준비한 선물")가 올 수 있고 상품명도 펀딩 카드와 겹칠 수 있어,
+    // 이름이 "펀딩"으로 끝나는 펀딩 카드만 고른다
+    const cardButton = slide.getByRole("button");
+    const fundingCardButton = slide.getByRole("button", { name: /펀딩$/ });
+    // 상품명은 카드 버튼과 같은 카드 안에 그려지므로, 버튼이 보인 뒤에 확인해야 덜 그려진 카드를 건너뛰지 않는다
     await expect(cardButton).toBeVisible();
-    if ((await slide.filter({ hasText: productName }).count()) > 0) {
-      await cardButton.click();
+    const isFundingCard = (await fundingCardButton.count()) > 0;
+    if (isFundingCard && (await slide.filter({ hasText: productName }).count()) > 0) {
+      await fundingCardButton.click();
       return;
     }
     await cardButton.press("ArrowRight");
