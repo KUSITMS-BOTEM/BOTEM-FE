@@ -59,7 +59,19 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
   // X는 이번 방문에서만 숨긴다. 열기 전까지는 서버가 계속 공개 카드를 내려준다
   const [surpriseBannerClosed, setSurpriseBannerClosed] = useState(false);
   const hasNoFunding = fundingCards?.length === 0;
-  const noFundingQuery = useHomeNoFundingQuery({ enabled: hasNoFunding });
+  const noFundingQuery = useHomeNoFundingQuery();
+  const { refetch: refetchFundings } = fundingsQuery;
+  const { refetch: refetchNoFunding } = noFundingQuery;
+  // 두 조회를 동시에 보내 그 사이 펀딩이 생기거나 사라지면 답이 어긋난다. 한 번 다시 받아도 어긋나면 실패로 본다
+  const fundingStateMismatch = hasNoFunding && noFundingQuery.data?.state === "HAS_FUNDING";
+  const [mismatchRefetched, setMismatchRefetched] = useState(false);
+  const mismatchFailed = fundingStateMismatch && mismatchRefetched;
+  useEffect(() => {
+    if (!fundingStateMismatch || mismatchRefetched) return;
+    void Promise.all([refetchFundings(), refetchNoFunding()]).finally(() =>
+      setMismatchRefetched(true),
+    );
+  }, [fundingStateMismatch, mismatchRefetched, refetchFundings, refetchNoFunding]);
   const fundingsFailed = fundingsQuery.isError && !fundingCards;
   const noFundingFailed = hasNoFunding && noFundingQuery.isError && !noFundingQuery.data;
   // 프로필(닉네임)은 펀딩 카드 문구에만 쓰여, 카드가 있을 때만 실패를 화면에 드러낸다
@@ -99,6 +111,16 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
         message="홈 정보를 불러오지 못했어요"
         onRetry={() => failedQuery.refetch()}
         isRetrying={failedQuery.isFetching}
+      />
+    );
+  }
+
+  if (mismatchFailed) {
+    return (
+      <HomeLoadError
+        message="홈 정보를 불러오지 못했어요"
+        onRetry={() => Promise.all([refetchFundings(), refetchNoFunding()])}
+        isRetrying={fundingsQuery.isFetching || noFundingQuery.isFetching}
       />
     );
   }
@@ -200,7 +222,9 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
   }
 
   const noFunding = noFundingQuery.data;
-  if (!noFunding || !imagesReady) return <HomeFundingTabSkeleton />;
+  if (!noFunding || !imagesReady || noFunding.state === "HAS_FUNDING") {
+    return <HomeFundingTabSkeleton />;
+  }
   if (noFunding.state === "EMPTY") return <HomeEmptyView onAddWish={onAddWish} banner={banner} />;
   return (
     <HomeWishRecommendation
