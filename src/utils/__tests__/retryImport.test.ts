@@ -1,4 +1,4 @@
-import { retryImport } from "../retryImport";
+import { LazyLoadError, retryImport } from "../retryImport";
 
 describe("retryImport", () => {
   it("처음에 성공하면 한 번만 부른다", async () => {
@@ -15,10 +15,13 @@ describe("retryImport", () => {
     expect(load).toHaveBeenCalledTimes(2);
   });
 
-  it("재시도 횟수를 다 쓰면 마지막 에러를 던진다", async () => {
-    const load = vi.fn().mockRejectedValue(new Error("network"));
+  it("재시도 횟수를 다 쓰면 마지막 에러를 LazyLoadError로 감싸 던진다", async () => {
+    const cause = new Error("network");
+    const load = vi.fn().mockRejectedValue(cause);
 
-    await expect(retryImport(load, 2, 0)).rejects.toThrow("network");
+    const error = await retryImport(load, 2, 0).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(LazyLoadError);
+    expect((error as LazyLoadError).cause).toBe(cause);
     expect(load).toHaveBeenCalledTimes(3);
   });
 });
