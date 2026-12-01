@@ -130,6 +130,8 @@ export default function BotemPopup({
   };
 
   return (
+    // 배경(딤) 클릭으로 닫기는 마우스 보조 경로이고, 키보드는 Esc(onCancel)로 같은 동작을 한다
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <dialog
       ref={dialogRef}
       tabIndex={-1}
@@ -199,6 +201,10 @@ export default function BotemPopup({
             </p>
           ) : (
             <ul
+              aria-label="보태준 친구 목록"
+              // 안에 누를 것이 없고 스크롤바도 숨겨, 포커스를 받아야 키보드 방향키로 스크롤할 수 있다
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+              tabIndex={0}
               className={cn(
                 "[scrollbar-width:none] overflow-y-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden",
                 // 주인 팝업은 하단 페이드에 마지막 친구가 가리지 않도록 스크롤 끝에 여백을 둔다

@@ -110,5 +110,11 @@ const POLICY = `보탬 개인정보처리방침
 이 방침의 내용이 바뀌면 시행 7일 전부터 서비스 공지를 통해 알립니다.`;
 
 export default function PrivacyPage() {
-  return <div className="whitespace-pre-wrap">{POLICY}</div>;
+  return (
+    <main>
+      {/* 원문의 첫 줄이 제목이지만 원문을 그대로 보여주므로 스크린리더용 제목을 따로 둔다 */}
+      <h1 className="sr-only">보탬 개인정보처리방침</h1>
+      <div className="whitespace-pre-wrap">{POLICY}</div>
+    </main>
+  );
 }

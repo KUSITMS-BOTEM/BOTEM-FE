@@ -22,13 +22,17 @@ vi.mock("@/components/ToastMessage", () => ({
     text: string;
     buttonText?: string;
     onButtonClick?: () => void;
-  }) =>
-    show ? (
-      <div role="status">
-        {text}
-        {buttonText && <button onClick={onButtonClick}>{buttonText}</button>}
-      </div>
-    ) : null,
+  }) => (
+    // 실제 컴포넌트처럼 안내 영역은 늘 있고 내용만 바뀐다
+    <div role="status">
+      {show && (
+        <>
+          {text}
+          {buttonText && <button onClick={onButtonClick}>{buttonText}</button>}
+        </>
+      )}
+    </div>
+  ),
 }));
 
 // jsdom은 HTMLDialogElement의 showModal/close를 구현하지 않아 open 속성만 토글하도록 대체한다
@@ -249,6 +253,18 @@ describe("DepositConfirmSheet 공개 전 입금 확인", () => {
 });
 
 describe("DepositConfirmSheet 처리와 토스트", () => {
+  it("토스트가 뜨기 전부터 빈 안내 영역을 두어 첫 안내도 스크린리더가 읽는다", async () => {
+    renderSheet();
+    await waitForList();
+    const status = screen.getByRole("status");
+    expect(status).toBeEmptyDOMElement();
+
+    await userEvent.click(checkbox("하린이의 보탬"));
+    await userEvent.click(screen.getByRole("button", { name: "받았어요" }));
+
+    await waitFor(() => expect(status).toHaveTextContent(/1건의 입금을 모두 확인했어요/));
+  });
+
   it("개별 선택 후 받았어요를 누르면 CONFIRM으로 처리 요청하고 재조회한 목록과 안내 토스트를 보여준다", async () => {
     renderSheet();
     await waitForList();
@@ -404,7 +420,7 @@ describe("DepositConfirmSheet 처리와 토스트", () => {
 
     await waitFor(() => expect(screen.getByRole("button", { name: "받았어요" })).toBeEnabled());
     expect(checkbox("하린이의 보탬")).toBeChecked();
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
   it("요청이 실패하면 요청 중에 새로 고른 선택은 비우고 보냈던 선택만 남긴다", async () => {
@@ -504,7 +520,7 @@ describe("DepositConfirmSheet 처리와 토스트", () => {
 
     await waitFor(() => expect(screen.getByRole("button", { name: "받았어요" })).toBeEnabled());
     expect(checkbox("도윤이의 보탬")).toBeChecked();
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
     expect(screen.queryByRole("button", { name: "실행 취소" })).not.toBeInTheDocument();
   });
 });
@@ -527,6 +543,6 @@ describe("DepositConfirmSheet 토스 확인하기", () => {
     await userEvent.click(screen.getByRole("button", { name: /토스 확인하기/ }));
 
     expect(openTossApp).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 });

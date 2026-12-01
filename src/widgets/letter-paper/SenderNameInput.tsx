@@ -39,12 +39,13 @@ export default function SenderNameInput({
     <label className="bg-semantic-icon-on-fill -mr-2.5 -mb-1.5 ml-auto flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-black/20">
       <Profile color={color} showIconButton={false} className="size-5 shrink-0" />
       {/* field-sizing을 지원하지 않는 브라우저에서도 글자 길이에 맞게 늘어나도록, 같은 글자를 담은 숨은 span과 input을 한 칸에 겹친다 */}
-      <span className="inline-grid">
+      <span className="relative inline-grid">
         <span
           aria-hidden
           className={cn(NAME_TEXT_CLASS, "invisible col-start-1 row-start-1 whitespace-pre")}>
           {name || NAME_PLACEHOLDER}
         </span>
+        {/* iOS는 16px 미만 입력칸에 포커스하면 화면을 확대해, 16px로 그린 뒤 13px 크기로 줄인다 */}
         <input
           type="text"
           aria-label="친구에게 보여질 이름"
@@ -56,11 +57,14 @@ export default function SenderNameInput({
           onChange={event => onNameChange(event.target.value.slice(0, NAME_MAX_LENGTH))}
           onBlur={onBlur}
           onKeyDown={handleKeyDown}
+          // 사용자가 이름을 다시 고치려고 눌렀을 때만 켜져, 바로 입력할 수 있게 한다
+          // eslint-disable-next-line jsx-a11y/no-autofocus
           autoFocus={autoFocus}
           maxLength={NAME_MAX_LENGTH}
+          style={{ fontSize: 16 }}
           className={cn(
             NAME_TEXT_CLASS,
-            "text-semantic-text-strong placeholder:text-semantic-text-tertiary col-start-1 row-start-1 w-0 min-w-full bg-transparent outline-none",
+            "text-semantic-text-strong placeholder:text-semantic-text-tertiary absolute top-0 left-0 h-[calc(100%/0.8125)] w-[calc(100%/0.8125)] origin-top-left scale-[0.8125] bg-transparent outline-none",
           )}
         />
       </span>

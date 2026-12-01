@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { EXISTING_USER_KAKAO_CODE, NEW_USER_KAKAO_CODE } from "@/apis/auth/authService.msw";
 
+import { expectNoA11yViolations } from "../a11y";
 import { gotoKakaoCallback } from "./helpers";
 
 test.describe("카카오 로그인 온보딩", () => {
@@ -10,11 +11,17 @@ test.describe("카카오 로그인 온보딩", () => {
     await gotoKakaoCallback(page, NEW_USER_KAKAO_CODE);
 
     await expect(page).toHaveURL("/auth/profile-check");
+    await expect(page.getByRole("button", { name: "다음으로" })).toBeVisible();
+    await expectNoA11yViolations(page, "프로필 확인");
     await page.getByRole("button", { name: "다음으로" }).click();
 
     await expect(page).toHaveURL("/auth/payout-account");
+    await expect(page.getByLabel("계좌번호")).toBeVisible();
+    await expectNoA11yViolations(page, "계좌 등록");
     await page.getByLabel("계좌번호").fill("11012345678");
     await page.getByRole("button", { name: /은행/ }).click();
+    await expect(page.getByRole("button", { name: "토스뱅크" })).toBeVisible();
+    await expectNoA11yViolations(page, "은행 선택");
     await page.getByRole("button", { name: "토스뱅크" }).click();
     await page.getByRole("button", { name: "시작하기" }).click();
 

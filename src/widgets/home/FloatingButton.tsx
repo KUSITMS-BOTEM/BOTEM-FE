@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/utils/cn";
 import Asset from "@/components/Asset";
@@ -16,6 +16,19 @@ type FloatingButtonProps = {
 
 export default function FloatingButton({ items, onSelect, className }: FloatingButtonProps) {
   const [open, setOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  // dim이 화면을 덮는 메뉴라 Escape로도 닫는다. 메뉴 항목에 있던 포커스는 연 버튼으로 돌려준다
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [open]);
 
   const handleSelect = (item: MenuDropdownItem, index: number) => {
     onSelect?.(item, index);
@@ -44,6 +57,7 @@ export default function FloatingButton({ items, onSelect, className }: FloatingB
           className,
         )}>
         <button
+          ref={buttonRef}
           type="button"
           aria-label={open ? "추가 메뉴 닫기" : "추가 메뉴 열기"}
           aria-expanded={open}

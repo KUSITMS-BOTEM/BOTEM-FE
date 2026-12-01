@@ -73,7 +73,14 @@ export default function DatePickerPopover({
   } | null>(null);
   const containerRef = useRef<HTMLSpanElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const isBirth = variant === "birth";
+
+  // 포커스가 있던 달력이 사라지므로 연 버튼으로 돌려준다. 바깥을 눌러 닫을 때는 누른 곳에 포커스가 가므로 옮기지 않는다
+  const closeToTrigger = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -93,7 +100,11 @@ export default function DatePickerPopover({
         setOpen(false);
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key !== "Escape") return;
+      // 시트(<dialog>) 안에서 열리면 같은 Escape가 시트의 닫기 요청(cancel)으로도 가서 이탈 확인 창이 뜬다. 팝오버만 닫는다
+      event.preventDefault();
+      setOpen(false);
+      triggerRef.current?.focus();
     };
     document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
@@ -118,13 +129,14 @@ export default function DatePickerPopover({
 
   const handleSelect = (date: Date) => {
     onSelect(toDateString(date));
-    setOpen(false);
+    closeToTrigger();
   };
 
   return (
     <span ref={containerRef} className="size-6 shrink-0">
       {/* after 요소가 가장 가까운 relative 조상(SelectBox 박스) 전체를 클릭 영역으로 만든다 */}
       <button
+        ref={triggerRef}
         type="button"
         disabled={disabled}
         aria-haspopup="dialog"

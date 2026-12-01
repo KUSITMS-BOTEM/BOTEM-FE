@@ -76,6 +76,19 @@ export const Default: Story = {
 };
 
 export const IconCombinations: Story = {
+  // 헤더 조합을 한 화면에 나란히 비교하는 문서용 예시라, 페이지당 헤더 하나를 전제로 한 랜드마크 규칙만 끈다.
+  // rules 배열은 전역 설정과 합쳐지지 않고 교체되므로 전역의 색 대비 제외도 다시 적는다
+  parameters: {
+    a11y: {
+      config: {
+        rules: [
+          { id: "color-contrast", enabled: false },
+          { id: "landmark-no-duplicate-banner", enabled: false },
+          { id: "landmark-unique", enabled: false },
+        ],
+      },
+    },
+  },
   render: () => (
     <div className="flex flex-col gap-4">
       <Header

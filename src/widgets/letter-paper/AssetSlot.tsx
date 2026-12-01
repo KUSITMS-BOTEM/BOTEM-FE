@@ -144,8 +144,11 @@ function PhotoSlot({
         ref={inputRef}
         type="file"
         accept="image/*"
+        aria-label="사진 파일"
         className="sr-only"
         tabIndex={-1}
+        // 숨긴 입력도 스크린리더 가상 커서로는 열 수 있어 선택 버튼과 같은 조건으로 막는다
+        disabled={disabled || !!imageSrc}
         onChange={handleFileChange}
       />
       <ToastMessage show={errorText !== null} text={errorText ?? ""} state={false} />

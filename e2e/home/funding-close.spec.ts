@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { MOCK_RECOMMENDED_PRODUCTS } from "@/mocks/mockRecommendedProducts";
 
+import { expectNoA11yViolations } from "../a11y";
 import { clickFundingCard, loginToHome } from "./helpers";
 
 const product4 = MOCK_RECOMMENDED_PRODUCTS[3];
@@ -16,13 +17,19 @@ test.describe("펀딩 조기 마감", () => {
     await clickFundingCard(page, product4.name);
     await expect(page).toHaveURL("/funding/16");
 
+    await expect(page.getByRole("button", { name: "더보기" })).toBeVisible();
+    await expectNoA11yViolations(page, "개설자 펀딩 상세");
     await page.getByRole("button", { name: "더보기" }).click();
-    await page
+    const closeMenu = page
       .getByRole("dialog", { name: "더보기" })
-      .getByRole("button", { name: /조기 마감하기/ })
-      .click();
+      .getByRole("button", { name: /조기 마감하기/ });
+    await expect(closeMenu).toBeVisible();
+    await expectNoA11yViolations(page, "펀딩 상세 더보기");
+    await closeMenu.click();
 
     const confirm = page.getByRole("dialog", { name: "지금 마감할까요?" });
+    await expect(confirm.getByRole("button", { name: "예" })).toBeVisible();
+    await expectNoA11yViolations(page, "조기 마감 확인");
     const closeRequest = page.waitForRequest(
       request => request.method() === "POST" && request.url().endsWith("/api/fundings/16/close"),
     );
@@ -38,10 +45,12 @@ test.describe("펀딩 조기 마감", () => {
     await loginToHome(page, "SURPRISE");
 
     await clickFundingCard(page, product4.name);
-    await page
+    const sendNow = page
       .getByRole("dialog", { name: "지금 선물을 보낼까요?" })
-      .getByRole("button", { name: "지금 보내기" })
-      .click();
+      .getByRole("button", { name: "지금 보내기" });
+    await expect(sendNow).toBeVisible();
+    await expectNoA11yViolations(page, "서프라이즈 지금 보내기 확인");
+    await sendNow.click();
 
     await expect(page).toHaveURL("/funding/23/surprise-gift");
   });

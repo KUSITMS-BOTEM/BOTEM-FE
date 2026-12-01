@@ -110,7 +110,6 @@ export default function FundingGiftVerifyContainer() {
   return (
     <PageExitMotion exit={pageExit}>
       <main className="bg-semantic-background-default flex min-h-dvh flex-col">
-        <h1 className="sr-only">선물 도착 인증</h1>
         <Header
           title="선물 도착 인증"
           rightItems={[

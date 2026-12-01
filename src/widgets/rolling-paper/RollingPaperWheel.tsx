@@ -121,6 +121,8 @@ export default function RollingPaperWheel({ letters, voices = [] }: RollingPaper
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") {
+      // 재생 버튼에 포커스가 있으면 플레이어가 inert가 되며 포커스가 사라져, 먼저 휠로 옮긴다
+      event.currentTarget.focus();
       collapse();
       return;
     }
@@ -163,10 +165,13 @@ export default function RollingPaperWheel({ letters, voices = [] }: RollingPaper
   };
 
   return (
+    // 휠 전체가 방향키로 편지지를 넘기는 하나의 위젯이라 그룹에 포커스와 키 처리를 둔다
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
       data-testid="rolling-paper-wheel"
       role="group"
       aria-label="롤링페이퍼 편지지 목록. 위아래 방향키로 이동"
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
       className="absolute inset-0 touch-none overflow-hidden select-none"
       onKeyDown={handleKeyDown}
@@ -215,6 +220,8 @@ export default function RollingPaperWheel({ letters, voices = [] }: RollingPaper
         <motion.div
           data-testid="voice-player"
           aria-hidden={!showVoicePlayer}
+          // 숨긴 동안 안의 재생 버튼이 Tab으로 잡히지 않게 한다
+          inert={!showVoicePlayer}
           className="bg-semantic-fill-default/70 absolute inset-x-[17px] bottom-[86px] flex flex-col gap-5 rounded-[17px] px-4 pt-4 pb-3 shadow-[0px_4px_16px_0px_var(--color-semantic-shadow-weak)]"
           variants={VOICE_PLAYER_VARIANTS}
           initial={false}

@@ -73,6 +73,9 @@ export default function GuestFriendProfileContainer({
         )}
       </header>
       <main className="flex w-full flex-col gap-4 px-5 pb-36">
+        {/* 로그인 사용자용 친구 프로필은 Header가 제목을 보여주지만, 비회원 화면은 로고만 있어 스크린리더용 제목을 둔다.
+            로딩·실패 중에도 이동이 안내되도록 상태와 무관하게 둔다 */}
+        <h1 className="sr-only">{showProfile ? `${data.name} 프로필` : "친구 프로필"}</h1>
         {isPending || (isLoggedIn && data && !memberFailed) ? (
           <FriendProfileSkeleton />
         ) : !showProfile ? (

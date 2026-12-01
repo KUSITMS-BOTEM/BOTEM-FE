@@ -22,7 +22,9 @@ const preview: Preview = {
       // 'todo' - show a11y violations in the test UI only
       // 'error' - fail CI on a11y violations
       // 'off' - skip a11y checks entirely
-      test: "todo",
+      test: "error",
+      // 색 대비는 브랜드·시맨틱 토큰을 바꿔야 해서 디자인 결정으로 넘겼다 (docs/decisions/a11y_color_contrast_excluded.md)
+      config: { rules: [{ id: "color-contrast", enabled: false }] },
     },
   },
   initialGlobals: {

@@ -79,7 +79,7 @@ export default function WishRequestContainer() {
             onClick: () => exitPage("slide", () => router.back()),
           }}
         />
-        <div className="flex flex-col px-5 pb-44">
+        <main className="flex flex-col px-5 pb-44">
           <Title
             type="a2z"
             title={"보탬에 어떤 선물을\n추가할까요?"}
@@ -106,22 +106,22 @@ export default function WishRequestContainer() {
             <ToastMessage show={toastText !== null} text={toastText ?? ""} state={false} />
           </div>
           <CoupangMoveGuide className="mt-6" />
-        </div>
-        <BottomCTA
-          lower={
-            <p className="text-semantic-text-tertiary text-center [letter-spacing:var(--letter-spacing-default)] whitespace-pre-line [font:var(--semantic-label-x-small-weak)]">
-              {"쿠팡 공식 브랜드관이나 쿠팡이 직접 파는 상품만\n추가 요청 할 수 있어요."}
-            </p>
-          }>
-          <Button
-            color="brand"
-            size="xlarge"
-            disabled={!canSubmitWishRequest({ productUrl }) || isUrlInvalid}
-            states={isLocked || isPending ? "loading" : "default"}
-            onClick={handleSubmit}>
-            요청 보내기
-          </Button>
-        </BottomCTA>
+          <BottomCTA
+            lower={
+              <p className="text-semantic-text-tertiary text-center [letter-spacing:var(--letter-spacing-default)] whitespace-pre-line [font:var(--semantic-label-x-small-weak)]">
+                {"쿠팡 공식 브랜드관이나 쿠팡이 직접 파는 상품만\n추가 요청 할 수 있어요."}
+              </p>
+            }>
+            <Button
+              color="brand"
+              size="xlarge"
+              disabled={!canSubmitWishRequest({ productUrl }) || isUrlInvalid}
+              states={isLocked || isPending ? "loading" : "default"}
+              onClick={handleSubmit}>
+              요청 보내기
+            </Button>
+          </BottomCTA>
+        </main>
       </div>
     </PageExitMotion>
   );
