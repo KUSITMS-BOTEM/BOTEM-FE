@@ -76,7 +76,8 @@ export default function FundingDetailLoader({
   // 폴링이 한 번 실패해도 이미 보여준 상세는 그대로 둔다
   if (isError && !data)
     return <ErrorView onRetry={() => void refetch()} onClose={() => router.replace("/")} />;
-  if (!data || verifying || isHostOnShare || hasGiftProof) return <FundingDetailViewSkeleton />;
+  if (!data || verifying || isHostOnShare || hasGiftProof)
+    return <FundingDetailViewSkeleton showBack={isLoggedIn} />;
 
   return (
     <FundingDetailView

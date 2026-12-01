@@ -38,6 +38,8 @@ type ProfileProps = {
   maxSizeBytes?: number;
   showIconButton?: boolean;
   isUploading?: boolean;
+  // 값이 바뀌면 고른 사진의 미리보기를 내린다. 업로드·저장 실패 시 이전 이미지로 되돌릴 때 올린다
+  previewResetKey?: number;
   className?: string;
 };
 
@@ -50,6 +52,7 @@ export default function Profile({
   maxSizeBytes,
   showIconButton = true,
   isUploading = false,
+  previewResetKey,
   className,
 }: ProfileProps) {
   const Fallback = PROFILE_FALLBACKS[color];
@@ -70,6 +73,13 @@ export default function Profile({
   // 업로드 성공으로 서버의 imageUrl이 갱신되면 로컬 미리보기를 내려 서버 URL이 보이게 한다 — effect가 아닌 렌더 중 동기화
   if (imageUrl !== syncedImageUrl) {
     setSyncedImageUrl(imageUrl);
+    setSelectedFile(null);
+    setImageLoadError(false);
+  }
+
+  const [syncedResetKey, setSyncedResetKey] = useState(previewResetKey);
+  if (previewResetKey !== syncedResetKey) {
+    setSyncedResetKey(previewResetKey);
     setSelectedFile(null);
     setImageLoadError(false);
   }

@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useFundingResultQuery } from "@/hooks/queries/funding/useFundingResultQuery";
 import { useFundingManagementQuery } from "@/hooks/queries/funding/useFundingManagementQuery";
 import FundingDetailView from "@/widgets/funding/FundingDetailView";
-import FundingProgressCardSkeleton from "@/widgets/funding/skeleton/FundingProgressCardSkeleton";
+import FundingDetailViewSkeleton from "@/widgets/funding/skeleton/FundingDetailViewSkeleton";
 import HomeLoadError from "@/widgets/home/HomeLoadError";
 
 type FundingDetailContainerProps = {
@@ -65,9 +65,5 @@ export default function FundingDetailContainer({
       <HomeLoadError message="펀딩 정보를 불러오지 못했어요" onRetry={() => ownerQuery.refetch()} />
     );
   }
-  return (
-    <main aria-busy className="flex min-h-dvh flex-col px-5 pt-[72px]">
-      <FundingProgressCardSkeleton />
-    </main>
-  );
+  return <FundingDetailViewSkeleton variant="owner" />;
 }

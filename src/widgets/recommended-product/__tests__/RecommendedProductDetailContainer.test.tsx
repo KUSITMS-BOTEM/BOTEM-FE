@@ -36,6 +36,7 @@ const mockProduct: RecommendedProductResponse = {
   wishId: null,
   fundingId: null,
   fundingInProgress: false,
+  deadline: null,
 };
 
 const refetch = vi.fn();

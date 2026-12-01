@@ -330,9 +330,9 @@ describe("FundingDetailContainer", () => {
   });
 
   it("친구 id가 없으면 펀딩 주인 화면으로 관리 상세를 불러오는 동안 스켈레톤을 보여준다", () => {
-    const { container } = render(<FundingDetailContainer fundingId="1" />);
+    render(<FundingDetailContainer fundingId="1" />);
 
-    expect(container.querySelector("[aria-busy='true']")).not.toBeNull();
+    expect(screen.getByLabelText("펀딩 불러오는 중")).toHaveAttribute("aria-busy", "true");
   });
 
   it("펀딩 주인 화면은 관리 상세의 제목·달성률을 보여주고 툴팁은 없다", async () => {

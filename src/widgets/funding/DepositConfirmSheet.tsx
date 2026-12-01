@@ -78,7 +78,7 @@ export default function DepositConfirmSheet({
   }));
   const count = pendingDeposits.length;
   const groups = groupDepositsByDate(pendingDeposits);
-  const hasSelection = selectedIds.length > 0;
+  const hasSelection = pendingDeposits.some(({ id }) => selectedIds.includes(id));
   const isAllSelected = count > 0 && pendingDeposits.every(({ id }) => selectedIds.includes(id));
   const isBusy = isSubmitting || decideMutation.isPending || undoMutation.isPending;
 
@@ -108,7 +108,8 @@ export default function DepositConfirmSheet({
         decision: action === "received" ? "CONFIRM" : "REJECT",
       });
       if (session !== sessionRef.current) return;
-      setSelectedIds([]);
+      // 목록이 먼저 갱신돼 요청 중에 다음 건을 고를 수 있으므로 누르기 전의 선택만 비운다
+      setSelectedIds(prev => prev.filter(id => !selectedIds.includes(id)));
       // 이미 같은 결과였던 참여까지 되돌리면 원래 상태가 바뀌므로 이번에 바뀐 참여만 실행 취소 대상이다
       const undoIds = (data?.contributions ?? [])
         .filter(({ changed }) => changed)
@@ -118,7 +119,8 @@ export default function DepositConfirmSheet({
         undo: undoIds.length > 0 ? { fundingId, contributionIds: undoIds } : undefined,
       });
     } catch {
-      // 안내는 전역 MutationCache onError가 맡고, 선택은 그대로 둬 바로 다시 누를 수 있게 한다
+      // 안내는 전역 MutationCache onError가 맡는다. 되돌아온 건에 새 선택이 섞여 함께 처리되지 않도록 보낸 선택만 남긴다
+      if (session === sessionRef.current) setSelectedIds(ids);
     } finally {
       setIsSubmitting(false);
     }
@@ -245,7 +247,13 @@ export default function DepositConfirmSheet({
                 모든 내역을 확인했어요
               </p>
               {onReveal && (
-                <Button color="neutral" variant="weak" size="medium" onClick={onReveal}>
+                // 목록은 응답 전에 비므로, 서버에 반영되기 전에는 공개로 넘어가지 못하게 잠근다
+                <Button
+                  color="neutral"
+                  variant="weak"
+                  size="medium"
+                  disabled={isBusy}
+                  onClick={onReveal}>
                   {revealLabel}
                 </Button>
               )}

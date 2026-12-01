@@ -13,13 +13,14 @@ import { useImagesReady } from "@/hooks/useImagesReady";
 import type { BottomSheetEnterTransition } from "@/components/BottomSheet";
 import Title from "@/components/Title";
 import { isClosedSurprise, toFundingCardData } from "@/utils/home/toFundingCardData";
+import { toSurpriseRevealCardData } from "@/utils/home/toSurpriseRevealCardData";
 import { isValidUrl } from "@/utils/isValidUrl";
 import { getDisplayName } from "@/utils/user/getDisplayName";
 import HomeEmptyView from "@/widgets/home/HomeEmptyView";
+import FundingCard from "@/widgets/home/FundingCard";
 import FundingCardCarousel from "@/widgets/home/FundingCardCarousel";
 import HomeLoadError from "@/widgets/home/HomeLoadError";
 import HomeWishRecommendation from "@/widgets/home/HomeWishRecommendation";
-import SurpriseRevealBanner from "@/widgets/home/SurpriseRevealBanner";
 import HomeFundingTabSkeleton from "@/widgets/home/skeleton/HomeFundingTabSkeleton";
 import type { HomeWishCardResponse } from "@/types/home/home";
 
@@ -54,10 +55,12 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
   const profile = profileQuery.data;
   const fundingsQuery = useHomeFundingsQuery();
   const fundingCards = fundingsQuery.data?.fundingCards;
-  // 공개 카드는 실패해도 홈을 막지 않고 배너만 생략한다 (훅에서 전역 에러 토스트도 끈다)
-  const surpriseReveal = useHomeSurpriseRevealsQuery().data?.cards[0];
-  // X는 이번 방문에서만 숨긴다. 열기 전까지는 서버가 계속 공개 카드를 내려준다
-  const [surpriseBannerClosed, setSurpriseBannerClosed] = useState(false);
+  // 공개 카드는 실패해도 홈을 막지 않고 카드만 생략한다 (훅에서 전역 에러 토스트도 끈다)
+  // 받는 사람에게 공개된 서프라이즈가 여러 개면 공개 시각이 오래된 것(서버 순서상 첫 번째)부터 알린다
+  const surpriseRevealsQuery = useHomeSurpriseRevealsQuery();
+  const surpriseReveal = surpriseRevealsQuery.data?.cards[0];
+  // 늦게 도착한 공개 카드가 캐러셀 맨 앞에 끼어들어 보던 카드가 바뀌지 않도록 응답(성공·실패)까지 스켈레톤을 유지한다
+  const surpriseRevealsPending = surpriseRevealsQuery.isPending;
   const hasNoFunding = fundingCards?.length === 0;
   const noFundingQuery = useHomeNoFundingQuery();
   const { refetch: refetchFundings } = fundingsQuery;
@@ -79,8 +82,11 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
   const fundingsFailed = fundingsQuery.isError && !fundingCards;
   const noFundingFailed = hasNoFunding && noFundingQuery.isError && !noFundingQuery.data;
   const profileFailed = !!fundingCards?.length && profileQuery.isError && !profile;
+  // 공개 카드가 있으면 그 카드가 첫 화면 맨 앞이라 그 사진을 기다린다
   const leadImageUrl =
-    fundingCards?.[0]?.productImageUrl ?? noFundingQuery.data?.wishes.content[0]?.productImageUrl;
+    surpriseReveal?.productImageUrl ??
+    fundingCards?.[0]?.productImageUrl ??
+    noFundingQuery.data?.wishes.content[0]?.productImageUrl;
   const imagesReady = useImagesReady(
     leadImageUrl && isValidUrl(leadImageUrl) ? [leadImageUrl] : [],
     IMAGE_WAIT_TIMEOUT_MS,
@@ -140,19 +146,13 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
     router.push(`/funding/${fundingId}/reveal`);
   };
 
-  // 받는 사람에게 공개된 서프라이즈가 여러 개면 공개 시각이 오래된 것(서버 순서상 첫 번째)부터 알린다
-  const banner =
-    surpriseReveal && !surpriseBannerClosed ? (
-      <SurpriseRevealBanner
-        organizerName={surpriseReveal.organizerName}
-        participantCount={surpriseReveal.participantCount}
-        onOpen={() => router.push(`/surprised/${surpriseReveal.fundingId}/reveal`)}
-        onClose={() => setSurpriseBannerClosed(true)}
-      />
-    ) : null;
+  const surpriseRevealCard = surpriseReveal && {
+    ...toSurpriseRevealCardData(surpriseReveal),
+    onClick: () => router.push(`/surprised/${surpriseReveal.fundingId}/reveal`),
+  };
 
   if (fundingCards && fundingCards.length > 0) {
-    if (!profile || !imagesReady) return <HomeFundingTabSkeleton />;
+    if (!profile || !imagesReady || surpriseRevealsPending) return <HomeFundingTabSkeleton />;
     // 마감된 카드 응답엔 마감일이 없어 정렬은 서버에 맡기고 받은 순서 그대로 보여준다
     const cards = fundingCards.map(card => {
       const data = toFundingCardData(card, getDisplayName(profile));
@@ -185,6 +185,8 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
       const fxPaused = isSheetOpen && sheetFundingId === card.fundingId;
       return { ...data, fxPaused, onClick: openCardSheet };
     });
+    // 서버 계약상 공개 카드는 다른 홈 카드보다 먼저 보여준다
+    if (surpriseRevealCard) cards.unshift(surpriseRevealCard);
     const isSheetSurprise = fundingCards.some(
       card => card.fundingId === sheetFundingId && card.fundingType === "SURPRISE",
     );
@@ -192,7 +194,6 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
       <>
         <section className="flex w-full flex-col items-center gap-1">
           <Title type="a2z" title={"작은 보탬들이\n차곡차곡 쌓이고 있어요"} />
-          {banner}
           <FundingCardCarousel cards={cards} />
         </section>
         {/* 카드를 처음 눌러 펀딩이 정해질 때 마운트한다. 이후엔 닫힘 애니메이션을 위해 계속 둔다 */}
@@ -228,16 +229,21 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
   }
 
   const noFunding = noFundingQuery.data;
-  if (!noFunding || !imagesReady || noFunding.state === "HAS_FUNDING") {
+  if (!noFunding || !imagesReady || surpriseRevealsPending || noFunding.state === "HAS_FUNDING") {
     return <HomeFundingTabSkeleton />;
   }
-  if (noFunding.state === "EMPTY") return <HomeEmptyView onAddWish={onAddWish} banner={banner} />;
+  const surpriseCard = surpriseRevealCard && (
+    <FundingCard {...surpriseRevealCard} className="mx-auto mb-8" />
+  );
+  if (noFunding.state === "EMPTY") {
+    return <HomeEmptyView onAddWish={onAddWish} surpriseCard={surpriseCard} />;
+  }
   return (
     <HomeWishRecommendation
       nickname={noFunding.nickname}
       wishes={noFunding.wishes.content}
       onOpenFunding={onOpenFunding}
-      banner={banner}
+      surpriseCard={surpriseCard}
     />
   );
 }

@@ -47,7 +47,7 @@ vi.mock("@/widgets/funding/SurpriseResultView", () => ({
     </div>
   ),
 }));
-vi.mock("@/widgets/funding/skeleton/SurpriseDetailViewSkeleton", () => ({
+vi.mock("@/widgets/funding/skeleton/SurpriseResultViewSkeleton", () => ({
   default: () => <div data-testid="skeleton" />,
 }));
 

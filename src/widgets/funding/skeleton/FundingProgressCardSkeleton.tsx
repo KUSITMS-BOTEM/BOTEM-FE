@@ -1,9 +1,9 @@
 import ShimmerBar from "@/components/skeleton/ShimmerBar";
 
-// 부모(aspect-320/401 래퍼)를 가득 채운다. 폭이 가변이라 내부 크기는 % 기준으로 잡는다
+// 폭이 가변이라 내부 크기는 % 기준으로 잡는다
 export default function FundingProgressCardSkeleton() {
   return (
-    <div aria-hidden className="absolute inset-0">
+    <div aria-hidden className="relative aspect-320/401 w-full">
       <ShimmerBar className="absolute inset-0 rounded-4xl" />
       <div className="absolute inset-0 flex flex-col justify-between p-[6%]">
         <div className="flex items-center gap-[3%]">

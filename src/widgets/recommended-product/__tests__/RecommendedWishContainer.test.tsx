@@ -28,6 +28,7 @@ const mockProducts: RecommendedProductResponse[] = [
     wishId: null,
     fundingId: null,
     fundingInProgress: false,
+    deadline: null,
   },
   {
     id: 5,
@@ -41,6 +42,7 @@ const mockProducts: RecommendedProductResponse[] = [
     wishId: null,
     fundingId: null,
     fundingInProgress: false,
+    deadline: null,
   },
 ];
 

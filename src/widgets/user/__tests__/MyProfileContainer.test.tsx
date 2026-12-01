@@ -13,11 +13,13 @@ const withdraw = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ back, push }) }));
 vi.mock("@/hooks/mutations/user/useWithdrawMutation");
 vi.mock("@/hooks/queries/user/useMyProfileQuery");
+const updateProfile = vi.fn();
+const uploadProfileImage = vi.fn();
 vi.mock("@/hooks/mutations/user/useUpdateMyProfileMutation", () => ({
-  useUpdateMyProfileMutation: () => ({ mutate: vi.fn(), isPending: false }),
+  useUpdateMyProfileMutation: () => ({ mutate: updateProfile, isPending: false }),
 }));
 vi.mock("@/hooks/mutations/user/useUploadProfileImageMutation", () => ({
-  useUploadProfileImageMutation: () => ({ mutate: vi.fn() }),
+  useUploadProfileImageMutation: () => ({ mutate: uploadProfileImage }),
 }));
 vi.mock("@/widgets/user/ConnectedAccountBottomSheet", () => ({
   default: ({ open, email }: { open: boolean; email: string | null }) =>
@@ -119,6 +121,49 @@ describe("MyProfileContainer", () => {
     await userEvent.click(screen.getByRole("button", { name: "뒤로 가기" }));
 
     await waitFor(() => expect(back).toHaveBeenCalledTimes(1));
+  });
+
+  describe("프로필 이미지 미리보기", () => {
+    const uploadPhoto = async (container: HTMLElement) => {
+      const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+      await userEvent.upload(input, new File(["dummy"], "photo.png", { type: "image/png" }));
+    };
+
+    beforeAll(() => {
+      URL.createObjectURL = vi.fn(() => "blob:mock-url");
+      URL.revokeObjectURL = vi.fn();
+      global.createImageBitmap = vi.fn(() =>
+        Promise.resolve({ close: vi.fn() }),
+      ) as unknown as typeof createImageBitmap;
+    });
+
+    it("이미지 업로드가 실패하면 미리보기를 내리고 이전 이미지로 되돌린다", async () => {
+      uploadProfileImage.mockImplementation((_file: File, options: { onError: () => void }) =>
+        setTimeout(options.onError),
+      );
+      const { container } = render(<MyProfileContainer />);
+
+      await uploadPhoto(container);
+      expect(await screen.findByAltText("프로필 이미지")).toHaveAttribute("src", "blob:mock-url");
+
+      await waitFor(() => expect(screen.queryByAltText("프로필 이미지")).not.toBeInTheDocument());
+    });
+
+    it("프로필 저장이 실패하면 미리보기를 내리고 이전 이미지로 되돌린다", async () => {
+      uploadProfileImage.mockImplementation(
+        (_file: File, options: { onSuccess: (imageUrl: string) => void }) =>
+          setTimeout(() => options.onSuccess("https://example.com/uploaded.png")),
+      );
+      updateProfile.mockImplementation((_body: unknown, options: { onError: () => void }) =>
+        setTimeout(options.onError),
+      );
+      const { container } = render(<MyProfileContainer />);
+
+      await uploadPhoto(container);
+      expect(await screen.findByAltText("프로필 이미지")).toHaveAttribute("src", "blob:mock-url");
+
+      await waitFor(() => expect(screen.queryByAltText("프로필 이미지")).not.toBeInTheDocument());
+    });
   });
 
   // 성공 뒤 랜딩 새로고침은 useWithdrawMutation 테스트에서 검증한다
