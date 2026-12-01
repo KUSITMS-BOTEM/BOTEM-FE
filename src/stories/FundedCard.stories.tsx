@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import FundedCard from "@/widgets/funding/FundedCard";
 
 const meta = {
-  title: "Widgets/FundedCard",
+  title: "Widgets/Home/FundedCard",
   component: FundedCard,
   parameters: {
     layout: "centered",
