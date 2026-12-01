@@ -11,7 +11,7 @@ import { ApiError } from "@/types/api";
 import { openPendingTab } from "@/utils/openPendingTab";
 import FundingLockedView from "@/widgets/funding/FundingLockedView";
 import SurpriseResultView from "@/widgets/funding/SurpriseResultView";
-import SurpriseDetailViewSkeleton from "@/widgets/funding/skeleton/SurpriseDetailViewSkeleton";
+import SurpriseResultViewSkeleton from "@/widgets/funding/skeleton/SurpriseResultViewSkeleton";
 
 // 공개 전에는 존재 여부를 숨기려고 서버가 404로 주는 코드
 const SURPRISE_LOCKED = "FUNDING_016";
@@ -57,5 +57,5 @@ export default function SurpriseResultContainer({ fundingId }: SurpriseResultCon
     return <FundingLockedView />;
   }
   if (isError || isSuccess) return <ErrorView onRetry={() => void refetch()} onClose={goHome} />;
-  return <SurpriseDetailViewSkeleton />;
+  return <SurpriseResultViewSkeleton />;
 }

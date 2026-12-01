@@ -4,7 +4,10 @@ import { contributionService } from "@/apis/contribution/contributionService";
 import { pendingContributionsQueryKey } from "@/hooks/queries/contribution/usePendingContributionsQuery";
 import { fundingManagementQueryKey } from "@/hooks/queries/funding/useFundingManagementQuery";
 import { homeFundingsQueryKey } from "@/hooks/queries/home/useHomeFundingsQuery";
-import type { DecideContributionsRequest } from "@/types/contribution/contribution";
+import type {
+  DecideContributionsRequest,
+  PendingContributionListResponse,
+} from "@/types/contribution/contribution";
 
 type DecideContributionsVariables = DecideContributionsRequest & { fundingId: number };
 
@@ -15,11 +18,28 @@ export const useDecideContributionsMutation = () => {
   return useMutation({
     mutationFn: ({ fundingId, ...body }: DecideContributionsVariables) =>
       contributionService.decideContributions(fundingId, body),
-    onSuccess: (_data, { fundingId }) => {
+    onMutate: async ({ fundingId, contributionIds }) => {
+      const queryKey = pendingContributionsQueryKey(fundingId);
+      // 진행 중인 재조회가 늦게 도착해 뺀 항목을 되살리지 않게 먼저 취소한다
+      await queryClient.cancelQueries({ queryKey });
+      const previous = queryClient.getQueryData<PendingContributionListResponse>(queryKey);
+      queryClient.setQueryData<PendingContributionListResponse>(queryKey, current => {
+        if (!current) return current;
+        const contributions = current.contributions.filter(
+          ({ contributionId }) => !contributionIds.includes(contributionId),
+        );
+        return { pendingContributionCount: contributions.length, contributions };
+      });
+      return { previous };
+    },
+    onError: (_error, { fundingId }, context) => {
+      queryClient.setQueryData(pendingContributionsQueryKey(fundingId), context?.previous);
+    },
+    // 진행률은 서버가 계산하므로 미리 바꾸지 않는다. 목록은 이미 갱신돼 재조회를 기다리지 않는다
+    onSettled: (_data, _error, { fundingId }) => {
       queryClient.invalidateQueries({ queryKey: homeFundingsQueryKey });
       queryClient.invalidateQueries({ queryKey: fundingManagementQueryKey(fundingId) });
-      // 확인 대기 목록 재조회까지 끝나야 isPending이 풀리도록 promise를 반환한다 (재조회 전 처리한 항목이 목록에 남아 다시 눌리는 것 방지)
-      return queryClient.invalidateQueries({ queryKey: pendingContributionsQueryKey(fundingId) });
+      queryClient.invalidateQueries({ queryKey: pendingContributionsQueryKey(fundingId) });
     },
   });
 };
