@@ -54,6 +54,18 @@ describe("FloatingButton", () => {
     expect(screen.queryByText("항목1")).not.toBeInTheDocument();
   });
 
+  it("메뉴 항목에 포커스가 있을 때 Escape를 누르면 닫히고 포커스가 연 버튼으로 돌아온다", async () => {
+    const user = userEvent.setup();
+    render(<FloatingButton items={items} />);
+
+    await user.click(screen.getByRole("button", { name: "추가 메뉴 열기" }));
+    screen.getByRole("button", { name: "항목1" }).focus();
+    await user.keyboard("{Escape}");
+
+    expect(screen.queryByText("항목1")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "추가 메뉴 열기" })).toHaveFocus();
+  });
+
   it("항목 선택 시 onSelect가 해당 item/index로 호출되고 메뉴가 닫힌다", async () => {
     const handleSelect = vi.fn();
     const user = userEvent.setup();
