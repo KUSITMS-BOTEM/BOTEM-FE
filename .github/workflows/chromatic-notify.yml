@@ -35,6 +35,7 @@ jobs:
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           exitZeroOnChanges: true
+          onlyChanged: true
 
       # GitHub가 2019-10-16부터 push 이벤트 payload의 commits[].added/removed/modified를 비우기 때문에
       # (https://github.blog/changelog/2019-10-16-changes-in-github-actions-push-event-payload/)
