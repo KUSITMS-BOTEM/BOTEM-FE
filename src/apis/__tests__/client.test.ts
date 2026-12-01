@@ -337,3 +337,98 @@ describe("직접 로그아웃·탈퇴한 뒤의 401", () => {
     await expect(clientApi.get("/seed-pools")).rejects.toMatchObject({ code: "AUTH_EXPIRED" });
   });
 });
+
+describe("새로고침 직후 메모리에 토큰이 없을 때", () => {
+  // 세션 표시는 모듈 변수라 다른 테스트에 남지 않도록 모듈을 새로 불러온다
+  const loadFreshClient = async () => {
+    vi.resetModules();
+    const client = await import("../client");
+    const { useAuthStore: freshAuthStore } = await import("@/store/authStore");
+    return { ...client, freshAuthStore };
+  };
+
+  it("로그인 화면이면 첫 요청 전에 재발급을 한 번만 하고 401 없이 새 토큰을 싣는다", async () => {
+    const { clientApi: freshApi, markSessionStarted } = await loadFreshClient();
+    markSessionStarted();
+    let reissueCount = 0;
+    const receivedAuth: (string | null)[] = [];
+
+    server.use(
+      http.post(`${BASE_URL}/api/auth/reissue`, () => {
+        reissueCount += 1;
+        return HttpResponse.json({
+          success: true,
+          data: { accessToken: VALID_TOKEN },
+          error: null,
+        });
+      }),
+      http.get(`${BASE_URL}/seed-pools`, ({ request }) => {
+        receivedAuth.push(request.headers.get("authorization"));
+        return HttpResponse.json({ success: true, data: null, error: null });
+      }),
+    );
+
+    await Promise.all([freshApi.get("/seed-pools"), freshApi.get("/seed-pools")]);
+
+    expect(reissueCount).toBe(1);
+    expect(receivedAuth).toEqual([`Bearer ${VALID_TOKEN}`, `Bearer ${VALID_TOKEN}`]);
+  });
+
+  it("로그인 화면 표시가 없으면(게스트) 재발급 없이 토큰 없이 보낸다", async () => {
+    const { clientApi: freshApi } = await loadFreshClient();
+    let reissueCount = 0;
+    let receivedAuth: string | null = "unset";
+
+    server.use(
+      http.post(`${BASE_URL}/api/auth/reissue`, () => {
+        reissueCount += 1;
+        return new HttpResponse(null, { status: 401 });
+      }),
+      http.get(`${BASE_URL}/seed-pools`, ({ request }) => {
+        receivedAuth = request.headers.get("authorization");
+        return HttpResponse.json({ success: true, data: { id: 1 }, error: null });
+      }),
+    );
+
+    await expect(freshApi.get("/seed-pools")).resolves.toEqual({ id: 1 });
+    expect(reissueCount).toBe(0);
+    expect(receivedAuth).toBeNull();
+  });
+
+  it("직접 로그아웃한 뒤에는 로그인 화면 표시가 있어도 재발급 없이 보낸다", async () => {
+    const { clientApi: freshApi, markSessionStarted, freshAuthStore } = await loadFreshClient();
+    markSessionStarted();
+    freshAuthStore.getState().markSignedOut();
+    let reissueCount = 0;
+
+    server.use(
+      http.post(`${BASE_URL}/api/auth/reissue`, () => {
+        reissueCount += 1;
+        return new HttpResponse(null, { status: 401 });
+      }),
+      http.get(`${BASE_URL}/seed-pools`, () =>
+        HttpResponse.json({ success: true, data: { id: 1 }, error: null }),
+      ),
+    );
+
+    await expect(freshApi.get("/seed-pools")).resolves.toEqual({ id: 1 });
+    expect(reissueCount).toBe(0);
+  });
+
+  it("선제 재발급이 거부되면 AUTH_EXPIRED로 끝나고 원요청은 보내지 않는다", async () => {
+    const { clientApi: freshApi, markSessionStarted } = await loadFreshClient();
+    markSessionStarted();
+    let requestCount = 0;
+
+    server.use(
+      http.post(`${BASE_URL}/api/auth/reissue`, () => new HttpResponse(null, { status: 401 })),
+      http.get(`${BASE_URL}/seed-pools`, () => {
+        requestCount += 1;
+        return HttpResponse.json({ success: true, data: null, error: null });
+      }),
+    );
+
+    await expect(freshApi.get("/seed-pools")).rejects.toMatchObject({ code: "AUTH_EXPIRED" });
+    expect(requestCount).toBe(0);
+  });
+});

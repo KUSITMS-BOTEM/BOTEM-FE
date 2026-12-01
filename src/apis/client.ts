@@ -61,6 +61,13 @@ const baseKy = ky.create({
 
 let refreshPromise: Promise<ReissueTokens> | null = null;
 
+// isLoggedIn 쿠키는 httpOnly라 JS가 읽지 못한다. proxy가 로그인을 보장하는 (afterLogin) 화면이 렌더될 때 표시해 둔다
+let hasSession = false;
+
+export function markSessionStarted() {
+  hasSession = true;
+}
+
 // 시도 1회당 timeout — 즉시 재시도 1회를 포함한 최악 대기 시간이 5초(2 × 2.5초)가 되도록 잡는다
 const REISSUE_TIMEOUT_MS = 2500;
 
@@ -140,9 +147,13 @@ const clientKy = ky.create({
   hooks: {
     beforeRequest: [
       async ({ request }) => {
+        const { signedOut } = useAuthStore.getState();
         let { accessToken } = useAuthStore.getState();
+        // 새로고침 직후엔 메모리 토큰이 없다. 토큰 없이 보내면 401 → 재발급 → 재시도(backoff 포함)로 왕복이 늘어
+        // 첫 요청 전에 재발급을 기다린다. 동시 요청은 refreshPromise 하나를 같이 기다린다
+        const needsReissue = accessToken ? isTokenExpired(accessToken) : hasSession && !signedOut;
 
-        if (accessToken && isTokenExpired(accessToken)) {
+        if (needsReissue) {
           const tokens = await reissueOrThrow();
           useAuthStore.getState().setAccessToken(tokens.accessToken);
           accessToken = tokens.accessToken;
