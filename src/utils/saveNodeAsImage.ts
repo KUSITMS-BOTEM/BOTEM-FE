@@ -1,5 +1,7 @@
 import { toSvg } from "html-to-image";
 
+import { getUsedFontCSS } from "@/utils/getUsedFontCSS";
+
 // 카드의 CSS 너비가 320~400px라 2배는 휴대폰 화면 폭보다 작아 확대돼 흐려진다
 const IMAGE_PIXEL_RATIO = 4;
 // WebKit은 SVG 안의 사진을 처음 그릴 때에야 디코딩하고 끝났다는 신호도 없어, 한 번 그린 뒤 기다렸다가 다시 그린다
@@ -12,7 +14,9 @@ const isTouchDevice = () =>
 
 async function renderNodeToBlob(node: HTMLElement) {
   const image = new Image();
-  image.src = await toSvg(node, { cacheBust: true });
+  // fontEmbedCSS를 주지 않으면 패밀리의 글꼴 파일을 unicode-range와 상관없이 모두, cacheBust 때문에 캐시 없이 다시 받는다
+  const fontEmbedCSS = await getUsedFontCSS(node);
+  image.src = await toSvg(node, { cacheBust: true, fontEmbedCSS });
   await image.decode();
 
   const canvas = document.createElement("canvas");

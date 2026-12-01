@@ -12,7 +12,9 @@ import FundingDetailContainer from "@/widgets/funding/FundingDetailContainer";
 const push = vi.fn();
 const back = vi.fn();
 const replace = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, back, replace }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push, back, replace, prefetch: vi.fn() }),
+}));
 
 // 로그인 뮤테이션은 QueryClient가 필요하므로 대체한다
 vi.mock("@/hooks/mutations/auth/useKakaoLoginUriMutation", () => ({

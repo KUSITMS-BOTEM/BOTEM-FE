@@ -1,6 +1,7 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useRouter } from "next/navigation";
+import { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 
 import { useCreateContributionMutation } from "@/hooks/mutations/contribution/useCreateContributionMutation";
 import { useCreateMessageContributionMutation } from "@/hooks/mutations/contribution/useCreateMessageContributionMutation";
@@ -46,6 +47,13 @@ export function useContributionFlow({
   } | null>(null);
   // 같은 플로우에서 실패 후 재시도하면 같은 키로 보내 서버가 중복 참여를 만들지 않게 한다. 금액이 바뀌면 새로 만든다
   const requestKeyRef = useRef("");
+  // 마지막 입력 단계에서 완료 화면을 미리 받는다. 회원은 비밀번호가 없어 편지가 마지막이다
+  const isLastInputStep = isPasswordOpen || (isMember && isLetterOpen);
+  useEffect(() => {
+    if (!isLastInputStep) return;
+    // loading.js가 없는 동적 라우트라 FULL이 아니면 화면 데이터와 JS를 받지 않는다
+    router.prefetch(`/share/${shareKey}/complete`, { kind: PrefetchKind.FULL });
+  }, [isLastInputStep, router, shareKey]);
   // 제출·송금 확인 중에 종료하면 입력이 초기화돼 이후 요청이 빈 비밀번호·이름으로 이어지므로 막는다
   const requestExit = () => {
     if (!isRequesting && !markTransferSent.isPending) setIsExitOpen(true);

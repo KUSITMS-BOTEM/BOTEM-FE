@@ -1,8 +1,10 @@
 import { toSvg } from "html-to-image";
 
+import { getUsedFontCSS } from "@/utils/getUsedFontCSS";
 import { createImageFile, saveNodeAsImage, shareOrDownloadImage } from "@/utils/saveNodeAsImage";
 
 vi.mock("html-to-image", () => ({ toSvg: vi.fn() }));
+vi.mock("@/utils/getUsedFontCSS", () => ({ getUsedFontCSS: vi.fn(async () => "") }));
 
 const FILENAME = "card.png";
 const node = document.createElement("div");
@@ -118,6 +120,18 @@ describe("saveNodeAsImage", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("카드에 필요한 글꼴만 담은 CSS를 넘기고 상품 사진은 캐시 없이 받게 한다", async () => {
+    vi.mocked(getUsedFontCSS).mockResolvedValueOnce("@font-face {}");
+
+    await createImageFile(node, FILENAME);
+
+    expect(getUsedFontCSS).toHaveBeenCalledWith(node);
+    expect(toSvg).toHaveBeenLastCalledWith(node, {
+      cacheBust: true,
+      fontEmbedCSS: "@font-face {}",
+    });
   });
 
   it("이미지 생성 결과가 없으면 에러를 던진다", async () => {
