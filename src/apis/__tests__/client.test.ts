@@ -431,4 +431,30 @@ describe("새로고침 직후 메모리에 토큰이 없을 때", () => {
     await expect(freshApi.get("/seed-pools")).rejects.toMatchObject({ code: "AUTH_EXPIRED" });
     expect(requestCount).toBe(0);
   });
+
+  it("재발급이 거부된 뒤에는 세션 표시가 다시 켜져도 재발급 없이 토큰 없이 보낸다(게스트 /share 등)", async () => {
+    const { clientApi: freshApi, markSessionStarted } = await loadFreshClient();
+    markSessionStarted();
+    let reissueCount = 0;
+    const receivedAuth: (string | null)[] = [];
+
+    server.use(
+      http.post(`${BASE_URL}/api/auth/reissue`, () => {
+        reissueCount += 1;
+        return new HttpResponse(null, { status: 401 });
+      }),
+      http.get(`${BASE_URL}/seed-pools`, ({ request }) => {
+        receivedAuth.push(request.headers.get("authorization"));
+        return HttpResponse.json({ success: true, data: { id: 1 }, error: null });
+      }),
+    );
+
+    await expect(freshApi.get("/seed-pools")).rejects.toMatchObject({ code: "AUTH_EXPIRED" });
+    // (afterLogin) 레이아웃이 다시 렌더되면 또 불린다
+    markSessionStarted();
+
+    await expect(freshApi.get("/seed-pools")).resolves.toEqual({ id: 1 });
+    expect(reissueCount).toBe(1);
+    expect(receivedAuth).toEqual([null]);
+  });
 });
