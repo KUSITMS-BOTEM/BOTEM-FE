@@ -257,15 +257,3 @@ describe("queryClient 인증 에러 처리", () => {
     },
   );
 });
-
-describe("queryClient 분기 신호 처리", () => {
-  it("HOME_001(홈에 펀딩이 있음)은 다시 물어도 같은 답이라 기본 retry를 타지 않는다", async () => {
-    const queryFn = vi.fn().mockRejectedValue(new ApiError("HOME_001"));
-
-    await queryClient
-      .fetchQuery({ queryKey: ["HOME_001"], queryFn, retryDelay: 0 })
-      .catch(() => {});
-
-    expect(queryFn).toHaveBeenCalledTimes(1);
-  });
-});

@@ -59,7 +59,7 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
   // X는 이번 방문에서만 숨긴다. 열기 전까지는 서버가 계속 공개 카드를 내려준다
   const [surpriseBannerClosed, setSurpriseBannerClosed] = useState(false);
   const hasNoFunding = fundingCards?.length === 0;
-  const noFundingQuery = useHomeNoFundingQuery();
+  const noFundingQuery = useHomeNoFundingQuery({ enabled: hasNoFunding });
   const fundingsFailed = fundingsQuery.isError && !fundingCards;
   const noFundingFailed = hasNoFunding && noFundingQuery.isError && !noFundingQuery.data;
   // 프로필(닉네임)은 펀딩 카드 문구에만 쓰여, 카드가 있을 때만 실패를 화면에 드러낸다
