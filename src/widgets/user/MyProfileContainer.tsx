@@ -66,17 +66,23 @@ export default function MyProfileContainer() {
     useUploadProfileImageMutation();
   const { mutate: updateProfile, isPending: isSavingImage } = useUpdateMyProfileMutation();
   const isImageBusy = isUploadingImage || isSavingImage;
+  // 업로드·저장이 실패하면 올려서 고른 사진의 미리보기를 내리고 이전 이미지로 되돌린다
+  const [previewResetKey, setPreviewResetKey] = useState(0);
+  const resetPreview = () => setPreviewResetKey(key => key + 1);
 
   const handleProfileImageChange = (file: File) => {
     if (!profile?.birthday) return;
     const { birthday } = profile;
     const name = getDisplayName(profile);
     uploadProfileImage(file, {
-      onSuccess: imageUrl => updateProfile({ name, birthday, profileImageUrl: imageUrl }),
-      onError: () =>
+      onSuccess: imageUrl =>
+        updateProfile({ name, birthday, profileImageUrl: imageUrl }, { onError: resetPreview }),
+      onError: () => {
+        resetPreview();
         useErrorDialogStore
           .getState()
-          .openErrorDialog("이미지 업로드에 실패했어요. 다시 시도해주세요"),
+          .openErrorDialog("이미지 업로드에 실패했어요. 다시 시도해주세요");
+      },
     });
   };
 
@@ -111,6 +117,7 @@ export default function MyProfileContainer() {
                   // 수정 API가 생일을 필수로 받아, 생일이 없으면 저장할 수 없는 선택 버튼을 숨긴다
                   showIconButton={Boolean(profile?.birthday)}
                   isUploading={isImageBusy}
+                  previewResetKey={previewResetKey}
                 />
               </div>
               <List

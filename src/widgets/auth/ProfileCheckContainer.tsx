@@ -46,6 +46,8 @@ export default function ProfileCheckContainer() {
   const [uploadedImageUrl, setUploadedImageUrl] = useState(
     () => getSignupFlow()?.profileImageUrl ?? undefined,
   );
+  // 업로드가 실패하면 올려서 고른 사진의 미리보기를 내리고 이전 이미지로 되돌린다
+  const [previewResetKey, setPreviewResetKey] = useState(0);
   const [syncedProfile, setSyncedProfile] = useState<MyProfile>();
   // 뒤로 가기(로그아웃)가 성공해도 랜딩으로 바뀌기 전까지 잠가 둔다. 실패 때만 푼다
   const [isLeaving, setIsLeaving] = useState(false);
@@ -76,10 +78,12 @@ export default function ProfileCheckContainer() {
   const handleProfileImageChange = (file: File) => {
     uploadProfileImage(file, {
       onSuccess: imageUrl => setUploadedImageUrl(imageUrl),
-      onError: () =>
+      onError: () => {
+        setPreviewResetKey(key => key + 1);
         useErrorDialogStore
           .getState()
-          .openErrorDialog("이미지 업로드에 실패했어요. 다시 시도해주세요"),
+          .openErrorDialog("이미지 업로드에 실패했어요. 다시 시도해주세요");
+      },
     });
   };
 
@@ -128,6 +132,7 @@ export default function ProfileCheckContainer() {
                 allowedTypes={ALLOWED_PROFILE_IMAGE_TYPES}
                 maxSizeBytes={MAX_PROFILE_IMAGE_SIZE_BYTES}
                 isUploading={isUploadingImage}
+                previewResetKey={previewResetKey}
               />
             </motion.div>
             <motion.div
