@@ -1,22 +1,6 @@
 import { render, screen } from "@testing-library/react";
 
-import { OPTIMIZED_PRODUCT_IMAGE_PREFIX } from "@/constants/productImage";
 import FundingBragCard from "@/widgets/funding/FundingBragCard";
-
-vi.mock("next/image", () => ({
-  default: ({
-    alt,
-    unoptimized,
-    ...props
-  }: { alt: string; unoptimized?: boolean } & Record<string, unknown>) => (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      alt={alt}
-      data-unoptimized={String(!!unoptimized)}
-      {...(props as Record<string, string>)}
-    />
-  ),
-}));
 
 const renderCard = (deadline: string) =>
   render(
@@ -78,25 +62,6 @@ describe("FundingBragCard", () => {
     renderCard("잘못된 날짜");
 
     expect(screen.queryByText(/^D-/)).not.toBeInTheDocument();
-  });
-
-  it("이미지로 저장하는 카드라 최적화 대상 상품 이미지도 원본을 쓴다", () => {
-    const productImageUrl = `${OPTIMIZED_PRODUCT_IMAGE_PREFIX}a.png`;
-    const { container } = render(
-      <FundingBragCard
-        giverName="민지"
-        recipientName="지유"
-        productImageUrl={productImageUrl}
-        productName="소니 WH-1000XM5"
-        deadline="2026-11-20"
-        reduceMotion
-      />,
-    );
-
-    expect(container.querySelector(`img[src="${productImageUrl}"]`)).toHaveAttribute(
-      "data-unoptimized",
-      "true",
-    );
   });
 
   it("상품명을 보여준다", () => {

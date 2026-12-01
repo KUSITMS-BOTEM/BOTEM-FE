@@ -6,10 +6,20 @@ export const recommendedProductHandlers = [
   http.get("*/api/recommended-products", async ({ request }) => {
     // 스켈레톤 UI를 눈으로 확인할 수 있게 지연을 둔다
     await delay(1000);
-    const category = new URL(request.url).searchParams.get("category");
-    const data = category
+    const { searchParams } = new URL(request.url);
+    const category = searchParams.get("category");
+    const page = Number(searchParams.get("page") ?? 0);
+    const size = Number(searchParams.get("size") ?? 10);
+    const products = category
       ? MOCK_RECOMMENDED_PRODUCTS.filter(product => product.category === category)
       : MOCK_RECOMMENDED_PRODUCTS;
+    const data = {
+      content: products.slice(page * size, (page + 1) * size),
+      page,
+      size,
+      totalElements: products.length,
+      hasNext: (page + 1) * size < products.length,
+    };
 
     return HttpResponse.json({ success: true, data, error: null });
   }),

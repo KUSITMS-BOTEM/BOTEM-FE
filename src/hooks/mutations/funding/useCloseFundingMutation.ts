@@ -4,6 +4,7 @@ import { fundingService } from "@/apis/funding/fundingService";
 import { closedFundingsQueryKey } from "@/hooks/queries/funding/useClosedFundingsQuery";
 import { fundingManagementQueryKey } from "@/hooks/queries/funding/useFundingManagementQuery";
 import { homeQueryKey } from "@/hooks/queries/home/useHomeFundingsQuery";
+import { recommendedProductsQueryKey } from "@/hooks/queries/recommended-product/useRecommendedProductsQuery";
 import { wishesQueryKey } from "@/hooks/queries/wish/useWishesQuery";
 
 export const useCloseFundingMutation = () => {
@@ -21,6 +22,7 @@ export const useCloseFundingMutation = () => {
       queryClient.invalidateQueries({ queryKey: closedFundingsQueryKey });
       // 참여자 0명 종료는 같은 위시로 다시 펀딩을 열 수 있게 되므로 위시의 펀딩 상태도 다시 읽는다
       queryClient.invalidateQueries({ queryKey: wishesQueryKey });
+      queryClient.invalidateQueries({ queryKey: recommendedProductsQueryKey });
     },
   });
 };

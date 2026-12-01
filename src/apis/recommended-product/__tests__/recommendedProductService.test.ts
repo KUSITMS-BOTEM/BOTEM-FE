@@ -25,37 +25,45 @@ const mockRecommendedProducts: RecommendedProductResponse[] = [
   },
 ];
 
+const mockPage = {
+  content: mockRecommendedProducts,
+  page: 0,
+  size: 10,
+  totalElements: 1,
+  hasNext: false,
+};
+
 describe("recommendedProductService.getRecommendedProducts", () => {
-  it("category 인자 없이 호출하면 clientApi.get을 두 번째 인자 undefined로 호출한다", async () => {
-    vi.mocked(clientApi.get).mockResolvedValue(mockRecommendedProducts);
+  it("category 없이 호출하면 page와 size=10만 보낸다", async () => {
+    vi.mocked(clientApi.get).mockResolvedValue(mockPage);
 
-    await recommendedProductService.getRecommendedProducts();
+    await recommendedProductService.getRecommendedProducts(0);
 
-    expect(clientApi.get).toHaveBeenCalledWith("/api/recommended-products", undefined);
+    expect(clientApi.get).toHaveBeenCalledWith("/api/recommended-products", { page: 0, size: 10 });
   });
 
-  it("category 인자를 주면 clientApi.get을 { category } 객체로 호출한다", async () => {
-    vi.mocked(clientApi.get).mockResolvedValue(mockRecommendedProducts);
+  it("category를 주면 page·size와 함께 보낸다", async () => {
+    vi.mocked(clientApi.get).mockResolvedValue(mockPage);
 
-    await recommendedProductService.getRecommendedProducts("EARPHONE_HEADPHONE");
+    await recommendedProductService.getRecommendedProducts(2, "EARPHONE_HEADPHONE");
 
     expect(clientApi.get).toHaveBeenCalledWith("/api/recommended-products", {
+      page: 2,
+      size: 10,
       category: "EARPHONE_HEADPHONE",
     });
   });
 
   it("clientApi.get이 반환한 값을 그대로 반환한다", async () => {
-    vi.mocked(clientApi.get).mockResolvedValue(mockRecommendedProducts);
+    vi.mocked(clientApi.get).mockResolvedValue(mockPage);
 
-    await expect(recommendedProductService.getRecommendedProducts()).resolves.toEqual(
-      mockRecommendedProducts,
-    );
+    await expect(recommendedProductService.getRecommendedProducts(0)).resolves.toEqual(mockPage);
   });
 
   it("clientApi.get이 실패하면 에러를 그대로 전파한다", async () => {
     const error = new Error("추천 상품 조회 실패");
     vi.mocked(clientApi.get).mockRejectedValue(error);
 
-    await expect(recommendedProductService.getRecommendedProducts()).rejects.toBe(error);
+    await expect(recommendedProductService.getRecommendedProducts(0)).rejects.toBe(error);
   });
 });
