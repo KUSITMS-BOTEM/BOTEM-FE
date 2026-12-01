@@ -108,7 +108,8 @@ export default function DepositConfirmSheet({
         decision: action === "received" ? "CONFIRM" : "REJECT",
       });
       if (session !== sessionRef.current) return;
-      setSelectedIds([]);
+      // 목록이 먼저 갱신돼 요청 중에 다음 건을 고를 수 있으므로 이번에 보낸 선택만 비운다
+      setSelectedIds(prev => prev.filter(id => !ids.includes(id)));
       // 이미 같은 결과였던 참여까지 되돌리면 원래 상태가 바뀌므로 이번에 바뀐 참여만 실행 취소 대상이다
       const undoIds = (data?.contributions ?? [])
         .filter(({ changed }) => changed)
@@ -246,7 +247,13 @@ export default function DepositConfirmSheet({
                 모든 내역을 확인했어요
               </p>
               {onReveal && (
-                <Button color="neutral" variant="weak" size="medium" onClick={onReveal}>
+                // 목록은 응답 전에 비므로, 서버에 반영되기 전에는 공개로 넘어가지 못하게 잠근다
+                <Button
+                  color="neutral"
+                  variant="weak"
+                  size="medium"
+                  disabled={isBusy}
+                  onClick={onReveal}>
                   {revealLabel}
                 </Button>
               )}
