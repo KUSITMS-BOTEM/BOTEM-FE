@@ -6,7 +6,7 @@ import { getTodayDate } from "@/utils/funding/formatDeadline";
 import ProductInfo from "@/widgets/funding/ProductInfo";
 
 const meta = {
-  title: "Components/ProductInfo",
+  title: "Widgets/Funding/ProductInfo",
   component: ProductInfo,
   parameters: {
     layout: "centered",
