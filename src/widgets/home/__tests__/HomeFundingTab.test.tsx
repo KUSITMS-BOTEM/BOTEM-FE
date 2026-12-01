@@ -181,14 +181,53 @@ beforeEach(() => {
 });
 
 describe("HomeFundingTab", () => {
-  it("펀딩 카드가 있으면 카드 캐러셀을 보여주고 펀딩 없는 홈은 요청하지 않는다", () => {
-    mockQueries({ data: fundingList([fundingCard]) });
+  it("펀딩 카드가 있으면 함께 받은 HAS_FUNDING 응답과 상관없이 카드 캐러셀을 보여준다", () => {
+    mockQueries({ data: fundingList([fundingCard]) }, { data: makeNoFunding("HAS_FUNDING") });
 
     renderTab();
 
     expect(screen.getByText("작은 보탬들이 차곡차곡 쌓이고 있어요")).toBeInTheDocument();
     expect(screen.getByText("지유님의 펀딩")).toBeInTheDocument();
-    expect(useHomeNoFundingQuery).toHaveBeenCalledWith({ enabled: false });
+    expect(fundingsRefetch).not.toHaveBeenCalled();
+    expect(noFundingRefetch).not.toHaveBeenCalled();
+  });
+
+  it("펀딩 목록은 비었는데 HAS_FUNDING이면 스켈레톤을 유지한 채 두 조회를 한 번 다시 요청한다", async () => {
+    mockQueries({ data: fundingList([]) }, { data: makeNoFunding("HAS_FUNDING") });
+
+    renderTab();
+
+    expect(screen.getByRole("region", { name: "펀딩 불러오는 중" })).toBeInTheDocument();
+    expect(fundingsRefetch).toHaveBeenCalledTimes(1);
+    expect(noFundingRefetch).toHaveBeenCalledTimes(1);
+    // 마운트 재조회가 진행 중이면 취소하지 않고 그 응답을 기다려야 요청이 겹치지 않는다
+    expect(fundingsRefetch).toHaveBeenCalledWith({ cancelRefetch: false });
+    expect(noFundingRefetch).toHaveBeenCalledWith({ cancelRefetch: false });
+  });
+
+  it("어긋남이 풀린 뒤 다시 어긋나면 두 조회를 한 번 더 다시 요청한다", async () => {
+    mockQueries({ data: fundingList([]) }, { data: makeNoFunding("HAS_FUNDING") });
+    const { rerender } = renderTab();
+    await waitFor(() => expect(fundingsRefetch).toHaveBeenCalledTimes(1));
+
+    mockQueries({ data: fundingList([]) }, { data: makeNoFunding("EMPTY") });
+    rerender(<HomeFundingTab onAddWish={vi.fn()} />);
+    mockQueries({ data: fundingList([]) }, { data: makeNoFunding("HAS_FUNDING") });
+    rerender(<HomeFundingTab onAddWish={vi.fn()} />);
+
+    await waitFor(() => expect(fundingsRefetch).toHaveBeenCalledTimes(2));
+    expect(noFundingRefetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("다시 받아도 펀딩 목록과 HAS_FUNDING이 어긋나면 다시 시도 화면을 보여주고 두 조회를 다시 요청한다", async () => {
+    mockQueries({ data: fundingList([]) }, { data: makeNoFunding("HAS_FUNDING") });
+
+    renderTab();
+    await userEvent.click(await screen.findByRole("button", { name: "다시 시도" }));
+
+    expect(screen.getByText("홈 정보를 불러오지 못했어요")).toBeInTheDocument();
+    expect(fundingsRefetch).toHaveBeenCalledTimes(2);
+    expect(noFundingRefetch).toHaveBeenCalledTimes(2);
   });
 
   it("서버가 내려준 순서 그대로 카드를 보여준다", async () => {
@@ -226,7 +265,6 @@ describe("HomeFundingTab", () => {
 
     renderTab();
 
-    expect(useHomeNoFundingQuery).toHaveBeenCalledWith({ enabled: true });
     expect(screen.getByText("지유님, 펀딩 열어볼까요?")).toBeInTheDocument();
     expect(screen.getByText("다이슨 에어랩")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "펀딩 열기" })).toBeInTheDocument();

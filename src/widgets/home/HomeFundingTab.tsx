@@ -59,13 +59,26 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
   // X는 이번 방문에서만 숨긴다. 열기 전까지는 서버가 계속 공개 카드를 내려준다
   const [surpriseBannerClosed, setSurpriseBannerClosed] = useState(false);
   const hasNoFunding = fundingCards?.length === 0;
-  const noFundingQuery = useHomeNoFundingQuery({ enabled: hasNoFunding });
+  const noFundingQuery = useHomeNoFundingQuery();
+  const { refetch: refetchFundings } = fundingsQuery;
+  const { refetch: refetchNoFunding } = noFundingQuery;
+  // 두 조회를 동시에 보내 그 사이 펀딩이 생기거나 사라지면 답이 어긋난다. 한 번 다시 받아도 어긋나면 실패로 본다
+  const fundingStateMismatch = hasNoFunding && noFundingQuery.data?.state === "HAS_FUNDING";
+  const [mismatchRefetched, setMismatchRefetched] = useState(false);
+  // 어긋남이 풀리면 다음에 다시 어긋날 때도 한 번은 다시 받아 본다
+  if (!fundingStateMismatch && mismatchRefetched) setMismatchRefetched(false);
+  const mismatchFailed = fundingStateMismatch && mismatchRefetched;
+  useEffect(() => {
+    if (!fundingStateMismatch || mismatchRefetched) return;
+    // 마운트 재조회가 이미 날아가는 중이면 취소하고 다시 보내지 않고 그 응답을 기다린다
+    const options = { cancelRefetch: false };
+    void Promise.all([refetchFundings(options), refetchNoFunding(options)]).finally(() =>
+      setMismatchRefetched(true),
+    );
+  }, [fundingStateMismatch, mismatchRefetched, refetchFundings, refetchNoFunding]);
   const fundingsFailed = fundingsQuery.isError && !fundingCards;
   const noFundingFailed = hasNoFunding && noFundingQuery.isError && !noFundingQuery.data;
-  // 프로필(닉네임)은 펀딩 카드 문구에만 쓰여, 카드가 있을 때만 실패를 화면에 드러낸다
   const profileFailed = !!fundingCards?.length && profileQuery.isError && !profile;
-  // 첫 화면의 가장 큰 사진(첫 카드 또는 첫 추천 위시)만 받은 뒤 스켈레톤을 내린다.
-  // 참여자 프로필·옆 카드까지 기다리면 LCP가 그만큼 늦어진다 (Lighthouse MSW 빌드 측정)
   const leadImageUrl =
     fundingCards?.[0]?.productImageUrl ?? noFundingQuery.data?.wishes.content[0]?.productImageUrl;
   const imagesReady = useImagesReady(
@@ -99,6 +112,16 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
         message="홈 정보를 불러오지 못했어요"
         onRetry={() => failedQuery.refetch()}
         isRetrying={failedQuery.isFetching}
+      />
+    );
+  }
+
+  if (mismatchFailed) {
+    return (
+      <HomeLoadError
+        message="홈 정보를 불러오지 못했어요"
+        onRetry={() => Promise.all([refetchFundings(), refetchNoFunding()])}
+        isRetrying={fundingsQuery.isFetching || noFundingQuery.isFetching}
       />
     );
   }
@@ -159,7 +182,6 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
         setSheetFundingId(card.fundingId);
         setIsSheetOpen(true);
       };
-      // 시트가 떠 있는 동안 해당 카드의 흔들림 루프를 멈춘다 (닫히면 재개)
       const fxPaused = isSheetOpen && sheetFundingId === card.fundingId;
       return { ...data, fxPaused, onClick: openCardSheet };
     });
@@ -206,7 +228,9 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
   }
 
   const noFunding = noFundingQuery.data;
-  if (!noFunding || !imagesReady) return <HomeFundingTabSkeleton />;
+  if (!noFunding || !imagesReady || noFunding.state === "HAS_FUNDING") {
+    return <HomeFundingTabSkeleton />;
+  }
   if (noFunding.state === "EMPTY") return <HomeEmptyView onAddWish={onAddWish} banner={banner} />;
   return (
     <HomeWishRecommendation

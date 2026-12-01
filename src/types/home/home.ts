@@ -67,7 +67,7 @@ export type SurpriseRevealCardListResponse = {
   cards: SurpriseRevealCardResponse[];
 };
 
-export type HomeNoFundingState = "WISH_RECOMMENDATION" | "EMPTY";
+export type HomeNoFundingState = "WISH_RECOMMENDATION" | "EMPTY" | "HAS_FUNDING";
 
 export type HomeWishCardResponse = {
   wishId: number;
