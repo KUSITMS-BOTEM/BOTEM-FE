@@ -639,6 +639,7 @@ export default function FundingDetailView({
             amount={contributeAmount}
             account={submitted.account}
             onClose={requestExit}
+            onLoadErrorClose={handleExitConfirm}
             isPending={markTransferSent.isPending}
             onComplete={completeTransfer}
           />
@@ -649,6 +650,7 @@ export default function FundingDetailView({
           messageOnly={isMessageOnly}
           isPending={isSubmitting}
           onClose={requestExit}
+          onLoadErrorClose={() => setIsPasswordOpen(false)}
           onPrev={() => setIsPasswordOpen(false)}
           onComplete={password => {
             setPassword(password);
