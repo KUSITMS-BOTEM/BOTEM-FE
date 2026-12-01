@@ -17,10 +17,16 @@ export function usePageExit() {
 
   useEffect(() => () => clearTimeout(recoverTimerRef.current), []);
 
-  const exitPage = (type: PageExitType, onComplete: () => void) => {
+  const exitPage = (
+    type: PageExitType,
+    onComplete: () => void,
+    { recover = true }: { recover?: boolean } = {},
+  ) => {
     const scrollY = window.scrollY;
     const completeOrRecover = () => {
       onComplete();
+      // 전체 새로고침은 응답이 늦어도 언마운트되기 전이라 타이머가 화면을 되돌리고, 실패해도 브라우저가 페이지를 바꿔 복구가 필요 없다
+      if (!recover) return;
       // 이동해 언마운트되면 위 cleanup이 이 타이머를 지운다. 뒤로 갈 기록이 없어 router.back()이
       // 아무것도 안 하는 등 페이지가 남아 있으면, 밀려난 빈 화면에 갇히지 않게 퇴장 상태를 되돌린다
       recoverTimerRef.current = setTimeout(() => setPageExit(null), PAGE_EXIT_RECOVER_MS);
