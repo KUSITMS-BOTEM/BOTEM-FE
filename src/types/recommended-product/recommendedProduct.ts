@@ -19,4 +19,5 @@ export type RecommendedProductResponse = {
   status: RecommendedProductStatus;
   wishId: number | null;
   fundingId: number | null;
+  fundingInProgress: boolean;
 };
