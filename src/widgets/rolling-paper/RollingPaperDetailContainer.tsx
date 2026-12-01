@@ -79,14 +79,14 @@ export default function RollingPaperDetailContainer({
           animate={{ opacity: 1 }}
           transition={ARRIVAL_BG_TRANSITION}
         />
+        {/* 화면에 제목 글자가 없어 스크린리더용 페이지 제목만 두고, 본문보다 먼저 읽히게 앞에 둔다 */}
+        <h1 className="sr-only">롤링페이퍼</h1>
         {renderContent()}
         <motion.header
           className="relative z-10 h-16 w-full shrink-0"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={ARRIVAL_BACK_BUTTON_TRANSITION}>
-          {/* 화면에 제목 글자가 없어 스크린리더용 페이지 제목만 둔다 */}
-          <h1 className="sr-only">롤링페이퍼</h1>
           <IconButton
             size="xlarge"
             icon={<IconLeft />}

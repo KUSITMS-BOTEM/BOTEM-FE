@@ -79,18 +79,19 @@ export default function ProductDetailView({
 
   return (
     <PageExitMotion exit={pageExit}>
+      {/* Header의 <header>가 main 안에 있으면 banner 랜드마크가 되지 않아 main 밖에 둔다 */}
+      <div className="bg-semantic-background-default max-w-app fixed inset-x-0 top-0 z-10 mx-auto w-full pt-[env(safe-area-inset-top)]">
+        <Header
+          title="위시 상품"
+          leftItem={{
+            icon: <IconLeft />,
+            ariaLabel: "뒤로 가기",
+            onClick: () => exitPage("slide", onBack),
+          }}
+          rightItems={rightItems}
+        />
+      </div>
       <main className="flex flex-col">
-        <div className="bg-semantic-background-default max-w-app fixed inset-x-0 top-0 z-10 mx-auto w-full pt-[env(safe-area-inset-top)]">
-          <Header
-            title="위시 상품"
-            leftItem={{
-              icon: <IconLeft />,
-              ariaLabel: "뒤로 가기",
-              onClick: () => exitPage("slide", onBack),
-            }}
-            rightItems={rightItems}
-          />
-        </div>
         <div aria-hidden className="h-[calc(64px+env(safe-area-inset-top))] shrink-0" />
         <div className="px-5">
           <div className="bg-semantic-fill-neutral-weak relative aspect-square w-full shrink-0 overflow-hidden rounded-3xl">
