@@ -40,10 +40,10 @@ const contribution = (
 });
 
 const CONTRIBUTIONS = [
-  contribution(1, "김하린이", "2026-11-18T11:20:00"),
-  contribution(2, "김하린이", "2026-11-16T11:20:00"),
-  contribution(3, "김하린이", "2026-11-16T09:10:00"),
   contribution(4, "박도윤", "2026-11-14T21:45:00", 30000),
+  contribution(3, "김하린이", "2026-11-16T09:10:00"),
+  contribution(2, "김하린이", "2026-11-16T11:20:00"),
+  contribution(1, "김하린이", "2026-11-18T11:20:00"),
 ];
 
 const PROGRESS = {
