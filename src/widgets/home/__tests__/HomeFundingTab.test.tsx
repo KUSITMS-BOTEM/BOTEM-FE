@@ -713,51 +713,46 @@ describe("HomeFundingTab", () => {
     );
   });
 
-  describe("서프라이즈 공개 배너", () => {
-    it("공개된 서프라이즈가 있으면 배너를 보여주고 열어보기를 누르면 받는 사람 공개 화면으로 이동한다", async () => {
+  describe("서프라이즈 공개 카드", () => {
+    it("펀딩 카드가 있으면 공개된 서프라이즈를 캐러셀 맨 앞 카드로 보여주고 누르면 받는 사람 공개 화면으로 이동한다", async () => {
       mockSurpriseReveals([revealCard]);
       mockQueries({ data: fundingList([fundingCard]) });
 
       renderTab();
-      const banner = screen.getByRole("region", { name: "서프라이즈 선물 안내" });
-      expect(banner).toHaveTextContent("친구들이 몰래 준비한 선물이 있어요");
-      expect(banner).toHaveTextContent("민준외 3명이 함께 준비했어요");
-      await userEvent.click(screen.getByRole("button", { name: "열어보기" }));
-
-      expect(push).toHaveBeenCalledWith("/surprised/77/reveal");
-    });
-
-    it("공개 카드는 펀딩 카드 캐러셀에 넣지 않는다", () => {
-      mockSurpriseReveals([revealCard]);
-      mockQueries({ data: fundingList([fundingCard]) });
-
-      renderTab();
-
-      expect(screen.queryByText(/준비한 서프라이즈/)).not.toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "지유님의 펀딩" })).toBeInTheDocument();
-    });
-
-    it("X를 누르면 이번 방문에서는 배너를 숨긴다", async () => {
-      mockSurpriseReveals([revealCard]);
-      mockQueries({ data: fundingList([fundingCard]) });
-      renderTab();
-
-      await userEvent.click(screen.getByRole("button", { name: "서프라이즈 선물 안내 닫기" }));
 
       expect(
         screen.queryByRole("region", { name: "서프라이즈 선물 안내" }),
       ).not.toBeInTheDocument();
+      expect(screen.getByText("친구들이 몰래 준비한 선물이 있어요")).toBeInTheDocument();
+      expect(screen.getByRole("group", { name: "2개 중 1번째" })).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("button", { name: "민준외 3명이 준비한 선물" }));
+
+      expect(push).toHaveBeenCalledWith("/surprised/77/reveal");
     });
 
-    it("공개 카드 조회 결과가 없으면 배너를 보여주지 않는다", () => {
+    it("공개 카드 조회 결과가 없으면 펀딩 카드만 보여준다", () => {
       mockSurpriseReveals(undefined);
       mockQueries({ data: fundingList([fundingCard]) });
 
       renderTab();
 
-      expect(
-        screen.queryByRole("region", { name: "서프라이즈 선물 안내" }),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText("친구들이 몰래 준비한 선물이 있어요")).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "지유님의 펀딩" })).toBeInTheDocument();
     });
+
+    it.each(["EMPTY", "WISH_RECOMMENDATION"] as const)(
+      "펀딩이 없는 홈(%s)에서도 공개 카드를 보여주고 누르면 받는 사람 공개 화면으로 이동한다",
+      async state => {
+        mockSurpriseReveals([revealCard]);
+        mockQueries({ data: fundingList([]) }, { data: makeNoFunding(state) });
+
+        renderTab();
+        await userEvent.click(
+          await screen.findByRole("button", { name: "민준외 3명이 준비한 선물" }),
+        );
+
+        expect(push).toHaveBeenCalledWith("/surprised/77/reveal");
+      },
+    );
   });
 });

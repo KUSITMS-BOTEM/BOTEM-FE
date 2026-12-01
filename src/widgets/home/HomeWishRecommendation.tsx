@@ -8,14 +8,14 @@ type HomeWishRecommendationProps = {
   nickname: string;
   wishes: HomeWishCardResponse[];
   onOpenFunding?: (wish: HomeWishCardResponse) => void;
-  banner?: ReactNode;
+  surpriseCard?: ReactNode;
 };
 
 export default function HomeWishRecommendation({
   nickname,
   wishes,
   onOpenFunding,
-  banner,
+  surpriseCard,
 }: HomeWishRecommendationProps) {
   return (
     <section className="flex w-full flex-col gap-1">
@@ -24,7 +24,7 @@ export default function HomeWishRecommendation({
         title={`${nickname}님,\n펀딩 열어볼까요?`}
         description="담아둔 위시로 바로 열 수 있어요"
       />
-      {banner}
+      {surpriseCard}
       <ul className="-mx-5 -mb-7 flex [scrollbar-width:none] gap-3 overflow-x-auto px-5 pb-12 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         {wishes.map(wish => (
           <li key={wish.wishId} className="shrink-0">
