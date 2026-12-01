@@ -4,6 +4,7 @@ import storybook from "eslint-plugin-storybook";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import jsxA11y from "eslint-plugin-jsx-a11y";
 
 // app → widgets → hooks → apis 방향
 const restrictImports = (files, patterns) => ({
@@ -41,6 +42,15 @@ const layerBoundaries = [
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  // eslint-config-next는 jsx-a11y 규칙 몇 개만 켠다. 플러그인은 이미 등록돼 있어 다시 등록하지 않고 recommended 규칙만 켠다
+  {
+    files: ["src/**/*.tsx"],
+    rules: {
+      ...jsxA11y.flatConfigs.recommended.rules,
+      // 컴포넌트에 넘기는 autoFocus는 시트·팝오버가 열릴 때 포커스를 안으로 옮기는 의도된 API다
+      "jsx-a11y/no-autofocus": ["error", { ignoreNonDOM: true }],
+    },
+  },
   ...layerBoundaries,
   // Override default ignores of eslint-config-next.
   globalIgnores([
