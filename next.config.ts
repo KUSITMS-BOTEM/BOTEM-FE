@@ -1,16 +1,9 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 
-import { OPTIMIZED_PRODUCT_IMAGE_PREFIX } from "./src/constants/productImage";
-
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
-  images: {
-    remotePatterns: [new URL(`${OPTIMIZED_PRODUCT_IMAGE_PREFIX}**`)],
-    // 원본에 Cache-Control이 없어 이 값이 만료 주기다. 짧으면 재변환이 Vercel 무료 한도를 넘는다
-    minimumCacheTTL: 60 * 60 * 24 * 31,
-  },
   // BE가 내려주는 위시 프로필 링크(wishProfileUrl)가 /@{wishProfileKey} 형식이라 주소는 그대로 두고 화면만 연결한다
   async rewrites() {
     return [{ source: "/@:wishProfileKey", destination: "/share/profile/:wishProfileKey" }];
