@@ -1,13 +1,22 @@
 import { act, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 
+import { OPTIMIZED_PRODUCT_IMAGE_PREFIX } from "@/constants/productImage";
 import { getFundingCardColor } from "@/utils/funding/getFundingCardColor";
 import FundingProgressCard from "@/widgets/funding/FundingProgressCard";
 
 vi.mock("next/image", () => ({
-  default: ({ alt, ...props }: { alt: string } & Record<string, unknown>) => (
+  default: ({
+    alt,
+    unoptimized,
+    ...props
+  }: { alt: string; unoptimized?: boolean } & Record<string, unknown>) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img alt={alt} {...(props as Record<string, string>)} />
+    <img
+      alt={alt}
+      data-unoptimized={String(!!unoptimized)}
+      {...(props as Record<string, string>)}
+    />
   ),
 }));
 
@@ -67,6 +76,14 @@ describe("FundingProgressCard", () => {
     render(<FundingProgressCard {...BASE} percent={0} />);
 
     expect(getCard()).toHaveAttribute("data-color", "disabled");
+  });
+
+  it("최적화 대상 상품 이미지는 최적화해 받는다", () => {
+    const { container } = render(
+      <FundingProgressCard {...BASE} productImageUrl={`${OPTIMIZED_PRODUCT_IMAGE_PREFIX}a.png`} />,
+    );
+
+    expect(container.querySelector("img")).toHaveAttribute("data-unoptimized", "false");
   });
 
   describe("마감 뱃지", () => {
