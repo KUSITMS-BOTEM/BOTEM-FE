@@ -256,6 +256,27 @@ describe("Profile", () => {
     expect(mockRevokeObjectURL).toHaveBeenCalledWith("blob:mock-url");
   });
 
+  it("미리보기 로드가 실패한 뒤 previewResetKey가 바뀌면 기본 아바타 대신 이전 imageUrl이 다시 보인다", async () => {
+    const file = new File(["dummy"], "photo.png", { type: "image/png" });
+    const { container, rerender } = render(
+      <Profile imageUrl="https://example.com/old.png" previewResetKey={0} />,
+    );
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+
+    await userEvent.upload(input, file);
+    fireEvent.error(await screen.findByAltText("프로필 이미지"));
+    expect(container.querySelector("img")).not.toBeInTheDocument();
+
+    rerender(<Profile imageUrl="https://example.com/old.png" previewResetKey={1} />);
+
+    await waitFor(() =>
+      expect(screen.getByAltText("프로필 이미지")).toHaveAttribute(
+        "src",
+        "https://example.com/old.png",
+      ),
+    );
+  });
+
   it("이미지 로드가 실패하면 기본 아바타로 대체된다", async () => {
     const { container } = render(
       <Profile imageUrl="https://example.com/broken.png" showIconButton={false} />,

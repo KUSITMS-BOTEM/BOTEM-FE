@@ -81,6 +81,7 @@ export default function Profile({
   if (previewResetKey !== syncedResetKey) {
     setSyncedResetKey(previewResetKey);
     setSelectedFile(null);
+    setImageLoadError(false);
   }
 
   useEffect(() => {
