@@ -47,7 +47,7 @@ type HomeFundingTabProps = {
   onOpenFunding?: (wish: HomeWishCardResponse) => void;
 };
 
-type PurchaseCheck = { fundingId: number; productName: string };
+type PurchaseCheck = { fundingId: number; productName: string; isSurprise: boolean };
 
 export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFundingTabProps) {
   const profileQuery = useMyProfileQuery();
@@ -133,16 +133,21 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
     // 마감된 카드 응답엔 마감일이 없어 정렬은 서버에 맡기고 받은 순서 그대로 보여준다
     const cards = fundingCards.map(card => {
       const data = toFundingCardData(card, getDisplayName(profile));
+      // 받는 사람의 서프라이즈 인증 카드에 surpriseStage가 함께 와도 주최자용 선물 준비 화면으로 가지 않게 먼저 본다
+      if (data.type === "verify") {
+        const check = {
+          fundingId: card.fundingId,
+          productName: card.productName,
+          isSurprise: card.fundingType === "SURPRISE",
+        };
+        return { ...data, onClick: () => setPurchaseCheck(check) };
+      }
       // 서프라이즈는 팡 열기(결과 화면) 대신 선물 준비 화면으로 간다. 확인 대기가 남았으면 아래 입금 확인 시트를 먼저 연다
       if (isClosedSurprise(card) && data.type !== "notification") {
         return { ...data, onClick: () => router.push(`/funding/${card.fundingId}/surprise-gift`) };
       }
       if (card.fundingType === "SURPRISE" && data.type === "earlyComplete") {
         return { ...data, onClick: () => setSendNowFundingId(card.fundingId) };
-      }
-      if (data.type === "verify") {
-        const check = { fundingId: card.fundingId, productName: card.productName };
-        return { ...data, onClick: () => setPurchaseCheck(check) };
       }
       if (data.type === "default") {
         return { ...data, onClick: () => router.push(`/funding/${card.fundingId}`) };
@@ -192,6 +197,7 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
           <GiftPurchaseCheckDialog
             fundingId={purchaseCheck.fundingId}
             productName={purchaseCheck.productName}
+            isSurprise={purchaseCheck.isSurprise}
             onClose={() => setPurchaseCheck(null)}
           />
         )}
