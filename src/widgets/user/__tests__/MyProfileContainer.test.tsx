@@ -6,8 +6,6 @@ import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
 import type { MyProfile } from "@/types/user/profile";
 import MyProfileContainer from "@/widgets/user/MyProfileContainer";
 
-// 로그아웃·탈퇴 뒤 이동은 전체 새로고침(location.replace)이다
-const replace = vi.fn();
 const push = vi.fn();
 const back = vi.fn();
 const withdraw = vi.fn();
@@ -53,7 +51,6 @@ beforeAll(() => {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubGlobal("location", { ...window.location, replace });
   vi.mocked(useWithdrawMutation).mockReturnValue({ mutate: withdraw } as unknown as ReturnType<
     typeof useWithdrawMutation
   >);
@@ -124,13 +121,12 @@ describe("MyProfileContainer", () => {
     await waitFor(() => expect(back).toHaveBeenCalledTimes(1));
   });
 
-  it("회원 탈퇴에 성공하면 랜딩으로 이동한다", async () => {
-    withdraw.mockImplementation((_, options) => options.onSuccess());
+  // 성공 뒤 랜딩 새로고침은 useWithdrawMutation 테스트에서 검증한다
+  it("회원 탈퇴를 누르면 탈퇴를 요청한다", async () => {
     render(<MyProfileContainer />);
 
     await userEvent.click(screen.getByRole("button", { name: "회원 탈퇴" }));
 
     expect(withdraw).toHaveBeenCalled();
-    expect(replace).toHaveBeenCalledWith("/");
   });
 });

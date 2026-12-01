@@ -88,8 +88,8 @@ export default function ProfileCheckContainer() {
     logout(undefined, {
       onError: () => setIsLeaving(false),
       // 로그아웃이 실패하면 화면을 그대로 두고, 성공한 뒤에만 빠져나간다.
-      // 이전 계정의 쿼리 캐시·메모리 store가 남지 않게 전체 새로고침으로 이동한다
-      onSuccess: () => exitPage("slide", () => window.location.replace("/"), { recover: false }),
+      // 랜딩 새로고침은 훅이 시작하고, 새 문서가 올 때까지 화면을 밀어낸다
+      onSuccess: () => exitPage("slide", () => {}, { recover: false }),
     });
   };
 

@@ -24,7 +24,52 @@ const createWrapper = () => {
   };
 };
 
+const replace = vi.fn();
+
+beforeEach(() => {
+  replace.mockClear();
+  vi.stubGlobal("location", { ...window.location, replace });
+});
+afterEach(() => vi.unstubAllGlobals());
+
 describe("useLogoutMutation", () => {
+  it("로그아웃 성공 시 이전 계정의 캐시가 남지 않게 랜딩을 새로 불러온다", async () => {
+    vi.mocked(authService.postLogout).mockResolvedValue(null);
+    const { result } = renderHook(() => useLogoutMutation(), { wrapper: createWrapper() });
+
+    result.current.mutate();
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
+  });
+
+  it("응답 전에 화면을 떠나 언마운트돼도 로그아웃 성공 시 랜딩을 새로 불러온다", async () => {
+    let resolveLogout: (value: null) => void = () => {};
+    vi.mocked(authService.postLogout).mockReturnValue(
+      new Promise(resolve => {
+        resolveLogout = resolve;
+      }),
+    );
+    const { result, unmount } = renderHook(() => useLogoutMutation(), {
+      wrapper: createWrapper(),
+    });
+
+    result.current.mutate();
+    unmount();
+    resolveLogout(null);
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
+  });
+
+  it("로그아웃 실패 시 랜딩으로 이동하지 않는다", async () => {
+    vi.mocked(authService.postLogout).mockRejectedValue(new Error("로그아웃 실패"));
+    const { result } = renderHook(() => useLogoutMutation(), { wrapper: createWrapper() });
+
+    result.current.mutate();
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(replace).not.toHaveBeenCalled();
+  });
+
   it("mutate 호출 시 authService.postLogout이 호출되고 성공 시 isSuccess가 true가 된다", async () => {
     vi.mocked(authService.postLogout).mockResolvedValue(null);
     const { result } = renderHook(() => useLogoutMutation(), { wrapper: createWrapper() });
