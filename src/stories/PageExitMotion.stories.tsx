@@ -21,7 +21,12 @@ function PageExitPreview({ slideIn }: PageExitPreviewProps) {
         <div className="bg-semantic-fill-neutral-weak flex flex-1 flex-col items-center justify-center gap-3">
           <Button onClick={() => exitPage("slide", () => {})}>밀어내며 나가기</Button>
           <Button onClick={() => exitPage("fade", () => {})}>흐려지며 나가기</Button>
-          {slideIn && <Button onClick={() => setMountKey(key => key + 1)}>다시 들어오기</Button>}
+          {slideIn && (
+            // 퇴장 중에 다시 마운트하면 새 PageExitMotion이 남은 exit를 받아 들어오지 않는다
+            <Button disabled={pageExit !== null} onClick={() => setMountKey(key => key + 1)}>
+              다시 들어오기
+            </Button>
+          )}
         </div>
       </PageExitMotion>
     </div>
