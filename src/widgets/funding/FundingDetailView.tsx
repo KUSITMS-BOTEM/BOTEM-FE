@@ -7,6 +7,7 @@ import BottomCTA from "@/components/BottomCTA";
 import Button from "@/components/Button";
 import Dialog from "@/components/Dialog";
 import Header from "@/components/Header";
+import { withLazyLoadBoundary } from "@/components/LazyLoadBoundary";
 import PageExitMotion from "@/components/effects/PageExitMotion";
 import ProfileBox from "@/components/ProfileBox";
 import ToastMessage from "@/components/ToastMessage";
@@ -20,6 +21,7 @@ import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
 import { useGuestBotemStore } from "@/store/guestBotemStore";
 import { getShareReturnPath, type ShareMemberIntent } from "@/utils/funding/shareMemberIntent";
 import { cn } from "@/utils/cn";
+import { retryImport } from "@/utils/retryImport";
 import type { FundingDetailResponse } from "@/types/funding/fundingDetail";
 import type { OwnerFundingDetailResponse } from "@/types/funding/ownerFundingDetail";
 import { getClosedLabel } from "@/utils/funding/fundingProgress";
@@ -35,32 +37,53 @@ import IconLeft from "@/assets/icons/icon-left.svg?react";
 import ProfilePink from "@/assets/icons/multicolor/profile-pink.svg?react";
 
 // 첫 화면에서 닫혀 있는 시트·플로우는 초기 번들에서 빼서, 상세 조회가 JS 실행에 덜 밀리게 한다
-const BotemEditFlow = dynamic(() => import("@/widgets/funding/BotemEditFlow"), { ssr: false });
-const BotemEditSheet = dynamic(() => import("@/widgets/funding/BotemEditSheet"), { ssr: false });
-const MyBotemSheet = dynamic(() => import("@/widgets/funding/MyBotemSheet"), { ssr: false });
-const DepositConfirmSheet = dynamic(() => import("@/widgets/funding/DepositConfirmSheet"), {
-  ssr: false,
-});
-const FundingContributeSheet = dynamic(() => import("@/widgets/funding/FundingContributeSheet"), {
-  ssr: false,
-});
-const FundingMoreFlow = dynamic(() => import("@/widgets/funding/FundingMoreFlow"), { ssr: false });
-const FundingPasswordSheet = dynamic(() => import("@/widgets/funding/FundingPasswordSheet"), {
-  ssr: false,
-});
-const FundingTransferGuideSheet = dynamic(
-  () => import("@/widgets/funding/FundingTransferGuideSheet"),
-  { ssr: false },
+// 코드를 받지 못하면 재시도하고, 그래도 실패하면 그 시트만 비우고 열 때 안내한다
+const BotemEditFlow = withLazyLoadBoundary(
+  dynamic(() => retryImport(() => import("@/widgets/funding/BotemEditFlow")), { ssr: false }),
 );
-const ThankCardSheet = dynamic(() => import("@/widgets/funding/ThankCardSheet"), { ssr: false });
-const LetterWriteSheet = dynamic(() => import("@/widgets/letter-paper/LetterWriteSheet"), {
-  ssr: false,
-});
-const RollingPaperContainer = dynamic(
-  () => import("@/widgets/rolling-paper/RollingPaperContainer"),
-  { ssr: false },
+const BotemEditSheet = withLazyLoadBoundary(
+  dynamic(() => retryImport(() => import("@/widgets/funding/BotemEditSheet")), { ssr: false }),
 );
-const BotemPopup = dynamic(() => import("@/widgets/funding/BotemPopup"), { ssr: false });
+const MyBotemSheet = withLazyLoadBoundary(
+  dynamic(() => retryImport(() => import("@/widgets/funding/MyBotemSheet")), { ssr: false }),
+);
+const DepositConfirmSheet = withLazyLoadBoundary(
+  dynamic(() => retryImport(() => import("@/widgets/funding/DepositConfirmSheet")), { ssr: false }),
+);
+const FundingContributeSheet = withLazyLoadBoundary(
+  dynamic(() => retryImport(() => import("@/widgets/funding/FundingContributeSheet")), {
+    ssr: false,
+  }),
+);
+const FundingMoreFlow = withLazyLoadBoundary(
+  dynamic(() => retryImport(() => import("@/widgets/funding/FundingMoreFlow")), { ssr: false }),
+);
+const FundingPasswordSheet = withLazyLoadBoundary(
+  dynamic(() => retryImport(() => import("@/widgets/funding/FundingPasswordSheet")), {
+    ssr: false,
+  }),
+);
+const FundingTransferGuideSheet = withLazyLoadBoundary(
+  dynamic(() => retryImport(() => import("@/widgets/funding/FundingTransferGuideSheet")), {
+    ssr: false,
+  }),
+);
+const ThankCardSheet = withLazyLoadBoundary(
+  dynamic(() => retryImport(() => import("@/widgets/funding/ThankCardSheet")), { ssr: false }),
+);
+const LetterWriteSheet = withLazyLoadBoundary(
+  dynamic(() => retryImport(() => import("@/widgets/letter-paper/LetterWriteSheet")), {
+    ssr: false,
+  }),
+);
+const RollingPaperContainer = withLazyLoadBoundary(
+  dynamic(() => retryImport(() => import("@/widgets/rolling-paper/RollingPaperContainer")), {
+    ssr: false,
+  }),
+);
+const BotemPopup = withLazyLoadBoundary(
+  dynamic(() => retryImport(() => import("@/widgets/funding/BotemPopup")), { ssr: false }),
+);
 
 type FundingDetailViewBaseProps = {
   fundingId: string;
