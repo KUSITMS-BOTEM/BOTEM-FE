@@ -158,7 +158,7 @@ export default function FundingProgressCard({
               {getFundingProgressMessage(percent)}
             </p>
             <div className="flex flex-col gap-1">
-              <p
+              <div
                 role="progressbar"
                 aria-label="펀딩 달성률"
                 aria-valuemin={0}
@@ -166,7 +166,7 @@ export default function FundingProgressCard({
                 aria-valuenow={percent}
                 className="whitespace-nowrap [font:900_72px/0.79_var(--font-family-pretendard)]">
                 {percent}%
-              </p>
+              </div>
               <p className="px-0.5 [letter-spacing:var(--letter-spacing-default)] [font:var(--semantic-subtext-large)]">
                 목표가 {targetAmount.toLocaleString("ko-KR")}원
               </p>

@@ -96,4 +96,62 @@ describe("DateWheelSheet", () => {
 
     expect(screen.getByRole("button", { name: "1일" })).toHaveAttribute("aria-pressed", "true");
   });
+
+  describe("키보드 조작", () => {
+    it("각 열은 이름과 현재 값을 읽어 주는 스핀버튼이다", () => {
+      setup({ value: "2026-12-05" });
+
+      const month = screen.getByRole("spinbutton", { name: "월" });
+      expect(month).toHaveAttribute("aria-valuenow", "12");
+      expect(month).toHaveAttribute("aria-valuetext", "12월");
+      expect(screen.getByRole("spinbutton", { name: "연도" })).toHaveAttribute(
+        "aria-valuetext",
+        "2026년",
+      );
+      expect(screen.getByRole("spinbutton", { name: "일" })).toHaveAttribute(
+        "aria-valuetext",
+        "5일",
+      );
+    });
+
+    // 목의 휠 항목은 button이라 Tab 순서는 실제와 다르다. 열마다 포커스를 직접 옮긴다
+    it("위·아래 키로 각 열의 값을 바꾸고 확인으로 고를 수 있다", async () => {
+      const { user, onSelect } = setup({ value: "2026-12-05" });
+
+      screen.getByRole("spinbutton", { name: "연도" }).focus();
+      await user.keyboard("{ArrowUp}");
+      screen.getByRole("spinbutton", { name: "월" }).focus();
+      await user.keyboard("{ArrowDown}{ArrowDown}");
+      screen.getByRole("spinbutton", { name: "일" }).focus();
+      await user.keyboard("{ArrowUp}");
+      await user.click(screen.getByRole("button", { name: "확인" }));
+
+      expect(onSelect).toHaveBeenCalledWith("2027-10-06");
+    });
+
+    it("PageUp·PageDown은 5칸, Home·End는 처음·끝으로 이동한다", async () => {
+      const { user } = setup({ value: "2026-12-10" });
+      const day = screen.getByRole("spinbutton", { name: "일" });
+      day.focus();
+
+      await user.keyboard("{PageUp}");
+      expect(day).toHaveAttribute("aria-valuenow", "15");
+      await user.keyboard("{PageDown}{PageDown}");
+      expect(day).toHaveAttribute("aria-valuenow", "5");
+      await user.keyboard("{End}");
+      expect(day).toHaveAttribute("aria-valuenow", "31");
+      await user.keyboard("{Home}");
+      expect(day).toHaveAttribute("aria-valuenow", "1");
+    });
+
+    it("minDate보다 이른 날짜로는 내려가지 않는다", async () => {
+      const { user } = setup({ minDate: "2026-11-20", value: "2026-11-21" });
+      const day = screen.getByRole("spinbutton", { name: "일" });
+      day.focus();
+
+      await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}");
+
+      expect(day).toHaveAttribute("aria-valuenow", "20");
+    });
+  });
 });

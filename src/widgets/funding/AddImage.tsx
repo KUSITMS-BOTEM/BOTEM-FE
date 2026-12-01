@@ -75,7 +75,10 @@ export default function AddImage({
           ref={inputRef}
           type="file"
           accept={allowedTypes?.join(",") ?? "image/*"}
+          aria-label={`${label} 파일`}
           className="sr-only"
+          // 위 버튼이 파일 선택을 연다. 키보드 탭 순서에 이름 없는 칸이 한 번 더 끼지 않게 뺀다
+          tabIndex={-1}
           onChange={handleFileChange}
         />
       </div>

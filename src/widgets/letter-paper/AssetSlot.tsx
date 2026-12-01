@@ -144,6 +144,7 @@ function PhotoSlot({
         ref={inputRef}
         type="file"
         accept="image/*"
+        aria-label="사진 파일"
         className="sr-only"
         tabIndex={-1}
         onChange={handleFileChange}

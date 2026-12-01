@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext } from "react";
+import { createContext, type HTMLAttributes, type ReactNode, useContext } from "react";
 
 // jsdom에서는 휠 스크롤·드래그를 흉내 낼 수 없어, 아이템을 누르면 그 값이 선택되는 버튼으로 대체한다
 type Values = Record<string, string>;
@@ -25,10 +25,14 @@ export default function Picker({
   );
 }
 
-Picker.Column = function Column({ name, children }: { name: string; children: ReactNode }) {
+Picker.Column = function Column({
+  name,
+  children,
+  ...rest
+}: { name: string; children: ReactNode } & HTMLAttributes<HTMLDivElement>) {
   return (
     <ColumnContext.Provider value={name}>
-      <div>{children}</div>
+      <div {...rest}>{children}</div>
     </ColumnContext.Provider>
   );
 };

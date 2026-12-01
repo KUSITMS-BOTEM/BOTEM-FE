@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type KeyboardEvent, useState } from "react";
 import Picker from "react-mobile-picker";
 import {
   BIRTH_YEAR,
@@ -30,6 +30,21 @@ type DateWheelSheetProps = {
 
 const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+const PAGE_STEP = 5;
+
+// 스핀버튼 키 규칙: 위쪽 키가 값을 올린다. iOS VoiceOver의 위·아래 스와이프도 이 키로 들어온다
+const getNextIndex = (key: string, index: number, lastIndex: number) => {
+  const next = {
+    ArrowUp: index + 1,
+    ArrowDown: index - 1,
+    PageUp: index + PAGE_STEP,
+    PageDown: index - PAGE_STEP,
+    Home: 0,
+    End: lastIndex,
+  }[key];
+  return next === undefined ? undefined : Math.min(lastIndex, Math.max(0, next));
+};
 
 export default function DateWheelSheet({
   variant,
@@ -80,14 +95,24 @@ export default function DateWheelSheet({
     isMaxMonth ? latest.getDate() : getDaysInMonth(year, month),
   );
 
+  const pickerValue = { year: String(year), month: String(month), day: String(day) };
+
   const handleChange = (next: Record<string, string>) =>
     setDraft(clampDate(Number(next.year), Number(next.month), Number(next.day), earliest, latest));
 
   const columns = [
-    ...(isBirth ? [] : [{ name: "year", options: years, unit: "년" }]),
-    { name: "month", options: months, unit: "월" },
-    { name: "day", options: days, unit: "일" },
+    ...(isBirth ? [] : [{ name: "year", label: "연도", options: years, unit: "년", value: year }]),
+    { name: "month", label: "월", options: months, unit: "월", value: month },
+    { name: "day", label: "일", options: days, unit: "일", value: day },
   ];
+
+  const handleColumnKeyDown =
+    (name: string, options: number[], value: number) => (event: KeyboardEvent<HTMLDivElement>) => {
+      const nextIndex = getNextIndex(event.key, options.indexOf(value), options.length - 1);
+      if (nextIndex === undefined) return;
+      event.preventDefault();
+      handleChange({ ...pickerValue, [name]: String(options[nextIndex]) });
+    };
 
   return (
     <BottomSheet
@@ -108,19 +133,32 @@ export default function DateWheelSheet({
           className="bg-semantic-fill-neutral-weak pointer-events-none absolute inset-x-0 top-1/2 h-9 -translate-y-1/2 rounded-xl"
         />
         <Picker
-          value={{ year: String(year), month: String(month), day: String(day) }}
+          value={pickerValue}
           onChange={handleChange}
-          wheelMode="natural">
-          {columns.map(({ name, options, unit }) => (
-            <Picker.Column key={name} name={name}>
+          wheelMode="natural"
+          // 열에 포커스가 가면 브라우저가 hidden 컨테이너를 스크롤해 휠이 띠에서 어긋난다. clip은 스크롤 자체를 막는다
+          style={{ overflow: "clip" }}>
+          {columns.map(({ name, label, options, unit, value: columnValue }) => (
+            <Picker.Column
+              key={name}
+              name={name}
+              role="spinbutton"
+              tabIndex={0}
+              aria-label={label}
+              aria-valuemin={options[0]}
+              aria-valuemax={options.at(-1)}
+              aria-valuenow={columnValue}
+              aria-valuetext={`${columnValue}${unit}`}
+              onKeyDown={handleColumnKeyDown(name, options, columnValue)}
+              className="group outline-none">
               {options.map(option => (
-                <Picker.Item key={option} value={String(option)}>
+                <Picker.Item key={option} value={String(option)} aria-hidden>
                   {({ selected }) => (
                     <span
                       className={
                         selected
-                          ? "text-semantic-text-primary [font:var(--semantic-label-medium-weak)]"
-                          : "text-semantic-text-quaternary [font:var(--semantic-label-medium-weak)]"
+                          ? "text-semantic-text-primary group-focus-visible:ring-semantic-border-strong rounded-md px-1 [font:var(--semantic-label-medium-weak)] group-focus-visible:ring-2"
+                          : "text-semantic-text-quaternary px-1 [font:var(--semantic-label-medium-weak)]"
                       }>
                       {option}
                       {unit}
