@@ -83,6 +83,35 @@ describe("useSendThankCardMutation", () => {
     expect(invalidateQueries).not.toHaveBeenCalled();
   });
 
+  it("전송 전에 시작된 조회가 false로 늦게 돌아와도 갱신한 값을 덮지 않는다", async () => {
+    vi.mocked(contributionService.sendThankCard).mockResolvedValue({} as never);
+    const { wrapper, queryClient } = setup();
+    const key = fundingManagementQueryKey(5);
+    queryClient.setQueryData(key, { participants: [{ contributionId: 31, thankCardSent: false }] });
+    let finishStaleFetch!: () => void;
+    const staleFetch = queryClient
+      .fetchQuery({
+        queryKey: key,
+        staleTime: 0,
+        queryFn: () =>
+          new Promise(resolve => {
+            finishStaleFetch = () =>
+              resolve({ participants: [{ contributionId: 31, thankCardSent: false }] });
+          }),
+      })
+      .catch(() => undefined);
+    const { result } = renderHook(() => useSendThankCardMutation(), { wrapper });
+
+    result.current.mutate(variables);
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    finishStaleFetch();
+    await staleFetch;
+
+    expect(queryClient.getQueryData(key)).toEqual({
+      participants: [{ contributionId: 31, thankCardSent: true }],
+    });
+  });
+
   it("캐시가 없으면 새로 만들지 않는다", async () => {
     vi.mocked(contributionService.sendThankCard).mockResolvedValue({} as never);
     const { wrapper, queryClient } = setup();
