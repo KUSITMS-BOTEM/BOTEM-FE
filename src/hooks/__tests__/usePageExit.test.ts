@@ -72,5 +72,15 @@ describe("usePageExit", () => {
       act(() => result.current.exitPage("fade", second));
       expect(result.current.pageExit?.type).toBe("fade");
     });
+
+    it("이동해 언마운트되면 복구 타이머를 남기지 않는다", () => {
+      const { result, unmount } = renderHook(() => usePageExit());
+
+      act(() => result.current.exitPage("slide", vi.fn()));
+      act(() => result.current.pageExit?.onComplete());
+      unmount();
+
+      expect(vi.getTimerCount()).toBe(0);
+    });
   });
 });
