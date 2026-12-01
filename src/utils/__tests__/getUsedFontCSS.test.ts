@@ -54,6 +54,10 @@ describe("getUsedFontCSS", () => {
   beforeEach(() => {
     requestedFiles.length = 0;
     vi.stubGlobal("CSSFontFaceRule", FakeFontFaceRule);
+    // Node 22의 fetch는 Node의 Blob을 돌려줘 jsdom FileReader가 거부한다. 브라우저처럼 같은 Blob이 되게 맞춘다
+    vi.spyOn(Response.prototype, "blob").mockImplementation(async function (this: Response) {
+      return new Blob([await this.arrayBuffer()]);
+    });
     server.use(
       http.get("*/media/:file", ({ params }) => {
         requestedFiles.push(String(params.file).replace(".woff2", ""));
@@ -65,6 +69,7 @@ describe("getUsedFontCSS", () => {
   afterEach(() => {
     server.resetHandlers();
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
     Reflect.deleteProperty(document, "styleSheets");
   });
 
