@@ -12,6 +12,7 @@ const meta = {
   decorators: [
     Story => (
       <div className="w-72">
+        <p id="progress-bar-story-label">에어팟 프로 3</p>
         <Story />
       </div>
     ),
@@ -21,6 +22,7 @@ const meta = {
   },
   args: {
     progress: 56,
+    "aria-labelledby": "progress-bar-story-label",
   },
 } satisfies Meta<typeof ProgressBar>;
 
@@ -33,7 +35,11 @@ export const AllSteps: Story = {
   render: () => (
     <div className="flex flex-col gap-2">
       {[0, 10, 20, 30, 40, 50, 56, 60, 70, 80, 90, 100].map(progress => (
-        <ProgressBar key={progress} progress={progress} />
+        <ProgressBar
+          key={progress}
+          progress={progress}
+          aria-labelledby="progress-bar-story-label"
+        />
       ))}
     </div>
   ),

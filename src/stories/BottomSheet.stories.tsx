@@ -55,4 +55,9 @@ export const Auto: Story = {
 
 export const Max: Story = {
   render: () => <BottomSheetDemo height="max" />,
+  // 최대 높이를 보려고 글만 채운 예시라 본문에 포커스할 요소가 없다. 시트 본문에 일괄 tabIndex를 주면
+  // 버튼·입력이 있는 모든 시트에 빈 Tab 정지가 생겨, 이 예시에서만 스크롤 영역 규칙을 끈다
+  parameters: {
+    a11y: { config: { rules: [{ id: "scrollable-region-focusable", enabled: false }] } },
+  },
 };
