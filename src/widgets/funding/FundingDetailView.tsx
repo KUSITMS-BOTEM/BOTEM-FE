@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 
 import BottomCTA from "@/components/BottomCTA";
@@ -23,26 +24,43 @@ import type { FundingDetailResponse } from "@/types/funding/fundingDetail";
 import type { OwnerFundingDetailResponse } from "@/types/funding/ownerFundingDetail";
 import { getClosedLabel } from "@/utils/funding/fundingProgress";
 import { formatSurpriseTitle, toOwnerFundingView } from "@/utils/funding/toOwnerFundingView";
-import BotemEditFlow from "@/widgets/funding/BotemEditFlow";
-import BotemEditSheet from "@/widgets/funding/BotemEditSheet";
-import BotemPopup, { type BotemPopupFriend } from "@/widgets/funding/BotemPopup";
+import type { BotemPopupFriend } from "@/widgets/funding/BotemPopup";
 import { useContributionFlow } from "@/widgets/funding/useContributionFlow";
 import { useMyBotem } from "@/widgets/funding/useMyBotem";
-import MyBotemSheet from "@/widgets/funding/MyBotemSheet";
-import DepositConfirmSheet from "@/widgets/funding/DepositConfirmSheet";
-import FundingContributeSheet from "@/widgets/funding/FundingContributeSheet";
 import FundingMessage from "@/widgets/funding/FundingMessage";
-import FundingMoreFlow from "@/widgets/funding/FundingMoreFlow";
-import FundingPasswordSheet from "@/widgets/funding/FundingPasswordSheet";
 import FundingProgressCard from "@/widgets/funding/FundingProgressCard";
-import FundingTransferGuideSheet from "@/widgets/funding/FundingTransferGuideSheet";
-import ThankCardSheet from "@/widgets/funding/ThankCardSheet";
-import LetterWriteSheet from "@/widgets/letter-paper/LetterWriteSheet";
-import RollingPaperContainer from "@/widgets/rolling-paper/RollingPaperContainer";
 import IconShare from "@/assets/icons/icon-share.svg?react";
 import IconDotVertical from "@/assets/icons/icon-dotvertical.svg?react";
 import IconLeft from "@/assets/icons/icon-left.svg?react";
 import ProfilePink from "@/assets/icons/multicolor/profile-pink.svg?react";
+
+// 첫 화면에서 닫혀 있는 시트·플로우는 초기 번들에서 빼서, 상세 조회가 JS 실행에 덜 밀리게 한다
+const BotemEditFlow = dynamic(() => import("@/widgets/funding/BotemEditFlow"), { ssr: false });
+const BotemEditSheet = dynamic(() => import("@/widgets/funding/BotemEditSheet"), { ssr: false });
+const MyBotemSheet = dynamic(() => import("@/widgets/funding/MyBotemSheet"), { ssr: false });
+const DepositConfirmSheet = dynamic(() => import("@/widgets/funding/DepositConfirmSheet"), {
+  ssr: false,
+});
+const FundingContributeSheet = dynamic(() => import("@/widgets/funding/FundingContributeSheet"), {
+  ssr: false,
+});
+const FundingMoreFlow = dynamic(() => import("@/widgets/funding/FundingMoreFlow"), { ssr: false });
+const FundingPasswordSheet = dynamic(() => import("@/widgets/funding/FundingPasswordSheet"), {
+  ssr: false,
+});
+const FundingTransferGuideSheet = dynamic(
+  () => import("@/widgets/funding/FundingTransferGuideSheet"),
+  { ssr: false },
+);
+const ThankCardSheet = dynamic(() => import("@/widgets/funding/ThankCardSheet"), { ssr: false });
+const LetterWriteSheet = dynamic(() => import("@/widgets/letter-paper/LetterWriteSheet"), {
+  ssr: false,
+});
+const RollingPaperContainer = dynamic(
+  () => import("@/widgets/rolling-paper/RollingPaperContainer"),
+  { ssr: false },
+);
+const BotemPopup = dynamic(() => import("@/widgets/funding/BotemPopup"), { ssr: false });
 
 type FundingDetailViewBaseProps = {
   fundingId: string;
