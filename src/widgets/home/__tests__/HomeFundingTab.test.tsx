@@ -200,6 +200,23 @@ describe("HomeFundingTab", () => {
     expect(screen.getByRole("region", { name: "펀딩 불러오는 중" })).toBeInTheDocument();
     expect(fundingsRefetch).toHaveBeenCalledTimes(1);
     expect(noFundingRefetch).toHaveBeenCalledTimes(1);
+    // 마운트 재조회가 진행 중이면 취소하지 않고 그 응답을 기다려야 요청이 겹치지 않는다
+    expect(fundingsRefetch).toHaveBeenCalledWith({ cancelRefetch: false });
+    expect(noFundingRefetch).toHaveBeenCalledWith({ cancelRefetch: false });
+  });
+
+  it("어긋남이 풀린 뒤 다시 어긋나면 두 조회를 한 번 더 다시 요청한다", async () => {
+    mockQueries({ data: fundingList([]) }, { data: makeNoFunding("HAS_FUNDING") });
+    const { rerender } = renderTab();
+    await waitFor(() => expect(fundingsRefetch).toHaveBeenCalledTimes(1));
+
+    mockQueries({ data: fundingList([]) }, { data: makeNoFunding("EMPTY") });
+    rerender(<HomeFundingTab onAddWish={vi.fn()} />);
+    mockQueries({ data: fundingList([]) }, { data: makeNoFunding("HAS_FUNDING") });
+    rerender(<HomeFundingTab onAddWish={vi.fn()} />);
+
+    await waitFor(() => expect(fundingsRefetch).toHaveBeenCalledTimes(2));
+    expect(noFundingRefetch).toHaveBeenCalledTimes(2);
   });
 
   it("다시 받아도 펀딩 목록과 HAS_FUNDING이 어긋나면 다시 시도 화면을 보여주고 두 조회를 다시 요청한다", async () => {
