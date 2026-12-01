@@ -1,13 +1,22 @@
 import { act, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 
+import { OPTIMIZED_PRODUCT_IMAGE_PREFIX } from "@/constants/productImage";
 import { getFundingCardColor } from "@/utils/funding/getFundingCardColor";
 import FundingProgressCard from "@/widgets/funding/FundingProgressCard";
 
 vi.mock("next/image", () => ({
-  default: ({ alt, ...props }: { alt: string } & Record<string, unknown>) => (
+  default: ({
+    alt,
+    unoptimized,
+    ...props
+  }: { alt: string; unoptimized?: boolean } & Record<string, unknown>) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img alt={alt} {...(props as Record<string, string>)} />
+    <img
+      alt={alt}
+      data-unoptimized={String(!!unoptimized)}
+      {...(props as Record<string, string>)}
+    />
   ),
 }));
 
@@ -69,6 +78,14 @@ describe("FundingProgressCard", () => {
     expect(getCard()).toHaveAttribute("data-color", "disabled");
   });
 
+  it("최적화 대상 상품 이미지는 최적화해 받는다", () => {
+    const { container } = render(
+      <FundingProgressCard {...BASE} productImageUrl={`${OPTIMIZED_PRODUCT_IMAGE_PREFIX}a.png`} />,
+    );
+
+    expect(container.querySelector("img")).toHaveAttribute("data-unoptimized", "false");
+  });
+
   describe("마감 뱃지", () => {
     it("진행 중이면 뱃지가 없다", () => {
       render(<FundingProgressCard {...BASE} />);
@@ -92,8 +109,7 @@ describe("FundingProgressCard", () => {
     });
   });
 
-  describe("가로 폭 실측과 스켈레톤", () => {
-    const SKELETON = "skeleton-shimmer";
+  describe("가로 폭 실측", () => {
     let width = 0;
 
     beforeEach(() => {
@@ -106,18 +122,17 @@ describe("FundingProgressCard", () => {
       vi.unstubAllGlobals();
     });
 
-    it("실측 전(서버 렌더)에는 스켈레톤을 보여주고 카드는 숨긴다", () => {
+    it("실측 전(서버 렌더)에도 카드를 숨기지 않고 CSS 배율로 그린다", () => {
       const html = renderToString(<FundingProgressCard {...BASE} />);
 
-      expect(html).toContain(SKELETON);
-      expect(html).toContain("display:none");
+      expect(html).toContain("transform:scale(var(--card-scale))");
+      expect(html).not.toContain("display:none");
     });
 
-    it("마운트되어 폭을 실측하면 스켈레톤이 사라지고 폭에 맞춰 카드를 확대한다", () => {
+    it("마운트되어 폭을 실측하면 폭에 맞춰 카드를 확대한다", () => {
       width = 640;
-      const { container } = render(<FundingProgressCard {...BASE} />);
+      render(<FundingProgressCard {...BASE} />);
 
-      expect(container.innerHTML).not.toContain(SKELETON);
       expect(getCard()).toHaveStyle({ transform: "scale(2)" });
     });
 

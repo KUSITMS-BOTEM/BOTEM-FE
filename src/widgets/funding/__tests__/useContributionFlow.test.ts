@@ -231,6 +231,81 @@ describe("useContributionFlow", () => {
     expect(useGuestBotemStore.getState()).toMatchObject({ name: "민지", password: "1234" });
   });
 
+  it("다른 보태기를 시작하면 먼저 연 시트를 닫아 두 흐름이 섞이지 않는다", () => {
+    const { result } = render();
+
+    act(() => result.current.startContribute());
+    act(() => result.current.startMessage());
+    expect(result.current).toMatchObject({ isContributeOpen: false, isLetterOpen: true });
+
+    act(() => result.current.startContribute());
+    expect(result.current).toMatchObject({ isContributeOpen: true, isLetterOpen: false });
+  });
+
+  it("편지 시트를 받는 동안 금액 시트에서 종료하면 대기 중인 편지 시트를 취소한다", () => {
+    const { result } = render();
+    act(() => result.current.startContribute());
+    act(() => result.current.requestAmountConfirm(10000));
+    act(() => result.current.confirmAmount());
+
+    act(() => result.current.requestAmountExit());
+
+    expect(result.current).toMatchObject({
+      isExitOpen: true,
+      isLetterOpen: false,
+      isContributeOpen: true,
+    });
+  });
+
+  it("편지 시트를 받는 동안 다음을 다시 누르면 대기 중인 편지 시트를 취소하고 금액을 다시 확인한다", () => {
+    const { result } = render();
+    act(() => result.current.startContribute());
+    act(() => result.current.requestAmountConfirm(10000));
+    act(() => result.current.confirmAmount());
+
+    act(() => result.current.requestAmountConfirm(20000));
+
+    expect(result.current).toMatchObject({ isAmountConfirmOpen: true, isLetterOpen: false });
+  });
+
+  it("송금 확인이 FUNDING_028이면 본인 확인을 남기고 이동 없이 흐름을 끝낸다", async () => {
+    vi.mocked(contributionService.createContribution).mockResolvedValue({
+      contributionId: 98,
+      payoutAccount: { bankName: "토스뱅크", accountNumber: "1000", accountHolder: "김민재" },
+    } as never);
+    vi.mocked(contributionService.markTransferSent).mockRejectedValue(new ApiError("FUNDING_028"));
+    const { result } = render();
+
+    act(() => result.current.startContribute());
+    writeLetter();
+    act(() => result.current.setPassword("1234"));
+    act(() => result.current.submitContribution("1234"));
+    await waitFor(() => expect(result.current.submitted).not.toBeNull());
+    await act(() => result.current.completeTransfer());
+
+    expect(result.current).toMatchObject({ isMemberGuideOpen: false, isContributeOpen: false });
+    expect(useGuestBotemStore.getState()).toMatchObject({ name: "민지", password: "1234" });
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("송금 확인이 다른 이유로 실패하면 reject하고 송금 안내를 유지한다", async () => {
+    vi.mocked(contributionService.createContribution).mockResolvedValue({
+      contributionId: 98,
+      payoutAccount: { bankName: "토스뱅크", accountNumber: "1000", accountHolder: "김민재" },
+    } as never);
+    vi.mocked(contributionService.markTransferSent).mockRejectedValue(new ApiError("FUNDING_026"));
+    const { result } = render(true);
+
+    act(() => result.current.startContribute());
+    writeLetter();
+    act(() => result.current.submitContribution());
+    await waitFor(() => expect(result.current.submitted).not.toBeNull());
+    await act(() => expect(result.current.completeTransfer()).rejects.toThrow());
+
+    expect(result.current.isMemberGuideOpen).toBe(true);
+    expect(replace).not.toHaveBeenCalled();
+  });
+
   it("금액 확정 다이얼로그에서 예를 누르면 금액을 저장하고 편지 시트를 연다", () => {
     const { result } = render();
     act(() => result.current.startContribute());

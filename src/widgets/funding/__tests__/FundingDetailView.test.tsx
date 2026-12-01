@@ -318,9 +318,9 @@ describe("FundingDetailView", () => {
     render(<FundingDetailView ownerDetail={pendingOwnerDetail} fundingId="1" variant="surprise" />);
 
     await user.click(await screen.findByRole("button", { name: /확인 대기 3건이 있어요/ }));
-    await user.click(screen.getByRole("button", { name: /통장에 들어왔는지 확인해주세요/ }));
+    await user.click(await screen.findByRole("button", { name: /통장에 들어왔는지 확인해주세요/ }));
 
-    const sheet = screen.getByRole("dialog", { name: "입금 확인" });
+    const sheet = await screen.findByRole("dialog", { name: "입금 확인" });
     expect(sheet).toBeInTheDocument();
     expect(screen.getByRole("dialog", { name: "내 보탬" })).toBeInTheDocument();
     // top layer는 나중에 showModal한 다이얼로그가 위에 쌓인다
@@ -338,7 +338,7 @@ describe("FundingDetailView", () => {
     );
 
     await user.click(await screen.findByRole("button", { name: /참여자/ }));
-    await user.click(screen.getByRole("button", { name: "보태기" }));
+    await user.click(await screen.findByRole("button", { name: "보태기" }));
     await user.type(await screen.findByRole("textbox", { name: "보탬 금액" }), "800000");
 
     expect(screen.getByText("최대 750,000원까지 보탤 수 있어요")).toBeInTheDocument();
