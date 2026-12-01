@@ -135,11 +135,23 @@ describe("useRecommendedProductsQuery 마감 재조회", () => {
         { ...mockRecommendedProducts[0]!, fundingId: 7, fundingInProgress, deadline: DEADLINE },
       ]),
     );
-    const { result } = renderHook(() => useRecommendedProductsQuery(), {
-      wrapper: createWrapper(),
-    });
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    const wrapper = createWrapper();
+    const view = renderHook(() => useRecommendedProductsQuery(), { wrapper });
+    await waitFor(() => expect(view.result.current.isSuccess).toBe(true));
+    return { ...view, wrapper };
   };
+
+  it("화면을 벗어난 사이 마감이 지나면 60초 안에 다시 마운트해도 다시 조회한다", async () => {
+    const { unmount, wrapper } = await renderWithProduct(true);
+    unmount();
+    await vi.advanceTimersByTimeAsync(12_000);
+
+    renderHook(() => useRecommendedProductsQuery(), { wrapper });
+
+    await waitFor(() =>
+      expect(recommendedProductService.getRecommendedProducts).toHaveBeenCalledTimes(2),
+    );
+  });
 
   it("펀딩 중인 상품의 마감 시각이 지나면 다시 조회한다", async () => {
     await renderWithProduct(true);

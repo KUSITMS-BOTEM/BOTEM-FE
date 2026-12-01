@@ -1,5 +1,6 @@
 import {
   getDeadlineRefetchInterval,
+  hasPassedDeadline,
   shorterRefetchInterval,
 } from "@/utils/funding/getDeadlineRefetchInterval";
 
@@ -42,6 +43,16 @@ describe("getDeadlineRefetchInterval", () => {
 
   it("타이머 상한(약 24.8일)을 넘지 않는다", () => {
     expect(getDeadlineRefetchInterval(["2027-03-01T00:00:00"], NOW)).toBe(2_147_483_647);
+  });
+});
+
+describe("hasPassedDeadline", () => {
+  it("지났거나 지금인 마감이 하나라도 있으면 true를 돌려준다", () => {
+    expect(hasPassedDeadline(["2026-12-10T13:00:00", "2026-12-10T12:00:00"], NOW)).toBe(true);
+  });
+
+  it("남은 마감·null·형식이 틀린 값뿐이면 false를 돌려준다", () => {
+    expect(hasPassedDeadline(["2026-12-10T12:00:01", null, "invalid"], NOW)).toBe(false);
   });
 });
 
