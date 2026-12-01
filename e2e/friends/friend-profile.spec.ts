@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { MOCK_RECOMMENDED_PRODUCTS } from "@/mocks/mockRecommendedProducts";
 
+import { expectNoA11yViolations } from "../a11y";
 import { loginToHome, pickFirstAvailableDate } from "../home/helpers";
 
 const product1 = MOCK_RECOMMENDED_PRODUCTS[0];
@@ -20,7 +21,8 @@ test.describe("친구 프로필", () => {
     await loginToHome(page, "SINGLE_FUNDING");
     await page.goto(`/friends/${FRIEND_WITH_WISHES_ONLY}`);
 
-    // 개설 한도를 알기 전에는 버튼이 비활성이라, 활성화를 기다리는 click에 맡긴다
+    await expect(page.getByRole("button", { name: "서프라이즈 열기" })).toBeEnabled();
+    await expectNoA11yViolations(page, "친구 프로필");
     await page.getByRole("button", { name: "서프라이즈 열기" }).click();
     await page
       .getByRole("dialog", { name: "서프라이즈 위시 선택" })
@@ -34,6 +36,7 @@ test.describe("친구 프로필", () => {
     const infoStep = page.getByRole("dialog", { name: "서프라이즈 정보" });
     await pickFirstAvailableDate(infoStep, "마감일");
     await pickFirstAvailableDate(infoStep, "펀딩 공개일");
+    await expectNoA11yViolations(page, "서프라이즈 정보");
     await infoStep.getByRole("button", { name: "다음" }).click();
     await page
       .getByRole("dialog", { name: "프로필 펀딩 노출" })
@@ -53,6 +56,7 @@ test.describe("친구 프로필", () => {
     await expect(
       page.getByRole("dialog", { name: "서프라이즈 시작" }).getByText("서프라이즈가 시작됐어요!"),
     ).toBeVisible();
+    await expectNoA11yViolations(page, "서프라이즈 시작 시트");
   });
 
   test("진행 중인 서프라이즈가 있는 위시도 이 상품으로 펀딩 열기로 개설 시트를 연다", async ({
@@ -61,7 +65,8 @@ test.describe("친구 프로필", () => {
     await loginToHome(page, "SINGLE_FUNDING");
     await page.goto(`/friends/${FRIEND_WITH_ACTIVE_SURPRISE}/wish/${toFriendWishId(product1.id)}`);
 
-    // 개설 한도를 알기 전에는 CTA가 비활성이라, 활성화를 기다리는 click에 맡긴다
+    await expect(page.getByRole("button", { name: "이 상품으로 펀딩 열기" })).toBeEnabled();
+    await expectNoA11yViolations(page, "친구 위시 상세");
     await page.getByRole("button", { name: "이 상품으로 펀딩 열기" }).click();
 
     await expect(

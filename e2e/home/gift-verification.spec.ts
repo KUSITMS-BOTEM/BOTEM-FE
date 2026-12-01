@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { MOCK_RECOMMENDED_PRODUCTS } from "@/mocks/mockRecommendedProducts";
 
+import { expectNoA11yViolations } from "../a11y";
 import { clickFundingCard, loginToHome } from "./helpers";
 
 const product1 = MOCK_RECOMMENDED_PRODUCTS[0];
@@ -23,14 +24,17 @@ test.describe("선물 인증", () => {
     await loginToHome(page, "VERIFY_PENDING");
 
     await clickFundingCard(page, product1.name);
-    await page
+    const purchased = page
       .getByRole("dialog", { name: /구매했나요/ })
-      .getByRole("button", { name: "예" })
-      .click();
+      .getByRole("button", { name: "예" });
+    await expect(purchased).toBeVisible();
+    await expectNoA11yViolations(page, "선물 구매 확인");
+    await purchased.click();
     await expect(page).toHaveURL("/funding/12/verify");
 
     const submit = page.getByRole("button", { name: "선물 도착 인증 보내기" });
     await expect(submit).toBeDisabled();
+    await expectNoA11yViolations(page, "선물 인증");
     // 인증 사진과 감사 메세지가 모두 있어야 보낼 수 있다
     await page.locator('input[type="file"]').setInputFiles(PROOF_IMAGE);
     // 사진은 디코딩 검증 뒤에 반영되므로, 미리보기가 뜬 다음에야 "사진만으로는 못 보낸다"를 확인할 수 있다
@@ -46,5 +50,6 @@ test.describe("선물 인증", () => {
     await expect(
       page.getByRole("dialog", { name: "공유하기" }).getByText("공유하기", { exact: true }),
     ).toBeVisible();
+    await expectNoA11yViolations(page, "선물 인증 공유 시트");
   });
 });
