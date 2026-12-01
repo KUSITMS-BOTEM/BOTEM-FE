@@ -57,7 +57,10 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
   const fundingCards = fundingsQuery.data?.fundingCards;
   // 공개 카드는 실패해도 홈을 막지 않고 카드만 생략한다 (훅에서 전역 에러 토스트도 끈다)
   // 받는 사람에게 공개된 서프라이즈가 여러 개면 공개 시각이 오래된 것(서버 순서상 첫 번째)부터 알린다
-  const surpriseReveal = useHomeSurpriseRevealsQuery().data?.cards[0];
+  const surpriseRevealsQuery = useHomeSurpriseRevealsQuery();
+  const surpriseReveal = surpriseRevealsQuery.data?.cards[0];
+  // 늦게 도착한 공개 카드가 캐러셀 맨 앞에 끼어들어 보던 카드가 바뀌지 않도록 응답(성공·실패)까지 스켈레톤을 유지한다
+  const surpriseRevealsPending = surpriseRevealsQuery.isPending;
   const hasNoFunding = fundingCards?.length === 0;
   const noFundingQuery = useHomeNoFundingQuery();
   const { refetch: refetchFundings } = fundingsQuery;
@@ -79,8 +82,11 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
   const fundingsFailed = fundingsQuery.isError && !fundingCards;
   const noFundingFailed = hasNoFunding && noFundingQuery.isError && !noFundingQuery.data;
   const profileFailed = !!fundingCards?.length && profileQuery.isError && !profile;
+  // 공개 카드가 있으면 그 카드가 첫 화면 맨 앞이라 그 사진을 기다린다
   const leadImageUrl =
-    fundingCards?.[0]?.productImageUrl ?? noFundingQuery.data?.wishes.content[0]?.productImageUrl;
+    surpriseReveal?.productImageUrl ??
+    fundingCards?.[0]?.productImageUrl ??
+    noFundingQuery.data?.wishes.content[0]?.productImageUrl;
   const imagesReady = useImagesReady(
     leadImageUrl && isValidUrl(leadImageUrl) ? [leadImageUrl] : [],
     IMAGE_WAIT_TIMEOUT_MS,
@@ -146,7 +152,7 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
   };
 
   if (fundingCards && fundingCards.length > 0) {
-    if (!profile || !imagesReady) return <HomeFundingTabSkeleton />;
+    if (!profile || !imagesReady || surpriseRevealsPending) return <HomeFundingTabSkeleton />;
     // 마감된 카드 응답엔 마감일이 없어 정렬은 서버에 맡기고 받은 순서 그대로 보여준다
     const cards = fundingCards.map(card => {
       const data = toFundingCardData(card, getDisplayName(profile));
@@ -223,7 +229,7 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
   }
 
   const noFunding = noFundingQuery.data;
-  if (!noFunding || !imagesReady || noFunding.state === "HAS_FUNDING") {
+  if (!noFunding || !imagesReady || surpriseRevealsPending || noFunding.state === "HAS_FUNDING") {
     return <HomeFundingTabSkeleton />;
   }
   const surpriseCard = surpriseRevealCard && (

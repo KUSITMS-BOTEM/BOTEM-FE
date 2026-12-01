@@ -131,9 +131,10 @@ const mockQueries = (fundings: QueryState, noFunding: QueryState = {}) => {
   } as unknown as ReturnType<typeof useHomeNoFundingQuery>);
 };
 
-const mockSurpriseReveals = (cards: SurpriseRevealCardResponse[] | undefined) =>
+const mockSurpriseReveals = (cards: SurpriseRevealCardResponse[] | undefined, isPending = false) =>
   vi.mocked(useHomeSurpriseRevealsQuery).mockReturnValue({
     data: cards && { cards },
+    isPending,
   } as unknown as ReturnType<typeof useHomeSurpriseRevealsQuery>);
 
 const revealCard: SurpriseRevealCardResponse = {
@@ -739,6 +740,22 @@ describe("HomeFundingTab", () => {
 
       expect(screen.queryByText("친구들이 몰래 준비한 선물이 있어요")).not.toBeInTheDocument();
       expect(screen.getByRole("button", { name: "지유님의 펀딩" })).toBeInTheDocument();
+    });
+
+    it.each([
+      ["펀딩이 있는 홈", () => mockQueries({ data: fundingList([fundingCard]) })],
+      [
+        "펀딩이 없는 홈",
+        () => mockQueries({ data: fundingList([]) }, { data: makeNoFunding("EMPTY") }),
+      ],
+    ])("%s은 공개 카드 조회가 끝나기 전까지 스켈레톤을 유지한다", (_, mockHome) => {
+      mockSurpriseReveals(undefined, true);
+      mockHome();
+
+      renderTab();
+
+      expect(screen.getByRole("region", { name: "펀딩 불러오는 중" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "지유님의 펀딩" })).not.toBeInTheDocument();
     });
 
     it.each(["EMPTY", "WISH_RECOMMENDATION"] as const)(
