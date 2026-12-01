@@ -10,7 +10,7 @@ import type { FundingCardData } from "@/widgets/home/FundingCardCarousel";
 import type { ProfileBoxItem } from "@/components/ProfileBox";
 
 // 미리보기 응답에 참여자 id가 없어 순서로 색을 정한다 (Figma 순서)
-const PARTICIPANT_COLORS: Color[] = ["orange", "lime", "pink", "blue"];
+export const PARTICIPANT_COLORS: Color[] = ["orange", "lime", "pink", "blue"];
 
 const TARGET_PERCENTAGE = 100;
 

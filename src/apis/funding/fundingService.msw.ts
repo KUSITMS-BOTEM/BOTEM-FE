@@ -1,6 +1,11 @@
 import { delay, http, HttpResponse } from "msw";
 
-import { MOCK_FUNDING_CARDS, MOCK_SURPRISE_REVEAL_ID } from "@/apis/home/homeService.msw";
+import {
+  isMockFundingCardClosed,
+  MOCK_FUNDING_CARDS,
+  MOCK_SURPRISE_REVEAL_ID,
+  toMockDeadline,
+} from "@/apis/home/homeService.msw";
 import { getMockContributionProgress, getMockContributionRecords } from "@/mocks/mockContributions";
 import { getMockCompletedGiftVerification } from "@/mocks/mockGiftVerifications";
 import { fromMockShareKey, toMockShareKey } from "@/mocks/mockShareKey";
@@ -447,13 +452,6 @@ const mockSurpriseGiftPreparationNotFound = () =>
     { status: 404 },
   );
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-const toMockDeadline = (remainingDays: number | null) =>
-  remainingDays === null
-    ? "2026-11-10T23:59:59.999999"
-    : `${new Date(Date.now() + remainingDays * DAY_MS).toISOString().slice(0, 10)}T23:59:59.999999`;
-
 // 마감된 펀딩 목록에서 내가 연 펀딩은 홈 카드에 없어, 마감 상태 관리 상세를 목록 항목에서 만든다
 const getMockClosedOwnerDetail = (fundingId: number): OwnerFundingDetailResponse | null => {
   const item = MOCK_CLOSED_FUNDINGS.years
@@ -517,10 +515,7 @@ const getMockOwnerFundingDetail = (fundingId: number): OwnerFundingDetailRespons
 
   const progress = getMockContributionProgress(fundingId);
   const confirmedPercentage = card.confirmedPercentage + progress.confirmedAddedPercentage;
-  // 서프라이즈는 마감 뒤에도 홈 카드가 IN_PROGRESS라 단계로 마감 여부를 본다
-  const isClosed =
-    card.cardType === "CLOSED_UNOPENED" ||
-    (card.surpriseStage !== undefined && card.surpriseStage !== "IN_PROGRESS");
+  const isClosed = isMockFundingCardClosed(card);
   const remainingDays = isClosed ? null : card.remainingDays;
   const previewRows: OwnerFundingParticipantResponse[] = card.participantPreviews.map(
     (preview, index) => ({

@@ -21,6 +21,7 @@ const upcoming: FriendResponse[] = [
     wishCount: 3,
     fundingInProgress: true,
     surpriseFundingInProgress: false,
+    fundingDeadline: `${addDays(getTodayDate(), 7)}T23:59:59.999999`,
   },
   {
     userId: 3,
@@ -31,6 +32,7 @@ const upcoming: FriendResponse[] = [
     wishCount: 6,
     fundingInProgress: false,
     surpriseFundingInProgress: true,
+    fundingDeadline: null,
   },
   {
     userId: 4,
@@ -41,6 +43,7 @@ const upcoming: FriendResponse[] = [
     wishCount: 0,
     fundingInProgress: false,
     surpriseFundingInProgress: false,
+    fundingDeadline: null,
   },
   {
     userId: 5,
@@ -51,6 +54,7 @@ const upcoming: FriendResponse[] = [
     wishCount: 6,
     fundingInProgress: false,
     surpriseFundingInProgress: false,
+    fundingDeadline: null,
   },
 ];
 const others: FriendResponse[] = [
@@ -63,6 +67,7 @@ const others: FriendResponse[] = [
     wishCount: 4,
     fundingInProgress: false,
     surpriseFundingInProgress: false,
+    fundingDeadline: null,
   },
   {
     userId: 7,
@@ -73,6 +78,7 @@ const others: FriendResponse[] = [
     wishCount: 0,
     fundingInProgress: false,
     surpriseFundingInProgress: false,
+    fundingDeadline: null,
   },
 ];
 

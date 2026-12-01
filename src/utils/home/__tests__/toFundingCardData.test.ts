@@ -18,6 +18,7 @@ const makeCard = (overrides: Partial<HomeFundingCardResponse> = {}): HomeFunding
   earlyOpenable: false,
   recipientName: null,
   surpriseStage: null,
+  deadline: "2026-12-10T23:59:59",
   ...overrides,
 });
 

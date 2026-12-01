@@ -237,6 +237,21 @@ export const MOCK_FUNDING_CARDS = [
   },
 ];
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// 마감된 펀딩(remainingDays null)은 지난 날짜로 둔다. 홈 카드와 관리 상세가 같은 값을 쓴다
+export const toMockDeadline = (remainingDays: number | null) =>
+  remainingDays === null
+    ? "2026-11-10T23:59:59.999999"
+    : `${new Date(Date.now() + remainingDays * DAY_MS).toISOString().slice(0, 10)}T23:59:59.999999`;
+
+type MockFundingCard = (typeof MOCK_FUNDING_CARDS)[number];
+
+// 서프라이즈는 마감 뒤에도 홈 카드가 IN_PROGRESS라 단계로 마감 여부를 본다
+export const isMockFundingCardClosed = (card: MockFundingCard) =>
+  card.cardType === "CLOSED_UNOPENED" ||
+  (card.surpriseStage !== undefined && card.surpriseStage !== "IN_PROGRESS");
+
 const MOCK_HOME_WISHES = MOCK_RECOMMENDED_PRODUCTS.slice(0, 3).map(product => ({
   wishId: product.id,
   productName: product.name,
@@ -261,6 +276,7 @@ const getMockVerifyPendingCards = () =>
         earlyOpenable: false,
         recipientName: card.recipientName ?? null,
         surpriseStage: null,
+        deadline: toMockDeadline(null),
       },
     ];
   });
@@ -317,6 +333,7 @@ const getMockHomeFundingCards = (scenario: MockHomeScenario) => {
         progress.pendingContributionCount === 0,
       recipientName: card.recipientName ?? null,
       surpriseStage: card.surpriseStage ?? null,
+      deadline: toMockDeadline(isMockFundingCardClosed(card) ? null : card.remainingDays),
     };
   });
   // 인증 대상(목)이 남아 있는 펀딩을 공개 후 인증 전 카드로 내려, 인증을 마치면 홈에서 빠지는 흐름을 본다
