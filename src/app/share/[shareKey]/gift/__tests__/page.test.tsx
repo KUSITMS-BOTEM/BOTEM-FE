@@ -21,10 +21,10 @@ vi.mock("@/widgets/funding/FundingGiftProofContainer", () => ({ default: () => n
 
 const renderPage = (shareKey = "abc") =>
   FundingGiftProofPage({ params: Promise.resolve({ shareKey }) });
-const mockFunding = (type: string) =>
+const mockFunding = (type: string, giftVerification: unknown = null) =>
   vi
     .mocked(fundingServerService.getFundingDetail)
-    .mockResolvedValue({ type } as unknown as FundingDetailResponse);
+    .mockResolvedValue({ type, giftVerification } as unknown as FundingDetailResponse);
 
 describe("FundingGiftProofPage", () => {
   it("일반 펀딩이면 인증 결과 화면에 공유 키와 로그인 여부를 넘긴다", async () => {
@@ -35,10 +35,18 @@ describe("FundingGiftProofPage", () => {
     expect(element.props).toEqual({ shareKey: "abc", isLoggedIn: true });
   });
 
-  it("서프라이즈 펀딩이면 공유 화면으로 돌려보낸다", async () => {
+  it("인증 전 서프라이즈 펀딩이면 공유 화면으로 돌려보낸다", async () => {
     mockFunding("SURPRISE");
 
     await expect(renderPage()).rejects.toThrow("REDIRECT:/share/abc");
+  });
+
+  it("인증을 마친 서프라이즈 펀딩이면 인증 결과 화면을 보여준다", async () => {
+    mockFunding("SURPRISE", { imageUrl: "https://example.com/proof.jpg" });
+
+    const element = await renderPage();
+
+    expect(element.props).toEqual({ shareKey: "abc", isLoggedIn: true });
   });
 
   it("없는 펀딩이면 404로 보낸다", async () => {
