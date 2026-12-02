@@ -5,16 +5,22 @@ import { MOCK_HOME_SCENARIO_COOKIE, type MockHomeScenario } from "@/apis/home/ho
 // 로그인 흐름은 e2e/auth/onboarding.spec.ts가 검증한다. 여러 워커가 콜드 dev 서버로 동시에 콜백을 거치면
 // 간헐적으로 랜딩으로 튕겨서, 로그인 목이 심는 쿠키(src/mocks/mockAuthCookies.ts)를 직접 심고
 // accessToken은 앱이 reissue 목으로 받게 한다.
+// 홈을 거치지 않는 스펙(라우트 가드·공유 링크 등)은 이 쿠키만 심고 원하는 경로로 바로 간다
+export const seedLoginCookies = async (page: Page, extra: Record<string, string> = {}) => {
+  const cookies = { isLoggedIn: "true", refreshToken: "mock-refresh-token", ...extra };
+  await page.context().addCookies(
+    Object.entries(cookies).map(([name, value]) => ({
+      name,
+      value,
+      domain: "localhost",
+      path: "/",
+    })),
+  );
+};
+
 // 홈 목 핸들러는 요청마다 시나리오 쿠키를 읽으므로 첫 이동 전에 함께 심는다
 export const loginToHome = async (page: Page, scenario: MockHomeScenario) => {
-  const cookie = (name: string, value: string) => ({ name, value, domain: "localhost", path: "/" });
-  await page
-    .context()
-    .addCookies([
-      cookie("isLoggedIn", "true"),
-      cookie("refreshToken", "mock-refresh-token"),
-      cookie(MOCK_HOME_SCENARIO_COOKIE, scenario),
-    ]);
+  await seedLoginCookies(page, { [MOCK_HOME_SCENARIO_COOKIE]: scenario });
   await page.goto("/home");
 };
 
