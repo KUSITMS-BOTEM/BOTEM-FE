@@ -43,7 +43,7 @@ const mockProfile = (profile: MyProfile) =>
     .mockReturnValue({ data: profile } as unknown as ReturnType<typeof useMyProfileQuery>);
 
 beforeAll(async () => {
-  // 지연 로딩 시트의 첫 import 변환이 병렬 부하에서 findBy 대기(기본 1초)를 넘기므로 미리 모듈 캐시에 올린다
+  // 지연 로딩 시트의 첫 import 변환이 병렬 부하에서 findBy 대기(기본 1초)를 넘기므로 미리 모듈 캐시에 올린다. MyProfileContainer에 지연 로딩 시트를 추가하면 여기에도 같이 넣을 것
   await Promise.all([
     import("@/widgets/user/NameEditContainer"),
     import("@/widgets/user/BirthdayEditContainer"),
