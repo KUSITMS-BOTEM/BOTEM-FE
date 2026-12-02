@@ -16,7 +16,7 @@
 
 <br>
 
-### 💭 왜 만들었나요?
+### 왜 만들었나요?
 
 | | 문제 | 내용 |
 | :-: | --- | --- |
@@ -26,10 +26,53 @@
 
 <br>
 
-### ✨ 어떻게 동작하나요?
+### 어떻게 동작하나요?
 
 | 1️⃣ 등록 | 2️⃣ 공유 | 3️⃣ 완성 |
 | :-: | :-: | :-: |
 | 받고 싶은 선물을<br>위시로 등록합니다 | 링크를 공유하면 친구들이<br>원하는 금액만큼 보탭니다 | 목표 금액이 모이면<br>원하던 선물이 완성됩니다 |
+
+<br>
+
+## 🛠 기술 스택
+
+### 🖥 프론트엔드
+
+| 구분 | 기술 | 선정 이유 |
+| :-: | :-: | --- |
+| 프레임워크 | ![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white) | App Router 기반 파일 라우팅과 서버 컴포넌트·SSR 지원 |
+| 라이브러리 | ![React](https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black) | 컴포넌트 기반의 효율적인 UI 개발 |
+| 언어 | ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white) | 안정적인 타입 기반 개발 |
+| 스타일링 | ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white) | `cn()`과 조합해 빠르고 일관된 UI 스타일링 |
+| 서버 상태 | ![TanStack Query](https://img.shields.io/badge/TanStack_Query-FF4154?style=for-the-badge&logo=reactquery&logoColor=white) | 서버 상태 및 API 데이터 관리 |
+| 전역 상태 | ![Zustand](https://img.shields.io/badge/Zustand-433E38?style=for-the-badge) | 간결한 전역 상태 관리 |
+| API 통신 | ![ky](https://img.shields.io/badge/ky-3B3B3B?style=for-the-badge) | 가볍고 간결한 API 통신 관리 |
+
+<br>
+
+### 🧪 테스트 · 개발 환경
+
+| 구분 | 기술 | 선정 이유 |
+| :-: | :-: | --- |
+| API 목킹 | ![MSW](https://img.shields.io/badge/MSW-FF6A33?style=for-the-badge) | API를 기다리지 않고 병렬 개발 |
+| 단위 테스트 | ![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white) | 빠른 단위 테스트 |
+| E2E 테스트 | ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white) | 핵심 사용자 흐름 검증 |
+| 컴포넌트 개발 | ![Storybook](https://img.shields.io/badge/Storybook-FF4785?style=for-the-badge&logo=storybook&logoColor=white) | 컴포넌트 단위 개발과 시각 테스트 |
+
+<br>
+
+### 🚀 CI/CD · 모니터링
+
+| 구분 | 기술 | 선정 이유 |
+| :-: | :-: | --- |
+| 패키지 관리 | ![pnpm](https://img.shields.io/badge/pnpm-F69220?style=for-the-badge&logo=pnpm&logoColor=white) | 효율적인 패키지 및 의존성 관리 |
+| 린트 | ![ESLint](https://img.shields.io/badge/ESLint-4B32C3?style=for-the-badge&logo=eslint&logoColor=white) | 코드 품질 및 오류 관리 |
+| 포맷 | ![Prettier](https://img.shields.io/badge/Prettier-F7B93E?style=for-the-badge&logo=prettier&logoColor=black) | 일관된 코드 포맷 유지 |
+| Git Hook | ![Husky](https://img.shields.io/badge/Husky-000000?style=for-the-badge) | Git Hook을 통한 코드 품질 자동화 |
+| 배포 | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white) | 간편한 배포 및 CI/CD 환경 구성 |
+| 모니터링 | ![Sentry](https://img.shields.io/badge/Sentry-362D59?style=for-the-badge&logo=sentry&logoColor=white) | 런타임 에러 추적과 Discord 알림 |
+| 시각 테스트 | ![Chromatic](https://img.shields.io/badge/Chromatic-FC521F?style=for-the-badge&logo=chromatic&logoColor=white) | Storybook 기반 UI 시각 회귀 검증 |
+| 성능 측정 | ![Lighthouse](https://img.shields.io/badge/Lighthouse-F44B21?style=for-the-badge&logo=lighthouse&logoColor=white) | CI에서 화면별 성능 지표 측정 |
+| CI/CD | ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white) | 린트·테스트·E2E·성능 측정 자동화 |
 
 <br>
