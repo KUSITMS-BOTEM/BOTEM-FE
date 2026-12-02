@@ -360,6 +360,7 @@ const getMockSurpriseReveal = (fundingId: number): SurpriseRevealResponse => {
   const achieved = fundingId === MOCK_SURPRISE_ACHIEVED_ID;
   return {
     fundingId,
+    shareKey: toMockShareKey(fundingId),
     recipientName: "서준",
     organizerName: "하린",
     productName: changedProduct?.name ?? "에어팟 프로 2",
@@ -613,7 +614,19 @@ const getMockManagement = (fundingId: number): OwnerFundingDetailResponse | null
 export const fundingHandlers = [
   http.get("*/api/fundings/:fundingId/management", async ({ params }) => {
     await delay(500);
-    const detail = getMockManagement(Number(params.fundingId));
+    const fundingId = Number(params.fundingId);
+    const detail = getMockManagement(fundingId);
+    // 서프라이즈 선물을 고른 사람은 개설자가 아닌 받는 사람이라, 실서버처럼 개설자 전용 조회를 막는다
+    if (detail?.type === "SURPRISE" && mockChosenGifts.has(fundingId)) {
+      return HttpResponse.json(
+        {
+          success: false,
+          data: null,
+          error: { code: "FUNDING_003", message: "펀딩 개설자만 접근할 수 있습니다." },
+        },
+        { status: 403 },
+      );
+    }
     if (!detail) {
       return HttpResponse.json(
         {

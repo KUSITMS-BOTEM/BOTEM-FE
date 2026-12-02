@@ -126,13 +126,13 @@ describe("GiftPurchaseCheckDialog", () => {
     expect(mutate).not.toHaveBeenCalled();
   });
 
-  it("서프라이즈에서 예를 누르면 생일 펀딩과 같은 선물 도착 인증 화면으로 이동한다", async () => {
+  it("서프라이즈에서 예를 누르면 받는 사람용 선물 도착 인증 화면으로 이동한다", async () => {
     mutate.mockImplementation((_, options) => options.onSuccess?.());
     renderDialog(vi.fn(), true);
 
     await userEvent.click(screen.getByRole("button", { name: "예" }));
 
-    expect(push).toHaveBeenCalledWith("/funding/7/verify");
+    expect(push).toHaveBeenCalledWith("/surprised/7/verify");
   });
 
   it("ESC로 닫으면 이동하지 않고 닫기만 한다", () => {

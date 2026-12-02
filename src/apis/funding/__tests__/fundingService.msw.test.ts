@@ -270,6 +270,16 @@ describe("GET management 핸들러", () => {
     expect(status).toBe(404);
     expect(body.error.code).toBe("FUNDING_002");
   });
+
+  it("서프라이즈는 개설자에게만 응답하고, 선물을 고른 받는 사람에게는 403 FUNDING_003을 반환한다", async () => {
+    expect((await getManagement(22)).status).toBe(200);
+
+    await fetch("http://localhost/api/fundings/22/gift-choice", { method: "POST" });
+    const { status, body } = await getManagement(22);
+
+    expect(status).toBe(403);
+    expect(body.error.code).toBe("FUNDING_003");
+  });
 });
 
 describe("fundingHandlers GET /surprise", () => {
