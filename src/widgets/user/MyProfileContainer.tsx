@@ -107,24 +107,25 @@ export default function MyProfileContainer() {
               onClick: () => setIsClosing(true),
             }}
           />
-          {!profile ? (
-            <main className="flex flex-1 flex-col items-center justify-center gap-4 px-5 text-center">
-              {isLoading ? (
-                <div role="status">
-                  <LoadingAnimation size="large" />
-                  <span className="sr-only">내 프로필을 불러오는 중이에요</span>
-                </div>
-              ) : (
-                <>
-                  <p className="text-semantic-text-secondary [font:var(--semantic-subtext-large)]">
-                    프로필을 불러오지 못했어요
-                  </p>
-                  <Button onClick={() => refetch()}>다시 시도</Button>
-                </>
-              )}
-            </main>
-          ) : (
-            <main className="flex w-full flex-1 flex-col items-center justify-between px-5 pb-[env(safe-area-inset-bottom)]">
+          <main className="flex w-full flex-1 flex-col items-center justify-between px-5 pb-[env(safe-area-inset-bottom)]">
+            {/* 탈퇴는 프로필 데이터가 필요 없어, 조회가 실패해도 아래 탈퇴 버튼은 남긴다 */}
+            {!profile ? (
+              <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+                {isLoading ? (
+                  <div role="status">
+                    <LoadingAnimation size="large" />
+                    <span className="sr-only">내 프로필을 불러오는 중이에요</span>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-semantic-text-secondary [font:var(--semantic-subtext-large)]">
+                      프로필을 불러오지 못했어요
+                    </p>
+                    <Button onClick={() => refetch()}>다시 시도</Button>
+                  </>
+                )}
+              </div>
+            ) : (
               <div className="flex w-full flex-col gap-1">
                 <div className="flex w-full justify-center">
                   <Profile
@@ -179,21 +180,21 @@ export default function MyProfileContainer() {
                   />
                 </div>
               </div>
-              <div className="flex py-2">
-                <TextButton
-                  size="medium"
-                  label="회원 탈퇴"
-                  rightIcon={false}
-                  disabled={isWithdrawing}
-                  onClick={() => {
-                    setIsWithdrawing(true);
-                    handleWithdrawClick(withdraw, () => setIsWithdrawing(false));
-                  }}
-                  className="text-semantic-text-secondary"
-                />
-              </div>
-            </main>
-          )}
+            )}
+            <div className="flex py-2">
+              <TextButton
+                size="medium"
+                label="회원 탈퇴"
+                rightIcon={false}
+                disabled={isWithdrawing}
+                onClick={() => {
+                  setIsWithdrawing(true);
+                  handleWithdrawClick(withdraw, () => setIsWithdrawing(false));
+                }}
+                className="text-semantic-text-secondary"
+              />
+            </div>
+          </main>
           {nameSheetMounted && (
             <NameEditContainer open={nameSheetOpen} onClose={() => setNameSheetOpen(false)} />
           )}

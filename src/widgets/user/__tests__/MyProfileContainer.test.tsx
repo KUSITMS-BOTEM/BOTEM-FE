@@ -193,6 +193,19 @@ describe("MyProfileContainer", () => {
     expect(refetch).toHaveBeenCalled();
   });
 
+  it("프로필을 불러오지 못해도 회원 탈퇴를 요청할 수 있다", async () => {
+    vi.mocked(useMyProfileQuery).mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useMyProfileQuery>);
+    render(<MyProfileContainer />);
+
+    await userEvent.click(screen.getByRole("button", { name: "회원 탈퇴" }));
+
+    expect(withdraw).toHaveBeenCalled();
+  });
+
   // 성공 뒤 랜딩 새로고침은 useWithdrawMutation 테스트에서 검증한다
   it("회원 탈퇴를 누르면 탈퇴를 요청한다", async () => {
     render(<MyProfileContainer />);
