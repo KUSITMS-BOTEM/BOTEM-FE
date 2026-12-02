@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
 import Button from "@/components/Button";
 import Header from "@/components/Header";
@@ -25,7 +25,22 @@ const MESSAGES_OPEN_QUERY = "messages=open";
 // 참여자 0명으로 종료(CANCELLED)한 펀딩은 서버가 없는 펀딩으로 보고 404로 준다
 const FUNDING_NOT_FOUND = "FUNDING_002";
 
+// useSearchParams가 정적 렌더에서 Suspense를 요구해, 그동안 빈 화면 대신 로딩을 보여준다
 export default function FundingRevealContainer() {
+  return (
+    <Suspense
+      fallback={
+        <div role="status" className="flex min-h-dvh items-center justify-center">
+          <LoadingAnimation size="large" />
+          <span className="sr-only">펀딩 결과를 불러오는 중이에요</span>
+        </div>
+      }>
+      <FundingRevealContent />
+    </Suspense>
+  );
+}
+
+function FundingRevealContent() {
   const router = useRouter();
   const { pageExit, exitPage } = usePageExit();
   const { fundingId } = useParams<{ fundingId: string }>();
