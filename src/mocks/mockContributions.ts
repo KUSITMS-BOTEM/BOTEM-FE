@@ -95,6 +95,8 @@ const contributionsOf = (fundingId: number) =>
 export const getMockPendingContributions = (fundingId: number): PendingContributionResponse[] =>
   contributionsOf(fundingId)
     .filter(({ contributionId }) => statusOf(contributionId) === "PENDING_CONFIRMATION")
+    // 실서버처럼 참여 시각 오름차순
+    .sort((a, b) => a.participatedAt.localeCompare(b.participatedAt))
     .map(({ contributionId, participantName, profileImageUrl, participatedAt, amount }) => ({
       contributionId,
       participantName,
