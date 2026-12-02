@@ -8,7 +8,7 @@ import Dialog from "@/components/Dialog";
 import OpenSheet from "@/components/OpenSheet";
 import { useCreateFundingMutation } from "@/hooks/mutations/funding/useCreateFundingMutation";
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
-import type { FundingWish } from "@/types/funding/funding";
+import type { CreateFundingResponse, FundingWish } from "@/types/funding/funding";
 import { cn } from "@/utils/cn";
 import { toCreateFundingRequest } from "@/utils/funding/toCreateFundingRequest";
 import FundingAccountStep, {
@@ -17,6 +17,7 @@ import FundingAccountStep, {
 import FundingAmountStep, { type FundingAmountValues } from "@/widgets/funding/FundingAmountStep";
 import FundingConfirmSheet from "@/widgets/funding/FundingConfirmSheet";
 import FundingInfoStep, { type FundingInfoValues } from "@/widgets/funding/FundingInfoStep";
+import FundingOpenCompleteSheet from "@/widgets/funding/FundingOpenCompleteSheet";
 import FundingPreviewSheet from "@/widgets/funding/FundingPreviewSheet";
 import FundingWishSelectStep from "@/widgets/funding/FundingWishSelectStep";
 
@@ -56,6 +57,8 @@ export default function FundingOpenSheet({
   const [info, setInfo] = useState<FundingInfoValues | null>(null);
   const [account, setAccount] = useState<FundingAccountValues | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  // 개설에 성공하면 응답을 담아 완료 시트를 연다
+  const [created, setCreated] = useState<CreateFundingResponse | null>(null);
   // 확인 시트를 연 채로 그 위에 띄우는 수정 시트
   const [editing, setEditing] = useState<Step | null>(null);
   const [leaveOpen, setLeaveOpen] = useState(false);
@@ -80,6 +83,7 @@ export default function FundingOpenSheet({
     setAccount(null);
     setConfirmOpen(false);
     setPreviewOpen(false);
+    setCreated(null);
     setEditing(null);
     setDraftAmount(null);
     setDraftInfo(null);
@@ -122,21 +126,24 @@ export default function FundingOpenSheet({
     if (!selectedWish || !confirmAmount || !confirmInfo || !confirmAccount) return;
     setSubmitting(true);
     try {
-      await createFunding(
-        toCreateFundingRequest(
-          selectedWish.id,
-          { ...confirmAmount, ...confirmInfo },
-          confirmAccount,
+      setCreated(
+        await createFunding(
+          toCreateFundingRequest(
+            selectedWish.id,
+            { ...confirmAmount, ...confirmInfo },
+            confirmAccount,
+          ),
         ),
       );
     } catch {
       // 에러 안내는 전역 MutationCache onError가 처리하므로 여기서는 재시도할 수 있게 잠금만 푼다
       setSubmitting(false);
-      return;
     }
-    router.push("/home");
-    // 이동만으로는 이 화면이 언마운트되지 않아 시트가 /home 위에 남으므로 직접 닫는다
-    handleClose();
+  };
+
+  // 시트를 닫지 않고 이동만 한다. 이동이 끝나 이 화면이 언마운트될 때 함께 사라져 뒤 화면이 비치지 않는다
+  const handleCompleteClose = () => {
+    if (created) router.push(`/funding/${created.fundingId}`);
   };
 
   const handleAccountSubmit = (values: FundingAccountValues) => {
@@ -256,6 +263,22 @@ export default function FundingOpenSheet({
               />
             )}
           </OpenSheet>
+          {created && (
+            <FundingOpenCompleteSheet
+              open
+              variant="opened"
+              cardTitle={profile?.name ? `${profile.name}의\n펀딩` : "내 펀딩"}
+              wish={selectedWish}
+              info={{
+                ...confirmAmount,
+                ...confirmInfo,
+                deadline: created.deadline ?? confirmInfo.deadline,
+              }}
+              shareKey={created.shareKey}
+              onClose={handleCompleteClose}
+              className={className}
+            />
+          )}
         </>
       )}
     </>
