@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { friendService } from "@/apis/friend/friendService";
-import { getDeadlineRefetchInterval } from "@/utils/funding/getDeadlineRefetchInterval";
 import { QUERY_CACHE } from "@/constants/queryCache";
+import { getDeadlineRefetchInterval } from "@/utils/funding/getDeadlineRefetchInterval";
 
 export const friendsQueryKey = ["friends"] as const;
 

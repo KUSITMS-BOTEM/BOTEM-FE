@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { recommendedProductService } from "@/apis/recommended-product/recommendedProductService";
+import { QUERY_CACHE } from "@/constants/queryCache";
 import { recommendedProductsQueryKey } from "@/hooks/queries/recommended-product/useRecommendedProductsQuery";
 import { ApiError } from "@/types/api";
 import { getDeadlineRefetchInterval } from "@/utils/funding/getDeadlineRefetchInterval";
-import { QUERY_CACHE } from "@/constants/queryCache";
 
 export const recommendedProductQueryKey = (productId: string) =>
   [...recommendedProductsQueryKey, productId] as const;

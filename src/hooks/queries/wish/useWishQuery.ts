@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { wishService } from "@/apis/wish/wishService";
-import { ApiError } from "@/types/api";
 import { QUERY_CACHE } from "@/constants/queryCache";
+import { ApiError } from "@/types/api";
 
 // GET /api/wishes/{wishId}
 export const wishQueryKey = (wishId: string) => ["wishes", wishId] as const;
