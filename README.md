@@ -79,11 +79,18 @@
 
 ## 🎬 주요 기능
 
+### 시작하기: 가입 온보딩
+
+| 0️⃣ 가입 온보딩 |
+| :---: |
+| <img width="240" alt="가입 온보딩" src="https://github.com/user-attachments/assets/b3194fba-8373-4d5a-88f1-2840919ebae2" /> |
+| • 카카오 로그인으로 간편 가입<br>• 프로필(이름·생일)과 정산 계좌 등록 |
+
 ### 핵심 루프: 등록 → 공유 → 보태기 → 달성
 
-| 1️⃣ 위시 등록 | 2️⃣ 펀딩 개설과 공유 | 3️⃣ 친구가 보태기 |
+| 1️⃣ 위시 등록 | 2️⃣ 펀딩 개설 | 3️⃣ 친구가 보태기 |
 | :---: | :---: | :---: |
-| <img width="240" alt="1  가입 온보딩" src="https://github.com/user-attachments/assets/b3194fba-8373-4d5a-88f1-2840919ebae2" /> | <video src="영상URL-2" controls width="240"></video> | <video src="영상URL-3" controls width="240"></video> |
+| <img width="240" alt="2  위시 추가" src="https://github.com/user-attachments/assets/363da729-8dee-4e9c-aaf7-1cf8aadbe9aa" /> | <img width="240" alt="3  펀딩 개설" src="https://github.com/user-attachments/assets/24b5a16c-ba52-4e8d-ba15-7ef89121d55d" /> | <img width="240" alt="4  보태기" src="https://github.com/user-attachments/assets/68020460-95f6-46bf-a00f-74759d97e0a1" /> |
 | • 직접 등록하거나 추천 상품에서 선택<br>• 갖고 싶은 선물을 위시로 저장 | • 펀딩을 열고 공유 링크 생성<br>• 카카오톡으로 친구에게 전달 | • 로그인 없이 링크로 바로 참여<br>• 금액 선택 + 응원 메시지 남기기 |
 
 | 4️⃣ 펀딩 달성 | 5️⃣ 롤링페이퍼 | 6️⃣ 서프라이즈 펀딩 |
@@ -97,3 +104,5 @@
 | :---: | :---: | :---: |
 | <img src="이미지URL" width="240"> | <img src="이미지URL" width="240"> | <img src="이미지URL" width="240"> |
 | 프로필·계좌 수정, 친구 목록 | 진행 중인 펀딩의 선물 바꾸기 | 선물 구매 인증 |
+
+
