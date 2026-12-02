@@ -7,9 +7,11 @@
         "http://localhost:3000/home",
         "http://localhost:3000/friends",
         "http://localhost:3000/wish/request",
+        "http://localhost:3000/wish/recommended",
         "http://localhost:3000/my/profile",
         "http://localhost:3000/funding/12",
-        "http://localhost:3000/share/12"
+        "http://localhost:3000/share/12",
+        "http://localhost:3000/share/92"
       ],
       "numberOfRuns": 2,
       "settings": {

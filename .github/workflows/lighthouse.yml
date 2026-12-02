@@ -33,6 +33,11 @@ jobs:
             msw: "1"
             # 서버 컴포넌트의 Node fetch는 상대 경로를 못 받아, 없으면 공유 페이지가 오류 화면으로 측정된다(playwright.config.ts와 같은 값)
             apiBaseUrl: https://api.botem.test
+          # 공유 링크로 처음 들어오는 비회원 화면. 로그인 쿠키를 보내지 않는다
+          - label: MSW 빌드 · 비회원 · 전후 비교용
+            config: lighthouserc.guest.json
+            msw: "1"
+            apiBaseUrl: https://api.botem.test
     env:
       NEXT_PUBLIC_MSW_ENABLED: ${{ matrix.msw }}
       NEXT_PUBLIC_MSW_LIGHTHOUSE: ${{ matrix.msw }}
