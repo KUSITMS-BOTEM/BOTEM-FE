@@ -57,6 +57,16 @@ describe("FundingResultView", () => {
       expect(screen.getByText("24시간 안에 구매 후 인증해 주세요")).toBeInTheDocument();
     });
 
+    it("하단 구매 안내와 버튼은 main 랜드마크 안에 있다", () => {
+      renderView();
+
+      const main = screen.getByRole("main");
+      expect(main).toContainElement(screen.getByText("24시간 안에 구매 후 인증해 주세요"));
+      expect(main).toContainElement(
+        screen.getByRole("button", { name: "쿠팡에서 선물 사러 가기" }),
+      );
+    });
+
     it("쿠팡 버튼을 누르면 onBuy를 호출한다", async () => {
       renderView();
 
