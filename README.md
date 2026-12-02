@@ -310,7 +310,7 @@ pnpm build        # 프로덕션 빌드
 
 <div align="center">
 
-| <img src="https://github.com/coral0723.png" height=150 width=150> <br/> 김산호 <br/> [@coral0723](https://github.com/coral0723) | <img src="https://github.com/seyun31.png" height=150 width=150> <br/> 임세윤 <br/> [@Hwasowl](https://github.com/Hwasowl) |
+| <img src="https://github.com/coral0723.png" height=150 width=150> <br/> 김산호 <br/> [@coral0723](https://github.com/coral0723) | <img src="https://github.com/seyun31.png" height=150 width=150> <br/> 임세윤 <br/> [@seyun31](https://github.com/seyun31) |
 | :---------------: | :---------------: |
 | **Frontend Lead** | **Frontend** |
 
