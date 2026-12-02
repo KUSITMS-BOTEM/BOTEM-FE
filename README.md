@@ -109,6 +109,73 @@
 | <img width="240" alt="마이메뉴" src="https://github.com/user-attachments/assets/1d772527-a272-453b-8580-a479512115fe" /> | <img width="240" alt="입금 확인" src="https://github.com/user-attachments/assets/6460a45d-e688-491d-b499-c97ab8bc4cbe" /> | <img width="240" alt="선물 인증하기" src="https://github.com/user-attachments/assets/3069b97e-9078-4590-b0ae-5de57820de2f" /> |
 | 프로필·계좌 수정, 친구 목록 | 친구가 보탠 입금을 확인 | 선물 인증 |
 
+<br>
 
+## 📁 디렉토리 구조
 
+```
+src/
+├── app/                              # Next.js App Router (라우트·레이아웃·메타데이터)
+│   ├── page.tsx                      # 랜딩(로그인 전)
+│   ├── auth/                         # 카카오 로그인 후 진입 단계
+│   │   ├── callback/                 # OAuth 콜백 처리
+│   │   ├── profile-check/            # 프로필 확인(온보딩)
+│   │   └── payout-account/           # 정산 계좌 등록(온보딩)
+│   ├── (afterLogin)/                 # 로그인 후 영역 (라우트 그룹)
+│   │   ├── home/                     # 홈 (펀딩 카드 목록)
+│   │   ├── wish/                     # 위시 목록·상세·등록
+│   │   │   ├── [wishId]/             # 위시 상세
+│   │   │   ├── recommended/          # 추천 상품
+│   │   │   └── request/              # 상품 등록 요청
+│   │   ├── friends/                  # 친구 목록·친구 위시
+│   │   ├── funding/[fundingId]/      # 펀딩 상세
+│   │   │   ├── change-gift/          # 선물 변경 (추천 상품·위시 선택)
+│   │   │   ├── surprise-gift/        # 서프라이즈 선물
+│   │   │   ├── result/               # 펀딩 결과 (펑 터뜨리기)
+│   │   │   ├── reveal/               # 공개 연출
+│   │   │   └── verify/               # 선물 인증
+│   │   ├── surprised/[fundingId]/    # 서프라이즈 펀딩 (받는 사람 기준)
+│   │   ├── rolling-paper/            # 롤링페이퍼 (편지지)
+│   │   └── my/                       # 마이페이지
+│   │       └── profile/              # 프로필 편집
+│   ├── share/                        # 로그인 없이 접근하는 공유 링크
+│   │   ├── [shareKey]/               # 친구 펀딩 참여 (선물 보태기·완료)
+│   │   └── profile/[wishProfileKey]/ # 공유된 위시 프로필
+│   ├── privacy/                      # 개인정보 처리방침
+│   ├── api/                          # Route Handler (BFF)
+│   │   ├── auth/                     # 카카오 로그인·로그아웃·토큰 재발급
+│   │   ├── users/me/                 # 회원 탈퇴
+│   │   └── sentry/webhook/           # Sentry 알림 → Discord 전달
+│   └── layout.tsx / globals.css / error.tsx / global-error.tsx / not-found.tsx
+├── widgets/                          # 도메인별 화면 단위 (컨테이너·뷰·시트 조합)
+│   ├── auth/ friend/ funding/ home/ letter-paper/ payout-account/
+│   └── product-request/ recommended-product/ rolling-paper/ user/ wish/
+├── components/                       # 도메인 무관 재사용 UI (Button·BottomSheet·Dialog 등)
+│   └── effects/                      # 연출·모션 (컨페티·선물 애니메이션 등)
+├── hooks/                            # 공용 훅
+│   ├── queries/                      # TanStack Query 조회 훅 (도메인별)
+│   └── mutations/                    # TanStack Query 변경 훅 (도메인별)
+├── apis/                             # API 호출 (ky 클라이언트 + 도메인별 Service·MSW 핸들러)
+├── store/                            # Zustand 전역 클라이언트 상태
+├── types/                            # 도메인별 API·도메인 타입
+├── utils/                            # 순수 유틸 (도메인별 변환·포맷·검증)
+├── constants/                        # 은행·색상·에러 메시지 등 상수
+├── lib/                              # Provider·Query Client·Sentry 등 앱 설정
+├── mocks/                            # MSW 설정과 목 데이터 (브라우저·서버)
+├── styles/                           # 디자인 토큰 (tokens.json → tokens.css 빌드)
+├── assets/                           # 아이콘(SVG)·이미지·폰트·로고
+├── stories/                          # Storybook 스토리
+├── __tests__/                        # 공용 테스트 헬퍼 (테스트는 대상 옆 __tests__/에 co-location)
+├── proxy.ts                          # 로그인 여부에 따른 라우트 리다이렉트 (Next.js proxy)
+└── instrumentation*.ts / sentry.*.config.ts   # Sentry·MSW 초기화
 
+```
+
+<br />
+
+## 🏗️ 아키텍처
+
+<!-- 아키텍처 이미지를 여기에 붙여넣기 -->
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/b712d433-444a-4d4d-872f-86e4ce0a20dc" alt="보탬 서비스 아키텍처" width="3840" />
+</p>
