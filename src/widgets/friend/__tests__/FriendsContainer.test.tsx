@@ -103,6 +103,45 @@ describe("FriendsContainer", () => {
     expect(screen.getByLabelText("친구 목록 불러오는 중")).toBeInTheDocument();
   });
 
+  it("목록을 불러오지 못하면 안내와 다시 시도 버튼을 보여주고, 누르면 다시 조회한다", async () => {
+    const refetch = vi.fn();
+    useFriendsQuery.mockReturnValue({ data: undefined, isError: true, refetch });
+    render(<FriendsContainer />);
+
+    expect(screen.getByText("친구 목록을 불러오지 못했어요.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "다시 시도" }));
+
+    expect(refetch).toHaveBeenCalled();
+  });
+
+  it("목록이 있는 채로 다시 불러오기에 실패하면 안내 없이 기존 목록을 유지한다", () => {
+    useFriendsQuery.mockReturnValue({
+      data: { totalCount: 1, upcomingBirthdayFriends: [], friends: [friend(6, "하린", null)] },
+      isError: true,
+    });
+    render(<FriendsContainer />);
+
+    expect(screen.queryByText("친구 목록을 불러오지 못했어요.")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /하린/ })).toBeInTheDocument();
+  });
+
+  it("친구가 없으면 전체 0명과 함께 초대를 권하는 빈 상태를 보여준다", () => {
+    mockData({ totalCount: 0, upcomingBirthdayFriends: [], friends: [] });
+    render(<FriendsContainer />);
+
+    expect(screen.getByRole("heading", { name: "전체 0명" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "아직 친구가 없어요" })).toBeInTheDocument();
+    expect(screen.getByText(/서로의 위시를 확인해 보세요/)).toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("친구가 있으면 빈 상태를 보여주지 않는다", () => {
+    mockData({ totalCount: 1, upcomingBirthdayFriends: [], friends: [friend(6, "하린", null)] });
+    render(<FriendsContainer />);
+
+    expect(screen.queryByText("아직 친구가 없어요")).not.toBeInTheDocument();
+  });
+
   it("펀딩 상태에 따라 「펀딩 중」·「서프라이즈 펀딩중」 배지를 보여준다", () => {
     const a = { ...friend(1, "가", 3), fundingInProgress: true };
     const b = { ...friend(2, "나", 5), surpriseFundingInProgress: true };
