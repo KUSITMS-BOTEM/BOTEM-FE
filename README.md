@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🎁 보탬 — 여럿이 조금씩 보태는 퍼스널 크라우드 펀딩 서비스
 
-## Getting Started
+<div align="center">
+  <img width="1920" alt="표지" src="https://github.com/user-attachments/assets/a7c585be-bb9d-4747-9feb-d06ef99f0dd6" />
+</div>
 
-First, run the development server:
+<br>
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 🎁 프로젝트 소개
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+> 갖고 싶은 걸 등록하면, 친구들이 원하는 만큼 보태서 하나의 선물을 완성합니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+보탬은 **퍼스널 크라우드 펀딩** 서비스입니다.  
+기존 크라우드 펀딩이 프로젝트와 창작자를 후원한다면, 보탬은 **사람이 펀딩의 중심**입니다.  
+선물하고 싶은 대상을 위해 여러 명이 함께 돈을 모아, 가격 부담 없이 그 사람이 정말 원하는 선물을 줄 수 있습니다.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+<br>
 
-## Learn More
+### 💭 왜 만들었나요?
 
-To learn more about Next.js, take a look at the following resources:
+| | 문제 | 내용 |
+| :-: | --- | --- |
+| 🤔 | **선물 고르기가 어렵습니다** | 받는 사람이 정말 원하는 물건인지 확신하기 어렵습니다. |
+| 😵 | **공동 선물은 번거롭습니다** | 단톡방 개설, 총무 지정, 계좌이체, 금액 확인, 정산을 모두 수작업으로 합니다. |
+| 💸 | **혼자 사기엔 부담스럽습니다** | 30만 원짜리 선물은 부담이지만, 1만 원은 누구나 낼 수 있습니다. |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+<br>
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### ✨ 어떻게 동작하나요?
 
-## Deploy on Vercel
+| 1️⃣ 등록 | 2️⃣ 공유 | 3️⃣ 완성 |
+| :-: | :-: | :-: |
+| 받고 싶은 선물을<br>위시로 등록합니다 | 링크를 공유하면 친구들이<br>원하는 금액만큼 보탭니다 | 목표 금액이 모이면<br>원하던 선물이 완성됩니다 |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+<br>
