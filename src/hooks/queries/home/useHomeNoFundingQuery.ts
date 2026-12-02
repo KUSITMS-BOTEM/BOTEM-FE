@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { homeService } from "@/apis/home/homeService";
+import { QUERY_CACHE } from "@/constants/queryCache";
 import { homeQueryKey } from "@/hooks/queries/home/useHomeFundingsQuery";
 
 export const homeNoFundingQueryKey = [...homeQueryKey, "no-funding"] as const;
@@ -11,5 +12,7 @@ export const useHomeNoFundingQuery = () =>
   useQuery({
     queryKey: homeNoFundingQueryKey,
     queryFn: homeService.getNoFunding,
+    // 내 변경은 홈 접두사 무효화로 반영하고 그 밖의 변화는 짧게만 믿는다
+    ...QUERY_CACHE.DYNAMIC,
     meta: { skipGlobalError: true },
   });
