@@ -303,3 +303,18 @@ pnpm build        # 프로덕션 빌드
 | `NEXT_PUBLIC_SENTRY_LOCAL_ENABLED` | 로컬에서도 Sentry로 보내려면 `1` |
 | `NEXT_PUBLIC_GA_ID` | Google Analytics 측정 ID (Vercel Production 배포에서만 수집) |
 | `SENTRY_ORG` · `SENTRY_PROJECT` · `SENTRY_AUTH_TOKEN` | 빌드 시 소스맵 업로드용 (없으면 업로드만 건너뛰고 빌드는 계속) |
+
+<br />
+
+## 👥 팀원
+
+<div align="center">
+
+| <img src="https://github.com/coral0723.png" height=150 width=150> <br/> 김산호 <br/> [@coral0723](https://github.com/coral0723) | <img src="https://github.com/seyun31.png" height=150 width=150> <br/> 임세윤 <br/> [@Hwasowl](https://github.com/Hwasowl) |
+| :---------------: | :---------------: |
+| **Frontend Lead** | **Frontend** |
+
+</div>
+
+<img width="1194" height="478" alt="Slogan" src="https://github.com/user-attachments/assets/12de392b-36d8-4134-90ed-5e389c62f125" />
+
