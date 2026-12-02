@@ -263,3 +263,43 @@ PR 오픈 ──▶ CI · E2E · Lighthouse 병렬 실행 ──▶ PR 코멘트
    │
 머지 ──▶ dev · main push 시 CI 전체 테스트 + Discord 머지 알림
 ```
+
+<br />
+
+## 💻 로컬 실행
+
+**요구사항**: Node.js 22, pnpm 11 (CI와 같은 버전)
+
+```bash
+# 1. 의존성 설치
+pnpm install
+
+# 2. 환경 변수 설정
+cp .env.example .env.local
+# .env.local에 아래 값 입력
+
+# 3. 개발 서버 실행
+pnpm dev
+# → http://localhost:3000
+```
+
+### 주요 명령어
+
+```bash
+pnpm test         # Vitest 단위 테스트
+pnpm e2e          # Playwright E2E 테스트 (UI 모드: pnpm e2e --ui)
+pnpm lint         # ESLint
+pnpm storybook    # 로컬 Storybook 서버 (http://localhost:6006)
+pnpm build        # 프로덕션 빌드
+```
+
+### 환경 변수
+
+| 변수 | 설명 |
+| --- | --- |
+| `NEXT_PUBLIC_API_BASE_URL` | 백엔드 API 서버 URL |
+| `NEXT_PUBLIC_MSW_ENABLED` | `1`이면 MSW 목으로 동작해 백엔드 없이 화면 개발 가능 |
+| `NEXT_PUBLIC_SENTRY_DSN` | Sentry 에러 수집용 DSN (공개돼도 되는 값) |
+| `NEXT_PUBLIC_SENTRY_LOCAL_ENABLED` | 로컬에서도 Sentry로 보내려면 `1` |
+| `NEXT_PUBLIC_GA_ID` | Google Analytics 측정 ID (Vercel Production 배포에서만 수집) |
+| `SENTRY_ORG` · `SENTRY_PROJECT` · `SENTRY_AUTH_TOKEN` | 빌드 시 소스맵 업로드용 (없으면 업로드만 건너뛰고 빌드는 계속) |
