@@ -343,6 +343,8 @@ const MOCK_FUNDING_DETAIL: FundingDetailResponse = {
 
 const MOCK_SURPRISE_RECIPIENT_ID = 98;
 const MOCK_SURPRISE_PARTICIPANT_ID = 97;
+// 실서버는 취소된 펀딩의 공유 조회를 없는 펀딩(404 FUNDING_002)으로 응답한다
+export const MOCK_CANCELLED_FUNDING_ID = 95;
 
 // 열기·선물 준비 완료 시각. 새로고침 전까지 유지해 다시 들어왔을 때의 화면을 확인할 수 있다
 const mockOpenedSurprises = new Map<number, string>();
@@ -629,6 +631,16 @@ export const fundingHandlers = [
     await delay(300);
     const shareKey = String(params.shareKey);
     const fundingId = fromMockShareKey(shareKey);
+    if (Number.isNaN(fundingId) || fundingId === MOCK_CANCELLED_FUNDING_ID) {
+      return HttpResponse.json(
+        {
+          success: false,
+          data: null,
+          error: { code: "FUNDING_002", message: "펀딩을 찾을 수 없습니다." },
+        },
+        { status: 404 },
+      );
+    }
     const hasToken = request.headers.has("Authorization");
     // 토큰이 붙은 조회는 개설자 본인으로 보고 ownerPreview를 true로 응답한다 (id 99는 개설자 화면, 15는 서프라이즈 개설자 확인용)
     const ownerPreview = hasToken && (fundingId === 99 || fundingId === 15);
