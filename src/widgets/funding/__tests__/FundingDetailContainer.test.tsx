@@ -356,8 +356,43 @@ describe("FundingDetailContainer", () => {
     render(<FundingDetailContainer fundingId="1" />);
 
     expect(await screen.findByText("펀딩 정보를 불러오지 못했어요")).toBeInTheDocument();
+    // 실패 화면에서도 페이지 제목이 읽히고 뒤로 나갈 수 있어야 한다
+    expect(screen.getByRole("main")).toContainElement(
+      screen.getByRole("heading", { level: 1, name: "펀딩 상세" }),
+    );
+    expect(screen.getByRole("button", { name: "뒤로가기" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "다시 시도" }));
 
     expect(await screen.findByRole("heading", { name: "지유의 생일" })).toBeInTheDocument();
+  });
+
+  // 한 번도 받지 못한 쿼리는 재조회 때 pending으로 돌아가 스켈레톤이 뜨므로, 빈 응답으로 성공한 경우만 안내 화면이 남는다
+  it("빈 응답 뒤 다시 시도로 재조회하는 동안 버튼을 로딩 상태로 잠근다", async () => {
+    let release!: () => void;
+    const retryPending = new Promise<void>(resolve => {
+      release = resolve;
+    });
+    server.use(
+      http.get(
+        "*/api/fundings/:fundingId/management",
+        () => HttpResponse.json({ success: true, data: null, error: null }),
+        { once: true },
+      ),
+    );
+    render(<FundingDetailContainer fundingId="1" />);
+    expect(await screen.findByText("펀딩 정보를 불러오지 못했어요")).toBeInTheDocument();
+
+    server.use(
+      http.get("*/api/fundings/:fundingId/management", async () => {
+        await retryPending;
+        return HttpResponse.json({}, { status: 500 });
+      }),
+    );
+    const retryButton = screen.getByRole("button", { name: "다시 시도" });
+    await userEvent.click(retryButton);
+
+    await waitFor(() => expect(retryButton).toHaveAttribute("aria-busy", "true"));
+    expect(retryButton).toBeDisabled();
+    release();
   });
 });
