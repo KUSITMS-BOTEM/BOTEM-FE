@@ -1,7 +1,11 @@
 import { setupServer } from "msw/node";
 import { toMockShareKey } from "@/mocks/mockShareKey";
 
-import { fundingHandlers, MOCK_CANCELLED_FUNDING_ID } from "@/apis/funding/fundingService.msw";
+import {
+  fundingHandlers,
+  MOCK_CANCELLED_FUNDING_ID,
+  MOCK_SURPRISE_ACHIEVED_ID,
+} from "@/apis/funding/fundingService.msw";
 
 const server = setupServer(...fundingHandlers);
 
@@ -265,5 +269,24 @@ describe("GET management 핸들러", () => {
 
     expect(status).toBe(404);
     expect(body.error.code).toBe("FUNDING_002");
+  });
+});
+
+describe("fundingHandlers GET /surprise", () => {
+  const getSurprise = async (fundingId: number) => {
+    const response = await fetch(`http://localhost/api/fundings/${fundingId}/surprise`);
+    return (await response.json()).data;
+  };
+
+  it("목표 달성 서프라이즈 id는 목표 금액을 모두 모은 100%로 응답한다", async () => {
+    const data = await getSurprise(MOCK_SURPRISE_ACHIEVED_ID);
+
+    expect(data).toMatchObject({ confirmedAmount: 459000, confirmedPercentage: 100 });
+  });
+
+  it("그 밖의 서프라이즈는 목표에 못 미친 91%로 응답한다", async () => {
+    const data = await getSurprise(22);
+
+    expect(data).toMatchObject({ confirmedAmount: 420000, confirmedPercentage: 91 });
   });
 });

@@ -32,7 +32,7 @@ export default function FundingLockedView({
     // pt-16은 지운 Header(64px) 높이, pb-28은 하단 CTA(그라데이션 36 + 버튼 56 + 여백 20) 높이다
     <main className="flex min-h-dvh flex-col pt-16 pb-28">
       <div className="px-5">
-        <Title title="아직 비밀이에요" description={description} />
+        <Title as="h1" title="아직 비밀이에요" description={description} />
       </div>
       <div className="flex flex-1 items-center justify-center">
         <LockedMotion />

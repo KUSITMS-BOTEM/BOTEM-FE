@@ -12,7 +12,7 @@ describe("FundingLockedView", () => {
   it("비밀 안내와 공개 시각을 보여준다", () => {
     render(<FundingLockedView revealDateLabel="10월 13일 0시" />);
 
-    expect(screen.getByText("아직 비밀이에요")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "아직 비밀이에요" })).toBeInTheDocument();
     expect(screen.getByText("10월 13일 0시에 만나요!")).toBeInTheDocument();
   });
 

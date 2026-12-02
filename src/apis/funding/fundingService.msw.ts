@@ -345,6 +345,8 @@ const MOCK_SURPRISE_RECIPIENT_ID = 98;
 const MOCK_SURPRISE_PARTICIPANT_ID = 97;
 // 실서버는 취소된 펀딩의 공유 조회를 없는 펀딩(404 FUNDING_002)으로 응답한다
 export const MOCK_CANCELLED_FUNDING_ID = 95;
+// 받는 사람 결과 화면의 목표 달성 분기(쿠팡 구매만 노출)를 확인하는 서프라이즈
+export const MOCK_SURPRISE_ACHIEVED_ID = 94;
 
 // 열기·선물 준비 완료 시각. 새로고침 전까지 유지해 다시 들어왔을 때의 화면을 확인할 수 있다
 const mockOpenedSurprises = new Map<number, string>();
@@ -355,6 +357,7 @@ const mockChosenGifts = new Set<number>();
 // 받는 사람이 다른 위시로 바꿨으면 상품 변경 목업(mockFundingOverrides)의 상품을 보여준다
 const getMockSurpriseReveal = (fundingId: number): SurpriseRevealResponse => {
   const changedProduct = mockFundingOverrides[fundingId]?.product;
+  const achieved = fundingId === MOCK_SURPRISE_ACHIEVED_ID;
   return {
     fundingId,
     recipientName: "서준",
@@ -364,9 +367,9 @@ const getMockSurpriseReveal = (fundingId: number): SurpriseRevealResponse => {
     productUrl: changedProduct?.url ?? "https://www.coupang.com/vp/products/1",
     productPrice: changedProduct?.price ?? 459000,
     productChanged: changedProduct !== undefined,
-    confirmedAmount: 420000,
+    confirmedAmount: achieved ? 459000 : 420000,
     targetAmount: 459000,
-    confirmedPercentage: 91,
+    confirmedPercentage: achieved ? 100 : 91,
     deadline: "2025-10-10T23:59:59",
     participantCount: MOCK_SURPRISE_THANK_CARD_FRIENDS.length,
     messageCount: MOCK_ROLLING_PAPER_MESSAGES.length,
