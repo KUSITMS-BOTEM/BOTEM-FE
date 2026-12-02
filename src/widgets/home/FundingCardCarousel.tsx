@@ -74,10 +74,13 @@ export default function FundingCardCarousel({
   };
 
   return (
+    // WAI-ARIA 캐러셀 패턴: 캐러셀 영역에 포커스를 두고 좌우 방향키로 카드를 넘긴다
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
       role="region"
       aria-roledescription="carousel"
       aria-label="펀딩 카드"
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={isCarousel ? 0 : undefined}
       onKeyDown={isCarousel ? handleKeyDown : undefined}
       className={cn("relative flex w-80 flex-col items-center gap-2", className)}>

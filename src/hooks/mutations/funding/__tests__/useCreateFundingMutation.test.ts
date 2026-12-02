@@ -6,6 +6,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { fundingService } from "@/apis/funding/fundingService";
 import { useCreateFundingMutation } from "@/hooks/mutations/funding/useCreateFundingMutation";
 import { homeQueryKey } from "@/hooks/queries/home/useHomeFundingsQuery";
+import { recommendedProductsQueryKey } from "@/hooks/queries/recommended-product/useRecommendedProductsQuery";
 import { wishQueryKey } from "@/hooks/queries/wish/useWishQuery";
 import { homeWishesQueryKey } from "@/hooks/queries/wish/useHomeWishesQuery";
 import { wishesQueryKey } from "@/hooks/queries/wish/useWishesQuery";
@@ -53,7 +54,7 @@ describe("useCreateFundingMutation", () => {
     expect(vi.mocked(fundingService.postFunding).mock.calls[0][0]).toEqual(body);
   });
 
-  it("성공하면 위시 목록·홈 위시·홈 펀딩 캐시를 무효화한다", async () => {
+  it("성공하면 위시 목록·홈 위시·홈 펀딩·추천 상품 캐시를 무효화한다", async () => {
     vi.mocked(fundingService.postFunding).mockResolvedValue({
       fundingId: 7,
       type: "BIRTHDAY",
@@ -71,6 +72,7 @@ describe("useCreateFundingMutation", () => {
     expect(invalidate).toHaveBeenCalledWith({ queryKey: wishQueryKey("1") });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: homeWishesQueryKey });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: homeQueryKey });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: recommendedProductsQueryKey });
   });
 
   it("실패하면 캐시를 무효화하지 않는다", async () => {

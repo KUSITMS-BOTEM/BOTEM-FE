@@ -5,6 +5,8 @@ type TitleFontType = "pretendard" | "a2z";
 
 type TitleBaseProps = {
   type?: TitleFontType;
+  // 페이지에 다른 제목(Header)이 없어 이 문구가 페이지 제목일 때만 h1로 둔다
+  as?: "p" | "h1";
   title: string;
   description?: string;
   titleSize?: number;
@@ -20,6 +22,7 @@ type TitleProps = TitleBaseProps &
 
 export default function Title({
   type = "pretendard",
+  as: TitleTag = "p",
   title,
   description,
   titleSize = 24,
@@ -32,7 +35,7 @@ export default function Title({
   return (
     <div className={cn("flex w-full flex-col items-start gap-4 pt-2 pb-5", className)}>
       <div className="flex w-full flex-col items-start gap-2">
-        <p
+        <TitleTag
           style={{ fontSize: titleSize }}
           className={cn(
             "text-semantic-text-strong w-full [line-height:var(--line-height-default)] [letter-spacing:var(--letter-spacing-default)] whitespace-pre-line",
@@ -41,7 +44,7 @@ export default function Title({
               : "[font-family:var(--font-family-a2-z)] font-semibold",
           )}>
           {title}
-        </p>
+        </TitleTag>
         {description && (
           <p
             style={{ fontSize: descriptionSize }}

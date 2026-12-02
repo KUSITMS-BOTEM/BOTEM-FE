@@ -34,6 +34,30 @@ jobs:
 
       - run: pnpm lint
 
+  # 스토리마다 axe 접근성 검사를 돌려 위반이 있으면 막는다(.storybook/preview.tsx의 a11y.test: "error").
+  # pnpm test는 unit 프로젝트만 돌려 이 검사가 빠지므로 따로 실행한다
+  storybook-a11y:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # 스토리는 브라우저에서 돌아서, E2E와 같은 Playwright 공식 이미지를 쓴다(태그는 @playwright/test 버전과 일치)
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.0-noble
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm exec vitest run --project storybook
+
   unit-test:
     runs-on: ubuntu-latest
     permissions:

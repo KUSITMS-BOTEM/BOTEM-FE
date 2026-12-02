@@ -78,33 +78,34 @@ export default function FundingResultView({
             />
           </div>
         </div>
+        {/* fixed라 위치는 그대로지만, 안내 문구가 랜드마크 밖에 놓이지 않도록 main 안에 둔다 */}
+        {result.goalAchieved ? (
+          <BottomCTA
+            upper={
+              <p className="text-semantic-text-tertiary text-center [letter-spacing:var(--letter-spacing-default)] [font:var(--semantic-label-x-small-weak)]">
+                24시간 안에 구매 후 인증해 주세요
+              </p>
+            }>
+            <Button color="brand" size="xlarge" states={buyState} onClick={onBuy}>
+              쿠팡에서 선물 사러 가기
+            </Button>
+          </BottomCTA>
+        ) : (
+          <BottomCTA
+            upper={
+              result.canExtend && (
+                <TextButton size="medium" label="기간연장 (1회)" onClick={onExtend} />
+              )
+            }>
+            <Button color="neutral" variant="weak" size="xlarge" onClick={onChangeGift}>
+              다른 선물 고르기
+            </Button>
+            <Button color="neutral" size="xlarge" states={buyState} onClick={onBuy}>
+              차액으로 구매
+            </Button>
+          </BottomCTA>
+        )}
       </main>
-      {result.goalAchieved ? (
-        <BottomCTA
-          upper={
-            <p className="text-semantic-text-tertiary text-center [letter-spacing:var(--letter-spacing-default)] [font:var(--semantic-label-x-small-weak)]">
-              24시간 안에 구매 후 인증해 주세요
-            </p>
-          }>
-          <Button color="brand" size="xlarge" states={buyState} onClick={onBuy}>
-            쿠팡에서 선물 사러 가기
-          </Button>
-        </BottomCTA>
-      ) : (
-        <BottomCTA
-          upper={
-            result.canExtend && (
-              <TextButton size="medium" label="기간연장 (1회)" onClick={onExtend} />
-            )
-          }>
-          <Button color="neutral" variant="weak" size="xlarge" onClick={onChangeGift}>
-            다른 선물 고르기
-          </Button>
-          <Button color="neutral" size="xlarge" states={buyState} onClick={onBuy}>
-            차액으로 구매
-          </Button>
-        </BottomCTA>
-      )}
     </div>
   );
 }

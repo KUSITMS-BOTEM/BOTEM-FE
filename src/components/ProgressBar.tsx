@@ -2,7 +2,8 @@ import { cn } from "@/utils/cn";
 
 type ProgressBarProps = {
   progress: number;
-  "aria-labelledby"?: string;
+  // 무엇의 진행률인지 읽히도록 이름이 될 요소(상품명 등)를 반드시 연결한다
+  "aria-labelledby": string;
   className?: string;
 };
 

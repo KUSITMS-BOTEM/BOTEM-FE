@@ -116,6 +116,7 @@ export default function SelectBox({
         className="text-semantic-text-tertiary max-w-full truncate pt-2 [letter-spacing:var(--letter-spacing-default)] [font:var(--semantic-label-small-weak)]">
         {label}
       </span>
+      {/* 이름(aria-labelledby)은 "라벨 값"으로 띄어 읽는데 글자만 이으면 "라벨값"이 돼 둘이 어긋난다. flex 안의 공백은 그려지지 않는다 */}{" "}
       <span className="flex h-[38px] w-full items-center">
         <span
           id={valueId}

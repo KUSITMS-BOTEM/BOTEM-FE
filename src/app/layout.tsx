@@ -6,6 +6,7 @@ import MswProvider from "@/lib/MswProvider";
 import QueryProvider from "@/lib/QueryProvider";
 import GlobalErrorDialog from "@/lib/GlobalErrorDialog";
 import InAppTopInset from "@/lib/InAppTopInset";
+import RouteAnnouncer from "@/lib/RouteAnnouncer";
 
 const gaId =
   process.env.NEXT_PUBLIC_VERCEL_ENV === "production" ? process.env.NEXT_PUBLIC_GA_ID : undefined;
@@ -19,8 +20,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
 };
 
@@ -32,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         className="flex min-h-full flex-col pt-[calc(env(safe-area-inset-top)+var(--app-top-offset,0px))]"
         suppressHydrationWarning>
         <InAppTopInset />
+        <RouteAnnouncer />
         <div className="max-w-app mx-auto flex w-full flex-1 flex-col">
           <MswProvider>
             <QueryProvider>

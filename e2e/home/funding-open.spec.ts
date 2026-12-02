@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { ERROR_MESSAGES } from "@/constants/errorMessages";
 import { MOCK_RECOMMENDED_PRODUCTS } from "@/mocks/mockRecommendedProducts";
 
+import { expectNoA11yViolations } from "../a11y";
 import { loginToHome, openFloatingMenuItem, pickFirstAvailableDate } from "./helpers";
 
 const product1 = MOCK_RECOMMENDED_PRODUCTS[0];
@@ -14,13 +15,16 @@ test.describe("홈에서 펀딩 열기", () => {
     await loginToHome(page, "SINGLE_FUNDING");
     await openFloatingMenuItem(page, "펀딩 추가");
 
-    await page
+    const wishButton = page
       .getByRole("dialog", { name: "펀딩 열기" })
-      .getByRole("button", { name: new RegExp(product1.name) })
-      .click();
+      .getByRole("button", { name: new RegExp(product1.name) });
+    await expect(wishButton).toBeVisible();
+    await expectNoA11yViolations(page, "펀딩 열기 위시 선택");
+    await wishButton.click();
 
     const amountStep = page.getByRole("dialog", { name: "금액 정보" });
     await amountStep.getByRole("button", { name: "기본 상품 가격" }).click();
+    await expectNoA11yViolations(page, "펀딩 열기 금액 정보");
     await amountStep.getByRole("button", { name: "다음" }).click();
 
     const infoStep = page.getByRole("dialog", { name: "펀딩 정보" });
@@ -28,11 +32,14 @@ test.describe("홈에서 펀딩 열기", () => {
     await infoStep.getByLabel("사연").fill("올해 생일 선물로 꼭 받고 싶어요");
     // 공약·다음 버튼은 사연 입력을 마치고(blur) 나서야 나타난다
     await infoStep.getByLabel("사연").blur();
+    await expect(infoStep.getByRole("button", { name: "다음" })).toBeVisible();
+    await expectNoA11yViolations(page, "펀딩 열기 펀딩 정보");
     await infoStep.getByRole("button", { name: "다음" }).click();
 
     const accountStep = page.getByRole("dialog", { name: "계좌 정보" });
     // 대표 계좌가 채워져야 버튼이 활성화된다
     await expect(accountStep.getByRole("button", { name: "펀딩 열기" })).toBeEnabled();
+    await expectNoA11yViolations(page, "펀딩 열기 계좌 정보");
     await accountStep.getByRole("button", { name: "펀딩 열기" }).click();
 
     const createRequest = page.waitForRequest(
@@ -71,5 +78,6 @@ test.describe("홈에서 펀딩 열기", () => {
 
     await expect(page.getByText(ERROR_MESSAGES.FUNDING_019.message)).toBeVisible();
     await expect(page.getByRole("dialog", { name: "펀딩 열기" })).toHaveCount(0);
+    await expectNoA11yViolations(page, "펀딩 개설 한도 안내");
   });
 });

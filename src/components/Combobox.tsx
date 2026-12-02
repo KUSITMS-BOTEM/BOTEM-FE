@@ -85,6 +85,8 @@ export default function Combobox({
   const showHelperRow = helperText !== undefined || maxLength !== undefined;
 
   const chipGroup = chips && chips.length > 0 && (
+    // onMouseDown은 동작이 아니라 input 포커스를 지키는 preventDefault라 키보드 대응이 필요 없다
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
       role="group"
       aria-label={`${label} 선택`}

@@ -159,19 +159,18 @@ export default function DepositConfirmSheet({
       checked ? [...prev, id] : prev.filter(selectedId => selectedId !== id),
     );
 
-  const toastNode =
-    toast &&
-    (toast.undo ? (
-      <ToastMessage
-        show={toast.show}
-        text={toast.text}
-        showButton
-        buttonText="실행 취소"
-        onButtonClick={handleUndo}
-      />
-    ) : (
-      <ToastMessage show={toast.show} text={toast.text} />
-    ));
+  // 토스트가 없을 때도 비워 둔 채 마운트한다. 안내와 함께 새로 생긴 live region은 스크린리더가 읽지 않는다
+  const toastNode = toast?.undo ? (
+    <ToastMessage
+      show={toast.show}
+      text={toast.text}
+      showButton
+      buttonText="실행 취소"
+      onButtonClick={handleUndo}
+    />
+  ) : (
+    <ToastMessage show={toast?.show ?? false} text={toast?.text ?? ""} />
+  );
 
   return (
     <BottomSheet

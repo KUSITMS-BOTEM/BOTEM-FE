@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { fundingService } from "@/apis/funding/fundingService";
 import { homeQueryKey } from "@/hooks/queries/home/useHomeFundingsQuery";
 import { fundingManagementQueryKey } from "@/hooks/queries/funding/useFundingManagementQuery";
+import { recommendedProductsQueryKey } from "@/hooks/queries/recommended-product/useRecommendedProductsQuery";
 
 export const useExtendFundingMutation = (fundingId: number) => {
   const queryClient = useQueryClient();
@@ -13,6 +14,7 @@ export const useExtendFundingMutation = (fundingId: number) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: fundingManagementQueryKey(fundingId) });
       queryClient.invalidateQueries({ queryKey: homeQueryKey });
+      queryClient.invalidateQueries({ queryKey: recommendedProductsQueryKey });
     },
   });
 };

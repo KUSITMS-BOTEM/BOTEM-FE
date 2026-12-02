@@ -1,7 +1,7 @@
 import { setupServer } from "msw/node";
 import { toMockShareKey } from "@/mocks/mockShareKey";
 
-import { fundingHandlers } from "@/apis/funding/fundingService.msw";
+import { fundingHandlers, MOCK_CANCELLED_FUNDING_ID } from "@/apis/funding/fundingService.msw";
 
 const server = setupServer(...fundingHandlers);
 
@@ -220,6 +220,16 @@ describe("fundingHandlers POST /api/fundings/surprise", () => {
       const body = await getDetail(97, { Authorization: "Bearer token" });
 
       expect(body.data).toMatchObject({ type: "SURPRISE", fundingId: 97 });
+    });
+
+    it.each([
+      ["펀딩 id로 읽을 수 없는 키", "unknown-key"],
+      ["취소된 펀딩의 키", toMockShareKey(MOCK_CANCELLED_FUNDING_ID)],
+    ])("%s는 404 FUNDING_002다", async (_, shareKey) => {
+      const response = await fetch(`http://localhost/api/fundings/share/${shareKey}`);
+
+      expect(response.status).toBe(404);
+      expect((await response.json()).error.code).toBe("FUNDING_002");
     });
   });
 });

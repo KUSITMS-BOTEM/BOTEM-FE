@@ -82,7 +82,9 @@ export default defineConfig({
     command: "pnpm dev --port 3100",
     url: "http://localhost:3100",
     // 실제 백엔드 대신 MSW로 화면 흐름만 검증 (production 빌드에선 무시됨 — src/providers/MswProvider.tsx)
-    env: { NEXT_PUBLIC_MSW_ENABLED: "1" },
+    // 서버 컴포넌트의 Node fetch는 상대 경로를 못 받아 msw/node가 가로채기 전에 Invalid URL로 실패한다(.env가 없는 CI).
+    // 목 핸들러는 출처 무관(`*/api/...`)이라 절대 주소면 되고, 연결되지 않는 .test 도메인이라 목에 없는 요청이 운영 백엔드로 나가지 않는다
+    env: { NEXT_PUBLIC_MSW_ENABLED: "1", NEXT_PUBLIC_API_BASE_URL: "https://api.botem.test" },
     // 이미 떠 있는 서버는 이 플래그가 켜졌는지 알 수 없어 재사용하지 않음
     reuseExistingServer: false,
   },

@@ -31,10 +31,6 @@ const meta = {
     deadline: { description: '"YYYY-MM-DD"' },
     locked: { description: "서프라이즈 펀딩이면 마감일 옆에 자물쇠를 보여준다" },
     caption: { description: "마감일 문구 대신 보여줄 둘째 줄" },
-    optimizeImage: {
-      control: false,
-      description: "next/image 최적화 사용. 이미지로 저장하는 카드에서는 켜지 않는다",
-    },
   },
   args: {
     productImageUrl: SampleProduct.src,

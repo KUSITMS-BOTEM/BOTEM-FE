@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { MOCK_RECOMMENDED_PRODUCTS } from "@/mocks/mockRecommendedProducts";
 
+import { expectNoA11yViolations } from "../a11y";
 import { clickFundingCard, loginToHome } from "./helpers";
 
 const [product1, product2] = MOCK_RECOMMENDED_PRODUCTS;
@@ -26,6 +27,7 @@ test.describe("홈 펀딩 카드 열기", () => {
 
     await expect(page).toHaveURL("/funding/13/reveal");
     await expect(page.getByRole("heading", { name: /보탬을 보냈어요/ })).toBeVisible();
+    await expectNoA11yViolations(page, "펀딩 공개");
   });
 
   test("마감 후 확인 대기가 남은 펀딩은 입금을 모두 확인해야 공개 화면으로 갈 수 있다", async ({
@@ -39,6 +41,7 @@ test.describe("홈 펀딩 카드 열기", () => {
     const revealButton = sheet.getByRole("button", { name: "팡! 열어보기" });
     await expect(sheet.getByText("확인이 필요한 보탬이 2건 있어요.")).toBeVisible();
     await expect(revealButton).toHaveCount(0);
+    await expectNoA11yViolations(page, "입금 확인 시트");
     await sheet.getByText("전체 선택", { exact: true }).click();
     await sheet.getByRole("button", { name: "받았어요", exact: true }).click();
 
