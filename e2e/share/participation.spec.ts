@@ -1,6 +1,9 @@
 import { expect, type Locator, test } from "@playwright/test";
 
-import { MOCK_CANCELLED_FUNDING_ID } from "@/apis/funding/fundingService.msw";
+import {
+  MOCK_CANCELLED_FUNDING_ID,
+  MOCK_SERVER_ERROR_FUNDING_ID,
+} from "@/apis/funding/fundingService.msw";
 import { toMockShareKey } from "@/mocks/mockShareKey";
 
 import { expectNoA11yViolations } from "../a11y";
@@ -106,4 +109,17 @@ test.describe("공유 링크 참여", () => {
       await expect(page).toHaveURL("/");
     });
   }
+
+  test("서버 조회가 서버 오류로 실패하면 오류 화면에서 다시 시도하거나 닫을 수 있다", async ({
+    page,
+  }) => {
+    await page.goto(`/share/${toMockShareKey(MOCK_SERVER_ERROR_FUNDING_ID)}`);
+
+    await expect(page.getByRole("heading", { name: "잠시 문제가 생겼어요" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "다시 시도" })).toBeVisible();
+    await expectNoA11yViolations(page, "공유 펀딩 조회 실패");
+
+    await page.getByRole("button", { name: "닫기" }).click();
+    await expect(page).toHaveURL("/");
+  });
 });
