@@ -76,3 +76,24 @@
 | CI/CD | ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white) | 린트·테스트·E2E·성능 측정 자동화 |
 
 <br>
+
+## 🎬 주요 기능
+
+### 핵심 루프: 등록 → 공유 → 보태기 → 달성
+
+| 1️⃣ 위시 등록 | 2️⃣ 펀딩 개설과 공유 | 3️⃣ 친구가 보태기 |
+| :---: | :---: | :---: |
+| <img width="240" alt="1  가입 온보딩" src="https://github.com/user-attachments/assets/b3194fba-8373-4d5a-88f1-2840919ebae2" /> | <video src="영상URL-2" controls width="240"></video> | <video src="영상URL-3" controls width="240"></video> |
+| • 직접 등록하거나 추천 상품에서 선택<br>• 갖고 싶은 선물을 위시로 저장 | • 펀딩을 열고 공유 링크 생성<br>• 카카오톡으로 친구에게 전달 | • 로그인 없이 링크로 바로 참여<br>• 금액 선택 + 응원 메시지 남기기 |
+
+| 4️⃣ 펀딩 달성 | 5️⃣ 롤링페이퍼 | 6️⃣ 서프라이즈 펀딩 |
+| :---: | :---: | :---: |
+| <video src="영상URL-4" controls width="240"></video> | <video src="영상URL-5" controls width="240"></video> | <video src="영상URL-6" controls width="240"></video> |
+| • 진행률이 채워지는 모습<br>• 달성 순간의 연출 | • 참여자들의 메시지를 한곳에 모아보기 | • 친구의 위시를 보고 몰래 모금방 열기 |
+
+### 그 외 기능
+
+| 👤 마이 메뉴 | 🎁 선물 변경 | 🔍 선물 인증 |
+| :---: | :---: | :---: |
+| <img src="이미지URL" width="240"> | <img src="이미지URL" width="240"> | <img src="이미지URL" width="240"> |
+| 프로필·계좌 수정, 친구 목록 | 진행 중인 펀딩의 선물 바꾸기 | 선물 구매 인증 |
