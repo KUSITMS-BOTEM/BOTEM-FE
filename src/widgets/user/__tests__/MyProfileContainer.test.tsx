@@ -42,7 +42,12 @@ const mockProfile = (profile: MyProfile) =>
     .mocked(useMyProfileQuery)
     .mockReturnValue({ data: profile } as unknown as ReturnType<typeof useMyProfileQuery>);
 
-beforeAll(() => {
+beforeAll(async () => {
+  // 지연 로딩 시트의 첫 import 변환이 병렬 부하에서 findBy 대기(기본 1초)를 넘기므로 미리 모듈 캐시에 올린다
+  await Promise.all([
+    import("@/widgets/user/NameEditContainer"),
+    import("@/widgets/user/BirthdayEditContainer"),
+  ]);
   HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
     this.setAttribute("open", "");
   });

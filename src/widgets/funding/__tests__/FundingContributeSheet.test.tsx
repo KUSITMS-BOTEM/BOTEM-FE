@@ -126,7 +126,9 @@ describe("FundingContributeSheet", () => {
       const user = userEvent.setup();
       render(<Harness />);
 
-      await user.type(getInput(), "9".repeat(400));
+      // 400번의 키 입력 시뮬레이션은 병렬 부하에서 5초를 넘기므로 한 번의 붙여넣기로 대체한다
+      await user.click(getInput());
+      await user.paste("9".repeat(400));
 
       expect(getInput()).not.toHaveValue("∞");
       expect(getNext()).toBeDisabled();
