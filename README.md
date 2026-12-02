@@ -179,3 +179,87 @@ src/
 <p align="center">
   <img src="https://github.com/user-attachments/assets/b712d433-444a-4d4d-872f-86e4ce0a20dc" alt="보탬 서비스 아키텍처" width="3840" />
 </p>
+
+<br />
+
+## ⚡ 핵심 설계 포인트
+
+### 인증과 API 통신
+
+| 설계 | 내용 | 효과 |
+| --- | --- | --- |
+| 하이브리드 토큰 저장 | refreshToken은 백엔드가 심는 httpOnly 쿠키, accessToken은 Zustand 메모리에만 보관하고 `Authorization` 헤더로 수동 첨부 | XSS로 refreshToken을 탈취할 수 없고, 쿠키 자동 전송이 없어 CSRF 공격 면이 닫힘 |
+| ky 인터셉터 | 요청 전 만료를 확인해 선제 재발급, 401 응답 시 1회 재시도 | 새로고침 직후 401 → 재발급 → 재시도 흐름 제거 (401 0건) |
+| 재발급 실패 구분 | 401·403은 로그아웃, 5xx·timeout·네트워크 오류는 일시 장애로 처리 | 일시 장애를 로그아웃으로 오인하지 않음 |
+| 서버·클라이언트 API 분리 | 서버 컴포넌트는 인증 없는 공개 GET만, 인증이 필요한 조회·변경은 `clientApi`로 일원화 | 서버 컴포넌트에 토큰이 노출되지 않음 |
+
+### 상태 관리와 에러 처리
+
+| 설계 | 내용 | 효과 |
+| --- | --- | --- |
+| 상태 레이어 분리 | 서버 데이터는 TanStack Query, UI 전역 상태는 Zustand, 로컬 UI는 `useState` | 역할이 겹치지 않아 불필요한 리렌더링 억제 |
+| 전역 에러 일원화 | `QueryCache`·`MutationCache`에서 에러 코드별 안내를 한 곳에서 처리, 정상 흐름인 409 등은 `quietCodes`로 제외 | 화면마다 에러 처리를 중복 작성하지 않음 |
+| Sentry 선별 보고 | 비즈니스 에러는 제외하고 네트워크 장애·응답 계약 위반만 보고 | 알림 노이즈 감소 |
+
+### 성능과 UX
+
+> 모든 개선은 Lighthouse로 전후를 측정해 `docs/troubleShootings/`에 기록했습니다. 일부 수치는 MSW 빌드 기준입니다.
+
+| 영역 | 기법 | 결과 |
+| --- | --- | --- |
+| 공유 페이지 | 진행률 카드를 JS 전에 렌더, 상품 사진·닫힌 시트 정리 | LCP 4.25 → 0.62s |
+| 랜딩 폰트 | Pretendard·A2Z를 2단 서브셋으로 분리 | 전송량 621KB → 141KB |
+| 홈 | 닫힌 시트·다이얼로그 지연 로딩 | 첫 화면 JS 687 → 592KB |
+| 계좌 입력 | 다음 화면 prefetch | 화면 전환 611 → 57ms |
+| 롤링페이퍼 | 업로드 때 사진을 긴 변 1080px로 축소 | 저속망 사진 2장 대기 54.6 → 6.4s |
+| 입금 확인 | 응답 전에 목록을 먼저 갱신(낙관적 업데이트) | 재조회 대기 제거 (시간 미측정) |
+
+React Compiler를 켜서 `useMemo`·`useCallback` 수동 작성 없이 컴파일 타임에 자동 메모이제이션합니다.
+
+<br />
+
+## 🧹 코드 품질 · 협업
+
+| 영역 | 내용 |
+| --- | --- |
+| Git Hook | Husky + lint-staged로 커밋 시 변경 파일에만 ESLint·Prettier 적용, `prettier-plugin-tailwindcss`로 클래스 자동 정렬 |
+| 병렬 개발 | MSW 목으로 API 완성 전에 화면 개발, 서버 컴포넌트 fetch도 `msw/node`로 목 처리 |
+| 컴포넌트 개발 | Storybook으로 컴포넌트를 단위로 개발하고 시각 테스트 |
+| 결정 기록 | 되돌리기 어렵거나 다시 논쟁날 결정은 `docs/decisions/`에 「다시 나올 질문 → 근거」로, 트러블슈팅은 `docs/troubleShootings/`에 「문제 → 과정 → 해결 → 결과」로 기록 |
+
+<br />
+
+## ☁️ CI/CD
+
+GitHub Actions로 PR 검증, 디자인 리뷰, 이슈·PR 알림을 자동화했습니다.
+
+### PR 검증
+
+`dev`·`main` 대상 PR마다 아래 4개 워크플로가 병렬로 실행되고, 결과는 PR 코멘트로 남습니다.
+
+| 워크플로 | 하는 일 | 설계 포인트 |
+| --- | --- | --- |
+| CI | ESLint, 단위 테스트 + 커버리지, Storybook 테스트(a11y 포함) | 커밋 훅은 `--no-verify`나 웹 편집으로 건너뛸 수 있어 PR에서 lint를 한 번 더 강제. PR에서는 바뀐 파일과 관련된 테스트만 실행하고, 머지(push) 때 전체 실행 |
+| E2E | Playwright E2E + axe 접근성 검사 | PR과 수동 실행(`workflow_dispatch`) 지원. 실패 시 Playwright 리포트를 아티팩트로 업로드 |
+| Lighthouse | production 빌드 후 Lighthouse 측정 | MSW 목 빌드와 일반 빌드 설정을 나눠 측정. 점수 기준은 `warn`이라 PR을 막지 않고 코멘트로 추이만 확인. 같은 브랜치의 이전 실행은 취소 |
+
+### 자동화 워크플로
+
+| 워크플로 | 트리거 | 하는 일 |
+| --- | --- | --- |
+| Chromatic Design Review | stories 파일을 건드린 push | Storybook을 Chromatic에 배포하고 변경된 stories와 커밋 메시지를 Discord로 알려 디자인 리뷰 요청 |
+| Sync Design Tokens | `design-token` 브랜치에서 `tokens.json` 변경 | `tokens.json`을 `tokens.css`로 변환해 커밋하고 `dev`로 PR 자동 생성 |
+| Create Branch on Issue | 이슈 생성 | 이슈 양식의 「브랜치 유형」·「작업 내용」을 읽어 `dev` 기준 브랜치 자동 생성 |
+| Discord 알림 | PR 오픈·머지, 이슈 생성 | 리뷰 요청, 머지 완료, 새 이슈를 Discord 채널로 알림 (Draft PR은 제외) |
+
+### 워크플로 흐름
+
+```
+이슈 생성 ──▶ 브랜치 자동 생성 + Discord 알림
+   │
+작업 · 커밋 ──▶ Husky + lint-staged (ESLint · Prettier)
+   │
+PR 오픈 ──▶ CI · E2E · Lighthouse 병렬 실행 ──▶ PR 코멘트 + Discord 알림
+   │
+머지 ──▶ dev · main push 시 CI 전체 테스트 + Discord 머지 알림
+```
