@@ -4,10 +4,7 @@
       "startServerCommand": "pnpm start",
       "startServerReadyPattern": "Ready",
       "url": ["http://localhost:3000/share/profile/2", "http://localhost:3000/share/92"],
-      "numberOfRuns": 2,
-      "settings": {
-        "throttling": { "cpuSlowdownMultiplier": 1.1 }
-      }
+      "numberOfRuns": 3
     },
     "assert": {
       "assertions": {

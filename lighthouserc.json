@@ -4,10 +4,7 @@
       "startServerCommand": "pnpm start",
       "startServerReadyPattern": "Ready",
       "url": ["http://localhost:3000/"],
-      "numberOfRuns": 3,
-      "settings": {
-        "throttling": { "cpuSlowdownMultiplier": 1.1 }
-      }
+      "numberOfRuns": 3
     },
     "assert": {
       "assertions": {

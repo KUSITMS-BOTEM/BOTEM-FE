@@ -13,10 +13,9 @@
         "http://localhost:3000/share/12",
         "http://localhost:3000/share/92"
       ],
-      "numberOfRuns": 2,
+      "numberOfRuns": 3,
       "settings": {
-        "extraHeaders": "{\"Cookie\":\"isLoggedIn=true\"}",
-        "throttling": { "cpuSlowdownMultiplier": 1.1 }
+        "extraHeaders": "{\"Cookie\":\"isLoggedIn=true\"}"
       }
     },
     "assert": {
