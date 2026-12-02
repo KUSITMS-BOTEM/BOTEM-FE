@@ -5,8 +5,8 @@ type TitleFontType = "pretendard" | "a2z";
 
 type TitleBaseProps = {
   type?: TitleFontType;
-  // 페이지에 다른 제목(Header)이 없어 이 문구가 페이지 제목일 때만 h1로 둔다
-  as?: "p" | "h1";
+  // 페이지에 다른 제목(Header)이 없어 이 문구가 페이지 제목일 때만 h1로 둔다. 시트(dialog) 안의 제목은 h2
+  as?: "p" | "h1" | "h2";
   title: string;
   description?: string;
   titleSize?: number;

@@ -16,6 +16,8 @@ import FundingShareCard from "@/widgets/funding/FundingShareCard";
 import IconShare from "@/assets/icons/icon-share.svg?react";
 
 const SAVE_FAIL_TOAST_MS = 2000;
+// 시트 이름(aria-label)이 보이는 제목과 달라지지 않게 한 곳에서 쓴다
+const OPENED_TITLE = "펀딩이 시작됐어요!";
 
 type FundingOpenCompleteSheetProps = {
   open: boolean;
@@ -28,6 +30,8 @@ type FundingOpenCompleteSheetProps = {
   // 친구 몰래 연 직후 안내
   (
     | { variant: "surprise"; recipientName: string }
+    // 일반 펀딩을 연 직후 안내. 카드 제목은 호출부가 만든다
+    | { variant: "opened"; cardTitle: string }
     // 펀딩 상세 더보기에서 공유 카드를 다시 받을 때. 카드 제목은 펀딩 제목으로 만든다
     | {
         variant: "funding";
@@ -46,7 +50,8 @@ export default function FundingOpenCompleteSheet({
   ...props
 }: FundingOpenCompleteSheetProps) {
   const { data: profile } = useMyProfileQuery();
-  const isSurprise = props.variant === "surprise";
+  // 열자마자 보여주는 안내(서프라이즈·일반)는 레이아웃이 같고, 다시 받기(funding)만 다르다
+  const isStart = props.variant !== "funding";
   const cardTitle =
     props.variant === "surprise" ? `${props.recipientName}의\n생일 펀딩` : props.cardTitle;
   const cardRef = useRef<HTMLDivElement>(null);
@@ -86,11 +91,11 @@ export default function FundingOpenCompleteSheet({
   return (
     <OpenSheet
       open={open}
-      title={isSurprise ? "" : "공유 카드 다시 받기"}
-      ariaLabel="서프라이즈 시작"
-      closeType={isSurprise ? undefined : "close-left"}
+      title={isStart ? "" : "공유 카드 다시 받기"}
+      ariaLabel={props.variant === "opened" ? OPENED_TITLE : "서프라이즈 시작"}
+      closeType={isStart ? undefined : "close-left"}
       headerAction={
-        !isSurprise && (
+        !isStart && (
           <IconButton
             size="xlarge"
             icon={<IconShare />}
@@ -108,29 +113,32 @@ export default function FundingOpenCompleteSheet({
           description={`쉿! ${props.recipientName}님에겐 비밀! 위시 알림도 몰래 켰어요`}
         />
       )}
+      {props.variant === "opened" && (
+        <Title as="h2" title={OPENED_TITLE} description="친구들에게 공유해 볼까요?" />
+      )}
       <div
         className={cn(
           "flex w-full flex-1 justify-center",
-          isSurprise
+          isStart
             ? "items-center pb-[calc(7rem+env(safe-area-inset-bottom))]"
             : "items-start pt-2 pb-[env(safe-area-inset-bottom)]",
         )}>
         {/* 저장되는 이미지는 이 틀 그대로라 카드만 감싼다 */}
-        <div ref={cardRef} className="shrink-0">
+        <div ref={cardRef} role="group" aria-label="공유 카드" className="shrink-0">
           <FundingShareCard
-            size={isSurprise ? "medium" : "large"}
+            size={isStart ? "medium" : "large"}
             openerName={openerName}
             title={cardTitle}
             productImageUrl={wish.productImageUrl}
             productName={wish.productName}
             targetAmount={Number(info.targetAmount)}
             deadline={info.deadline}
-            showBadge={!isSurprise}
+            showBadge={!isStart}
             progress={props.variant === "funding" ? props.progress : undefined}
           />
         </div>
       </div>
-      {isSurprise && (
+      {isStart && (
         <BottomCTA direction="horizontal">
           <Button
             color="brand"

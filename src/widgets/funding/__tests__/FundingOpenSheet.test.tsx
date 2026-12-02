@@ -54,6 +54,15 @@ const wish: WishResponse = {
   fundingId: null,
 };
 
+const CREATED = {
+  fundingId: 77,
+  shareKey: "share-key-77",
+  type: "NORMAL",
+  status: "ACTIVE",
+  shareUrl: "https://example.com/share/share-key-77",
+  deadline: "2027-12-25T23:59:59.999999",
+};
+
 const mockWishes = () =>
   vi.mocked(useWishesQuery).mockReturnValue({
     data: { content: [wish], page: 0, size: 10, totalElements: 1, hasNext: false },
@@ -311,8 +320,8 @@ describe("FundingOpenSheet", () => {
         );
       });
 
-      it("펀딩 열기로 개설 요청을 보내고 성공하면 완료 화면 없이 /home으로 이동한다", async () => {
-        createFunding.mockResolvedValue({});
+      it("펀딩 열기로 개설 요청을 보내고 성공하면 이동 없이 완료 시트를 보여준다", async () => {
+        createFunding.mockResolvedValue(CREATED);
         await openConfirm();
 
         await userEvent.click(confirmSheet().getByRole("button", { name: "펀딩 열기" }));
@@ -326,12 +335,24 @@ describe("FundingOpenSheet", () => {
           story: "생일 선물",
           promise: undefined,
         });
-        expect(push).toHaveBeenCalledWith("/home");
-        // 이동 뒤 확인 시트·개설 시트가 닫힌다
-        await waitFor(() =>
-          expect(screen.queryByText("이대로 펀딩을 열까요?")).not.toBeInTheDocument(),
-        );
+        expect(await screen.findByText("펀딩이 시작됐어요!")).toBeInTheDocument();
+        expect(screen.getByText("친구들에게 공유해 볼까요?")).toBeInTheDocument();
+        expect(screen.getByText("지유의 펀딩")).toBeInTheDocument();
         expect(screen.queryByText("서프라이즈가 시작됐어요!")).not.toBeInTheDocument();
+        expect(push).not.toHaveBeenCalled();
+      });
+
+      it("완료 시트를 닫으면 개설한 펀딩 상세로 이동한다", async () => {
+        createFunding.mockResolvedValue(CREATED);
+        await openConfirm();
+        await userEvent.click(confirmSheet().getByRole("button", { name: "펀딩 열기" }));
+        const complete = within(
+          (await screen.findByText("펀딩이 시작됐어요!")).closest("dialog") as HTMLElement,
+        );
+
+        await userEvent.click(complete.getByRole("button", { name: "닫기" }));
+
+        await waitFor(() => expect(push).toHaveBeenCalledWith("/funding/77"));
       });
 
       it("개설 요청이 끝나기 전에는 펀딩 열기 버튼이 잠겨 더블클릭해도 한 번만 요청한다", async () => {

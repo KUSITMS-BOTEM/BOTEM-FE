@@ -121,6 +121,53 @@ describe("FundingOpenCompleteSheet", () => {
     expect(screen.queryByRole("button", { name: "링크 복사" })).not.toBeInTheDocument();
   });
 
+  describe("opened variant", () => {
+    const renderOpened = (props: Record<string, unknown> = {}) =>
+      renderSheet(vi.fn(), { variant: "opened", cardTitle: "지유의\n펀딩", ...props });
+
+    it("보이는 제목이 시트의 제목(heading)이자 이름이고, 카드는 공유 카드 그룹으로 묶인다", () => {
+      mockProfile("지유");
+      renderOpened();
+
+      expect(screen.getByRole("heading", { level: 2, name: "펀딩이 시작됐어요!" })).toBeVisible();
+      expect(screen.getByRole("dialog", { name: "펀딩이 시작됐어요!" })).toBeInTheDocument();
+      expect(screen.getByRole("group", { name: "공유 카드" })).toHaveTextContent("지유의 펀딩");
+    });
+
+    it("펀딩 시작 안내를 보여주고 서프라이즈 문구는 보여주지 않는다", () => {
+      mockProfile("지유");
+      renderOpened();
+
+      expect(screen.getByText("펀딩이 시작됐어요!")).toBeInTheDocument();
+      expect(screen.getByText("친구들에게 공유해 볼까요?")).toBeInTheDocument();
+      expect(screen.queryByText("서프라이즈가 시작됐어요!")).not.toBeInTheDocument();
+      expect(screen.queryByText(/에겐 비밀/)).not.toBeInTheDocument();
+    });
+
+    it("D-day 배지·달성률 없이 하단 공유하기 버튼과 넘겨받은 카드 제목을 보여준다", () => {
+      mockProfile("지유");
+      renderOpened({ progress: 80 });
+
+      expect(screen.getByText("지유의 펀딩")).toBeInTheDocument();
+      expect(screen.queryByText(/^D-/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/달성/)).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "공유하기" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "공유 카드 저장" })).not.toBeInTheDocument();
+    });
+
+    it("공유하기를 누르면 카드 제목이 든 파일명의 이미지로 저장한다", async () => {
+      mockProfile("지유");
+      renderOpened();
+
+      await userEvent.click(screen.getByRole("button", { name: "공유하기" }));
+
+      expect(saveNodeAsImageMock).toHaveBeenCalledWith(
+        expect.any(HTMLElement),
+        "지유의\n펀딩-공유-카드.png",
+      );
+    });
+  });
+
   describe("funding variant", () => {
     const renderFunding = (props: Record<string, unknown> = {}) =>
       renderSheet(vi.fn(), { variant: "funding", cardTitle: "지유의 생일 펀딩", ...props });

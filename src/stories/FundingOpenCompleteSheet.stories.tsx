@@ -58,7 +58,9 @@ function FundingOpenCompleteSheetDemo({
         open={open}
         {...(variant === "surprise"
           ? { variant, recipientName: "지유" }
-          : { variant, cardTitle: "지유의 생일 펀딩", progress })}
+          : variant === "opened"
+            ? { variant, cardTitle: "지유의\n펀딩" }
+            : { variant, cardTitle: "지유의 생일 펀딩", progress })}
         wish={{
           id: 1,
           productName: "소니 WH-1000XM5",
@@ -78,6 +80,10 @@ function FundingOpenCompleteSheetDemo({
 
 export const Surprise: Story = {
   render: () => <FundingOpenCompleteSheetDemo variant="surprise" />,
+};
+
+export const Opened: Story = {
+  render: () => <FundingOpenCompleteSheetDemo variant="opened" />,
 };
 
 export const Funding: Story = {
