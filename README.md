@@ -95,8 +95,8 @@
 
 | 4️⃣ 펀딩 달성 | 5️⃣ 롤링페이퍼 | 6️⃣ 서프라이즈 펀딩 |
 | :---: | :---: | :---: |
-| <video src="영상URL-4" controls width="240"></video> | <video src="영상URL-5" controls width="240"></video> | <video src="영상URL-6" controls width="240"></video> |
-| • 진행률이 채워지는 모습<br>• 달성 순간의 연출 | • 참여자들의 메시지를 한곳에 모아보기 | • 친구의 위시를 보고 몰래 모금방 열기 |
+| <img width="240" alt="5  펀딩 달성" src="https://github.com/user-attachments/assets/7ef8d887-ff98-4082-ab36-a46e51a5a762" /> | <img width="240" alt="6  롤링페이퍼" src="https://github.com/user-attachments/assets/c7e5a732-f352-433a-820a-a9ad35b7fbfe" /> | <img width="240" alt="7  서프라이즈" src="https://github.com/user-attachments/assets/f49a97fe-e35c-4d14-aba2-44736675c34f" /> |
+| • 달성 순간의 연출 | • 참여자들의 편지를 한곳에 모아보기 | • 친구의 위시를 보고 몰래 서프라이즈 열기 |
 
 ### 그 외 기능
 
@@ -104,5 +104,8 @@
 | :---: | :---: | :---: |
 | <img src="이미지URL" width="240"> | <img src="이미지URL" width="240"> | <img src="이미지URL" width="240"> |
 | 프로필·계좌 수정, 친구 목록 | 진행 중인 펀딩의 선물 바꾸기 | 선물 구매 인증 |
+
+
+
 
 
