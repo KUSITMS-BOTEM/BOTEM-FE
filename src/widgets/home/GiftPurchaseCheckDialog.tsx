@@ -12,7 +12,7 @@ import { withObjectParticle } from "@/utils/withSubjectParticle";
 type GiftPurchaseCheckDialogProps = {
   fundingId: number;
   productName: string;
-  // 서프라이즈는 받는 사람이 인증하며, 선물을 사러 가는 결과 화면이 생일 펀딩과 다르다
+  // 서프라이즈는 개설자가 아닌 받는 사람이 인증해, 결과·인증 화면 경로가 생일 펀딩과 다르다
   isSurprise?: boolean;
   onClose: () => void;
 };
@@ -25,6 +25,7 @@ export default function GiftPurchaseCheckDialog({
   onClose,
 }: GiftPurchaseCheckDialogProps) {
   const router = useRouter();
+  const basePath = isSurprise ? `/surprised/${fundingId}` : `/funding/${fundingId}`;
   const queryClient = useQueryClient();
   const { mutate: chooseGift, isPending } = useChooseGiftMutation(fundingId);
   // isPending은 다음 렌더에야 반영돼 연타를 못 막으므로 클릭 즉시 잠근다. 실패 때만 푼다
@@ -38,7 +39,7 @@ export default function GiftPurchaseCheckDialog({
       onSuccess: () => {
         // 이전에 받아 둔 목록엔 새 인증 대상이 없어, 남겨 두면 인증 화면이 '인증할 선물이 없어요'를 잠깐 보여준다
         queryClient.removeQueries({ queryKey: giftVerificationTargetsQueryKey, exact: true });
-        router.push(`/funding/${fundingId}/verify`);
+        router.push(`${basePath}/verify`);
       },
       onError: () => setSubmitting(false),
     });
@@ -58,9 +59,7 @@ export default function GiftPurchaseCheckDialog({
       confirmColor="neutral"
       isPending={isPending || submitting}
       onConfirm={handleConfirm}
-      onCancel={() =>
-        router.push(isSurprise ? `/surprised/${fundingId}/result` : `/funding/${fundingId}/result`)
-      }
+      onCancel={() => router.push(`${basePath}/result`)}
       onDismiss={handleDismiss}
     />
   );

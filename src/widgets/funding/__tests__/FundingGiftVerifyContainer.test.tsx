@@ -2,6 +2,8 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { useFundingManagementQuery } from "@/hooks/queries/funding/useFundingManagementQuery";
+import { useSurpriseRevealQuery } from "@/hooks/queries/funding/useSurpriseRevealQuery";
+import { useSurpriseThankCardFriendsQuery } from "@/hooks/queries/funding/useSurpriseThankCardFriendsQuery";
 import { useCompleteGiftVerificationMutation } from "@/hooks/mutations/gift-verification/useCompleteGiftVerificationMutation";
 import { useGiftVerificationTargetsQuery } from "@/hooks/queries/home/useGiftVerificationTargetsQuery";
 import { useShareLink } from "@/hooks/useShareLink";
@@ -16,6 +18,8 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/hooks/queries/home/useGiftVerificationTargetsQuery");
 vi.mock("@/hooks/mutations/gift-verification/useCompleteGiftVerificationMutation");
 vi.mock("@/hooks/queries/funding/useFundingManagementQuery");
+vi.mock("@/hooks/queries/funding/useSurpriseRevealQuery");
+vi.mock("@/hooks/queries/funding/useSurpriseThankCardFriendsQuery");
 vi.mock("@/hooks/useShareLink");
 vi.mock("@/components/effects/hero-motion/HeroMotion", () => ({ default: () => null }));
 vi.mock("next/image", () => ({
@@ -73,6 +77,14 @@ beforeEach(() => {
     data: undefined,
     isError: false,
   } as unknown as ReturnType<typeof useFundingManagementQuery>);
+  vi.mocked(useSurpriseRevealQuery).mockReturnValue({
+    data: undefined,
+    isError: false,
+  } as unknown as ReturnType<typeof useSurpriseRevealQuery>);
+  vi.mocked(useSurpriseThankCardFriendsQuery).mockReturnValue({
+    data: undefined,
+    isError: false,
+  } as unknown as ReturnType<typeof useSurpriseThankCardFriendsQuery>);
 });
 
 const managementData = {
@@ -215,6 +227,27 @@ describe("FundingGiftVerifyContainer", () => {
     await userEvent.click(within(sheet).getByRole("button", { name: "닫기" }));
 
     expect(replace).toHaveBeenCalledWith("/share/abc123/gift");
+  });
+
+  it("서프라이즈 받는 사람이 인증을 보내면 개설자 전용 조회를 하지 않고, 시트를 닫으면 인증 결과 화면으로 간다", async () => {
+    mockQuery({ targets: [target] });
+    vi.mocked(useCompleteGiftVerificationMutation).mockReturnValue({
+      mutate,
+      isPending: false,
+      isSuccess: true,
+    } as unknown as ReturnType<typeof useCompleteGiftVerificationMutation>);
+    vi.mocked(useSurpriseRevealQuery).mockReturnValue({
+      data: { shareKey: "surprise-key" },
+      isError: false,
+    } as unknown as ReturnType<typeof useSurpriseRevealQuery>);
+    render(<FundingGiftVerifyContainer surprise />);
+
+    expect(useFundingManagementQuery).not.toHaveBeenCalledWith(12, { enabled: true });
+
+    const sheet = screen.getByRole("dialog", { name: "공유하기" });
+    await userEvent.click(within(sheet).getByRole("button", { name: "닫기" }));
+
+    expect(replace).toHaveBeenCalledWith("/share/surprise-key/gift");
   });
 
   describe("공유 완료", () => {
