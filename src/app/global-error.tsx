@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import * as Sentry from "@sentry/nextjs";
+import { captureException } from "@/lib/sentryClient";
 
 export default function GlobalError({
   error,
@@ -13,7 +13,7 @@ export default function GlobalError({
   useEffect(() => {
     // digest가 있으면 서버에서 난 에러라 instrumentation.ts의 onRequestError가 이미 보고했다
     if (error.digest) return;
-    Sentry.captureException(error);
+    captureException(error);
   }, [error]);
 
   return (
