@@ -166,6 +166,33 @@ describe("MyProfileContainer", () => {
     });
   });
 
+  it("프로필을 불러오는 중이면 로딩 상태를 보여준다", () => {
+    vi.mocked(useMyProfileQuery).mockReturnValue({
+      data: undefined,
+      isLoading: true,
+    } as unknown as ReturnType<typeof useMyProfileQuery>);
+    render(<MyProfileContainer />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("내 프로필을 불러오는 중이에요");
+    expect(screen.queryByText("이름")).not.toBeInTheDocument();
+  });
+
+  it("프로필을 불러오지 못하면 안내와 다시 시도 버튼을 보여주고, 누르면 다시 조회한다", async () => {
+    const refetch = vi.fn();
+    vi.mocked(useMyProfileQuery).mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      refetch,
+    } as unknown as ReturnType<typeof useMyProfileQuery>);
+    render(<MyProfileContainer />);
+
+    expect(screen.getByText("프로필을 불러오지 못했어요")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "뒤로 가기" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "다시 시도" }));
+
+    expect(refetch).toHaveBeenCalled();
+  });
+
   // 성공 뒤 랜딩 새로고침은 useWithdrawMutation 테스트에서 검증한다
   it("회원 탈퇴를 누르면 탈퇴를 요청한다", async () => {
     render(<MyProfileContainer />);

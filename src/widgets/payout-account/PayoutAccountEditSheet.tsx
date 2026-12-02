@@ -5,6 +5,7 @@ import { useState } from "react";
 import BottomCTA from "@/components/BottomCTA";
 import Button from "@/components/Button";
 import CloseSheet from "@/components/CloseSheet";
+import LoadingAnimation from "@/components/LoadingAnimation";
 import TextButton from "@/components/TextButton";
 import type { BankCode } from "@/constants/bank";
 import { useUpdatePayoutAccountMutation } from "@/hooks/mutations/payout-account/useUpdatePayoutAccountMutation";
@@ -21,7 +22,7 @@ type PayoutAccountEditSheetProps = {
 
 export default function PayoutAccountEditSheet({ open, onClose }: PayoutAccountEditSheetProps) {
   // 내 메뉴 안에 항상 마운트돼 있어, 열릴 때만 조회해야 홈 진입 때 요청이 나가지 않는다
-  const { data: payoutAccounts } = usePayoutAccountsQuery(open);
+  const { data: payoutAccounts, isLoading, refetch } = usePayoutAccountsQuery(open);
   const { mutate: updatePayoutAccount, isPending } = useUpdatePayoutAccountMutation();
   const [original, setOriginal] = useState<PayoutAccountResponse>();
   const [accountNumber, setAccountNumber] = useState("");
@@ -69,6 +70,45 @@ export default function PayoutAccountEditSheet({ open, onClose }: PayoutAccountE
       },
     );
   };
+
+  // 계좌 조회는 전역 에러 안내를 건너뛰어(skipGlobalError) 시트가 직접 알린다
+  const renderFallback = () => {
+    if (isLoading) {
+      return (
+        <div role="status" className="flex flex-1 items-center justify-center py-10">
+          <LoadingAnimation size="large" />
+          <span className="sr-only">대표 계좌를 불러오는 중이에요</span>
+        </div>
+      );
+    }
+    if (!payoutAccounts) {
+      return (
+        <div className="flex flex-col items-center gap-4 py-10 text-center">
+          <p className="text-semantic-text-secondary [font:var(--semantic-subtext-large)]">
+            대표 계좌를 불러오지 못했어요
+          </p>
+          <Button onClick={() => refetch()}>다시 시도</Button>
+        </div>
+      );
+    }
+    if (!original) {
+      return (
+        <p className="text-semantic-text-secondary py-10 text-center [font:var(--semantic-subtext-large)]">
+          등록된 대표 계좌가 없어요
+        </p>
+      );
+    }
+    return null;
+  };
+  const fallback = renderFallback();
+
+  if (fallback) {
+    return (
+      <CloseSheet open={open} title="대표 계좌 수정" onClose={handleClose}>
+        {fallback}
+      </CloseSheet>
+    );
+  }
 
   return (
     <CloseSheet open={open} title="대표 계좌 수정" onClose={handleClose}>
