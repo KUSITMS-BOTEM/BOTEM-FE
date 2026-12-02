@@ -105,6 +105,7 @@ const makeMessage = (id: number, participantName: string): SurpriseMessage => ({
 
 const makeSurprise = (overrides: Partial<SurpriseRevealResponse> = {}): SurpriseRevealResponse => ({
   fundingId: 9,
+  shareKey: "abc123",
   recipientName: "지유",
   organizerName: "민준",
   productName: "무선 헤드폰",
