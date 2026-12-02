@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { fundingService } from "@/apis/funding/fundingService";
+import { QUERY_CACHE } from "@/constants/queryCache";
 
 export const surpriseThankCardFriendsQueryKey = (fundingId: number) =>
   ["fundings", fundingId, "surprise", "thank-card-friends"] as const;
@@ -10,6 +11,8 @@ export const useSurpriseThankCardFriendsQuery = (fundingId: number, enabled = tr
   useQuery({
     queryKey: surpriseThankCardFriendsQueryKey(fundingId),
     queryFn: () => fundingService.getSurpriseThankCardFriends(fundingId),
+    // 감사카드 발송 상태가 시트를 다시 열 때 최신이어야 해 짧게만 믿는다
+    ...QUERY_CACHE.DYNAMIC,
     enabled,
     // 공개 화면은 실패 시 메시지 남긴 친구 이름으로 대신하고, 목록 시트는 재시도 UI를 직접 보여준다
     meta: { skipGlobalError: true },

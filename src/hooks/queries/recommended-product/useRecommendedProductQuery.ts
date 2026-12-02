@@ -4,6 +4,7 @@ import { recommendedProductService } from "@/apis/recommended-product/recommende
 import { recommendedProductsQueryKey } from "@/hooks/queries/recommended-product/useRecommendedProductsQuery";
 import { ApiError } from "@/types/api";
 import { getDeadlineRefetchInterval } from "@/utils/funding/getDeadlineRefetchInterval";
+import { QUERY_CACHE } from "@/constants/queryCache";
 
 export const recommendedProductQueryKey = (productId: string) =>
   [...recommendedProductsQueryKey, productId] as const;
@@ -12,6 +13,8 @@ export const useRecommendedProductQuery = (productId: string) =>
   useQuery({
     queryKey: recommendedProductQueryKey(productId),
     queryFn: () => recommendedProductService.getRecommendedProduct(productId),
+    // 목록과 같은 이유로 펀딩 상태가 시간 경과로 바뀌어 짧게만 믿는다
+    ...QUERY_CACHE.DYNAMIC,
     meta: { skipGlobalError: true },
     // 마감 뒤에도 fundingId·deadline은 남으므로 진행 중일 때만 마감 시각에 다시 받는다
     refetchInterval: query => {
