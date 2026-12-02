@@ -4,6 +4,7 @@ import { toMockShareKey } from "@/mocks/mockShareKey";
 import {
   fundingHandlers,
   MOCK_CANCELLED_FUNDING_ID,
+  MOCK_GIFT_VERIFIED_FUNDING_ID,
   MOCK_SERVER_ERROR_FUNDING_ID,
   MOCK_SURPRISE_ACHIEVED_ID,
 } from "@/apis/funding/fundingService.msw";
@@ -236,6 +237,17 @@ describe("fundingHandlers POST /api/fundings/surprise", () => {
 
       expect(response.status).toBe(404);
       expect((await response.json()).error.code).toBe("FUNDING_002");
+    });
+
+    it("인증 완료 id는 저장된 기록 없이도 선물 인증이 채워지고, 다른 펀딩은 비어 있다", async () => {
+      const verified = await getDetail(MOCK_GIFT_VERIFIED_FUNDING_ID);
+
+      expect(verified.data.giftVerification).toEqual({
+        imageUrl: expect.stringMatching(/^http.*\/mocks\/products\//),
+        thankYouMessage: expect.any(String),
+        completedAt: expect.any(String),
+      });
+      expect((await getDetail(12)).data.giftVerification).toBeNull();
     });
 
     it("서버 오류용 id는 500으로 응답한다", async () => {
