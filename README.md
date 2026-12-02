@@ -86,6 +86,8 @@
 | <img width="240" alt="가입 온보딩" src="https://github.com/user-attachments/assets/b3194fba-8373-4d5a-88f1-2840919ebae2" /> |
 | • 카카오 로그인으로 간편 가입<br>• 프로필(이름·생일)과 정산 계좌 등록 |
 
+&nbsp;
+
 ### 핵심 루프: 등록 → 공유 → 보태기 → 달성
 
 | 1️⃣ 위시 등록 | 2️⃣ 펀딩 개설 | 3️⃣ 친구가 보태기 |
@@ -96,15 +98,16 @@
 | 4️⃣ 펀딩 달성 | 5️⃣ 롤링페이퍼 | 6️⃣ 서프라이즈 펀딩 |
 | :---: | :---: | :---: |
 | <img width="240" alt="5  펀딩 달성" src="https://github.com/user-attachments/assets/7ef8d887-ff98-4082-ab36-a46e51a5a762" /> | <img width="240" alt="6  롤링페이퍼" src="https://github.com/user-attachments/assets/c7e5a732-f352-433a-820a-a9ad35b7fbfe" /> | <img width="240" alt="7  서프라이즈" src="https://github.com/user-attachments/assets/f49a97fe-e35c-4d14-aba2-44736675c34f" /> |
-| • 달성 순간의 연출 | • 참여자들의 편지를 한곳에 모아보기 | • 친구의 위시를 보고 몰래 서프라이즈 열기 |
+| • 달성 순간의 연출 | • 참여자들의 편지를 한곳에 모아보기 | • 친구의 위시를 보고 몰래 열기 |
+
+&nbsp;
 
 ### 그 외 기능
 
-| 👤 마이 메뉴 | 🎁 선물 변경 | 🔍 선물 인증 |
+| 👤 마이 메뉴 | 💰 입금 확인 | 🔍 선물 인증 |
 | :---: | :---: | :---: |
-| <img src="이미지URL" width="240"> | <img src="이미지URL" width="240"> | <img src="이미지URL" width="240"> |
-| 프로필·계좌 수정, 친구 목록 | 진행 중인 펀딩의 선물 바꾸기 | 선물 구매 인증 |
-
+| <img width="240" alt="마이메뉴" src="https://github.com/user-attachments/assets/1d772527-a272-453b-8580-a479512115fe" /> | <img width="240" alt="입금 확인" src="https://github.com/user-attachments/assets/6460a45d-e688-491d-b499-c97ab8bc4cbe" /> | <img width="240" alt="선물 인증하기" src="https://github.com/user-attachments/assets/3069b97e-9078-4590-b0ae-5de57820de2f" /> |
+| 프로필·계좌 수정, 친구 목록 | 친구가 보탠 입금을 확인 | 선물 인증 |
 
 
 
