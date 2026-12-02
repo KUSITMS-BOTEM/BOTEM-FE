@@ -15,6 +15,7 @@ export type SurpriseMessage = {
 
 export type SurpriseRevealResponse = {
   fundingId: number;
+  shareKey: string;
   recipientName: string;
   organizerName: string;
   productName: string;

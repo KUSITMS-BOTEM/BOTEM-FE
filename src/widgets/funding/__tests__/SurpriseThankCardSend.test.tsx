@@ -37,6 +37,7 @@ beforeAll(() => {
 
 const surprise: SurpriseRevealResponse = {
   fundingId: 9,
+  shareKey: "abc123",
   recipientName: "지유",
   organizerName: "민준",
   productName: "무선 헤드폰",

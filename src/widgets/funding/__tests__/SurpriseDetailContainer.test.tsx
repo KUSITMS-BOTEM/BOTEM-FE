@@ -20,6 +20,7 @@ vi.mock("next/image", () => ({
 
 const surprise: SurpriseRevealResponse = {
   fundingId: 22,
+  shareKey: "abc123",
   recipientName: "서준",
   organizerName: "하린",
   productName: "에어팟 프로 2",

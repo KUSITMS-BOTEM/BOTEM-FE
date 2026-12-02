@@ -21,7 +21,13 @@ import IconClose from "@/assets/icons/icon-close.svg?react";
 
 const HOME_PATH = "/home";
 
-export default function FundingGiftVerifyContainer() {
+type FundingGiftVerifyContainerProps = {
+  surprise?: boolean;
+};
+
+export default function FundingGiftVerifyContainer({
+  surprise = false,
+}: FundingGiftVerifyContainerProps) {
   const router = useRouter();
   const { pageExit, exitPage } = usePageExit();
   const { fundingId } = useParams<{ fundingId: string }>();
@@ -121,6 +127,7 @@ export default function FundingGiftVerifyContainer() {
         <GiftVerifyShareSheet
           open={isSuccess && !isShared}
           fundingId={Number(fundingId)}
+          surprise={surprise}
           onClose={shareKey => (shareKey ? router.replace(`/share/${shareKey}/gift`) : goHome())}
           onShared={() => setIsShared(true)}
         />

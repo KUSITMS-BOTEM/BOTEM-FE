@@ -2,6 +2,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { useFundingManagementQuery } from "@/hooks/queries/funding/useFundingManagementQuery";
+import { useSurpriseRevealQuery } from "@/hooks/queries/funding/useSurpriseRevealQuery";
+import { useSurpriseThankCardFriendsQuery } from "@/hooks/queries/funding/useSurpriseThankCardFriendsQuery";
 import { useShareLink } from "@/hooks/useShareLink";
 import type {
   OwnerFundingDetailResponse,
@@ -10,6 +12,8 @@ import type {
 import GiftVerifyShareSheet from "@/widgets/funding/GiftVerifyShareSheet";
 
 vi.mock("@/hooks/queries/funding/useFundingManagementQuery");
+vi.mock("@/hooks/queries/funding/useSurpriseRevealQuery");
+vi.mock("@/hooks/queries/funding/useSurpriseThankCardFriendsQuery");
 vi.mock("@/hooks/useShareLink");
 
 const share = vi.fn();
@@ -71,6 +75,25 @@ const mockQuery = (state: { data?: OwnerFundingDetailResponse; isError?: boolean
   } as unknown as ReturnType<typeof useFundingManagementQuery>);
 };
 
+const mockSurpriseQueries = (reveal?: { shareKey: string }, friends?: { name: string }[]) => {
+  vi.mocked(useSurpriseRevealQuery).mockReturnValue({
+    data: reveal,
+    isError: false,
+  } as unknown as ReturnType<typeof useSurpriseRevealQuery>);
+  vi.mocked(useSurpriseThankCardFriendsQuery).mockReturnValue({
+    data: friends && {
+      fundingId: 12,
+      friends: friends.map((friend, index) => ({
+        contributionId: index + 1,
+        profileImageUrl: null,
+        contributedDate: "2026-11-10",
+        ...friend,
+      })),
+    },
+    isError: false,
+  } as unknown as ReturnType<typeof useSurpriseThankCardFriendsQuery>);
+};
+
 const onClose = vi.fn();
 const onShared = vi.fn();
 const renderSheet = (open = true) =>
@@ -78,6 +101,7 @@ const renderSheet = (open = true) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mockSurpriseQueries();
   vi.mocked(useShareLink).mockReturnValue({
     toast: null,
     share,
@@ -173,6 +197,25 @@ describe("GiftVerifyShareSheet", () => {
     renderSheet(false);
 
     expect(useFundingManagementQuery).toHaveBeenCalledWith(12, { enabled: false });
+  });
+
+  it("서프라이즈 받는 사람은 개설자 전용 조회 없이 친구 목록을 보고 인증 결과 링크를 공유한다", async () => {
+    mockQuery({});
+    mockSurpriseQueries({ shareKey: "surprise-key" }, [{ name: "하린" }, { name: "민지" }]);
+    render(
+      <GiftVerifyShareSheet open fundingId={12} surprise onClose={onClose} onShared={onShared} />,
+    );
+
+    expect(useFundingManagementQuery).toHaveBeenCalledWith(12, { enabled: false });
+    expect(screen.getByText("함께한 친구 2명")).toBeInTheDocument();
+    expect(screen.getAllByText("11월 10일 보탬")).toHaveLength(2);
+
+    await userEvent.click(screen.getByRole("button", { name: "친구에게 공유하기" }));
+
+    expect(share).toHaveBeenCalledWith({
+      title: "선물 도착 인증이 왔어요",
+      url: `${window.location.origin}/share/surprise-key/gift`,
+    });
   });
 
   it("닫으면 받아 온 shareKey를 넘긴다", async () => {
