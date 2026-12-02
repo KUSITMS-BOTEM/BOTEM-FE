@@ -1,5 +1,7 @@
 import { setupServer } from "msw/node";
 
+import { MOCK_FAILURE_COOKIE } from "@/mocks/mockFailure";
+
 import { createHomeHandlers, MOCK_HOME_SCENARIO_COOKIE } from "../homeService.msw";
 
 describe("homeHandlers", () => {
@@ -25,6 +27,15 @@ describe("homeHandlers", () => {
     ]);
     expect(body.data.activeFundingCount).toBe(0);
     expect(body.data.canOpenFunding).toBe(true);
+  });
+
+  it("home-fundings 실패 쿠키가 있으면 GET /api/home/fundings는 500으로 응답한다", async () => {
+    document.cookie = `${MOCK_FAILURE_COOKIE}=home-fundings; path=/`;
+
+    const response = await fetch("http://localhost/api/home/fundings");
+    document.cookie = `${MOCK_FAILURE_COOKIE}=; path=/; max-age=0`;
+
+    expect(response.status).toBe(500);
   });
 
   it("IN_PROGRESS 시나리오는 진행 중 펀딩 5개로 개설 불가 상태를 반환한다", async () => {

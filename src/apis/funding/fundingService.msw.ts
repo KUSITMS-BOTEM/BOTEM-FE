@@ -8,6 +8,7 @@ import {
 } from "@/apis/home/homeService.msw";
 import { getMockContributionProgress, getMockContributionRecords } from "@/mocks/mockContributions";
 import { getMockCompletedGiftVerification } from "@/mocks/mockGiftVerifications";
+import { isMockFailure, mockServerErrorResponse } from "@/mocks/mockFailure";
 import { fromMockShareKey, toMockShareKey } from "@/mocks/mockShareKey";
 import { MOCK_RECOMMENDED_PRODUCTS } from "@/mocks/mockRecommendedProducts";
 import { mockPicsumUrl } from "@/mocks/mockImageUrl";
@@ -345,6 +346,8 @@ const MOCK_SURPRISE_RECIPIENT_ID = 98;
 const MOCK_SURPRISE_PARTICIPANT_ID = 97;
 // 실서버는 취소된 펀딩의 공유 조회를 없는 펀딩(404 FUNDING_002)으로 응답한다
 export const MOCK_CANCELLED_FUNDING_ID = 95;
+// 서버 컴포넌트 목(msw/node)은 쿠키를 못 읽어, 공유 페이지 조회 실패는 이 id로 만든다
+export const MOCK_SERVER_ERROR_FUNDING_ID = 93;
 // 받는 사람 결과 화면의 목표 달성 분기(쿠팡 구매만 노출)를 확인하는 서프라이즈
 export const MOCK_SURPRISE_ACHIEVED_ID = 94;
 
@@ -612,6 +615,7 @@ const getMockManagement = (fundingId: number): OwnerFundingDetailResponse | null
 
 export const fundingHandlers = [
   http.get("*/api/fundings/:fundingId/management", async ({ params }) => {
+    if (isMockFailure("funding-management")) return mockServerErrorResponse();
     await delay(500);
     const detail = getMockManagement(Number(params.fundingId));
     if (!detail) {
@@ -634,6 +638,7 @@ export const fundingHandlers = [
     await delay(300);
     const shareKey = String(params.shareKey);
     const fundingId = fromMockShareKey(shareKey);
+    if (fundingId === MOCK_SERVER_ERROR_FUNDING_ID) return mockServerErrorResponse();
     if (Number.isNaN(fundingId) || fundingId === MOCK_CANCELLED_FUNDING_ID) {
       return HttpResponse.json(
         {

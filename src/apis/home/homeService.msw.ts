@@ -5,6 +5,7 @@ import { mockStaticImageUrl } from "@/mocks/mockImageUrl";
 import { getMockContributionProgress } from "@/mocks/mockContributions";
 import { toMockShareKey } from "@/mocks/mockShareKey";
 import { getMockGiftVerificationTargets } from "@/mocks/mockGiftVerifications";
+import { isMockFailure, mockServerErrorResponse } from "@/mocks/mockFailure";
 
 export type MockHomeScenario =
   | "FUNDING"
@@ -27,7 +28,7 @@ const MOCK_HOME_SCENARIO = "SINGLE_FUNDING" as MockHomeScenario;
 export const MOCK_HOME_SCENARIO_COOKIE = "botem-mock-home-scenario";
 
 // msw/node에는 document가 없어 쿠키를 읽지 못하므로 기본 시나리오로 응답한다
-const readScenarioCookie = (): MockHomeScenario | null => {
+export const readScenarioCookie = (): MockHomeScenario | null => {
   if (typeof document === "undefined") return null;
   const match = document.cookie.match(new RegExp(`(?:^|; )${MOCK_HOME_SCENARIO_COOKIE}=([^;]+)`));
   return match ? (match[1] as MockHomeScenario) : null;
@@ -343,6 +344,7 @@ const getMockHomeFundingCards = (scenario: MockHomeScenario) => {
 
 export const createHomeHandlers = (defaultScenario: MockHomeScenario) => [
   http.get("*/api/home/fundings", async () => {
+    if (isMockFailure("home-fundings")) return mockServerErrorResponse();
     const scenario = readScenarioCookie() ?? defaultScenario;
     await delay(800);
     const fundingCards = getMockHomeFundingCards(scenario);

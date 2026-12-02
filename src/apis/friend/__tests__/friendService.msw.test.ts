@@ -1,5 +1,6 @@
 import { setupServer } from "msw/node";
 
+import { MOCK_HOME_SCENARIO_COOKIE } from "@/apis/home/homeService.msw";
 import type { FriendListResponse, FriendProfileResponse } from "@/types/friend/friend";
 
 import { friendHandlers } from "../friendService.msw";
@@ -10,6 +11,10 @@ const server = setupServer(...friendHandlers);
 
 beforeAll(() => server.listen());
 afterAll(() => server.close());
+// 요청이 실패해도 시나리오 쿠키가 남아 뒤 테스트가 빈 목록을 받지 않게 한다
+afterEach(() => {
+  document.cookie = `${MOCK_HOME_SCENARIO_COOKIE}=; path=/; max-age=0`;
+});
 
 const getJson = async (url: string) => {
   const response = await fetch(url);
@@ -24,6 +29,14 @@ describe("friendHandlers - GET /api/friends", () => {
     expect(data.totalCount).toBe(6);
     expect(data.friends).toHaveLength(6);
     expect(data.upcomingBirthdayFriends).toHaveLength(4);
+  });
+
+  it("홈 시나리오 쿠키가 EMPTY면 친구 0명으로 응답한다", async () => {
+    document.cookie = `${MOCK_HOME_SCENARIO_COOKIE}=EMPTY; path=/`;
+
+    const { body } = await getJson(BASE_URL);
+
+    expect(body.data).toEqual({ totalCount: 0, upcomingBirthdayFriends: [], friends: [] });
   });
 
   it("곧 생일인 친구 중 민지는 펀딩 중, 서준은 서프라이즈 펀딩 중으로 응답한다", async () => {

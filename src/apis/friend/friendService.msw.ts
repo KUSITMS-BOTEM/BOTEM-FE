@@ -1,5 +1,6 @@
 import { delay, http, HttpResponse } from "msw";
 
+import { readScenarioCookie } from "@/apis/home/homeService.msw";
 import { MOCK_RECOMMENDED_PRODUCTS } from "@/mocks/mockRecommendedProducts";
 import { toMockShareKey } from "@/mocks/mockShareKey";
 import type {
@@ -10,6 +11,9 @@ import type {
 } from "@/types/friend/friend";
 import { addDays } from "@/utils/funding/addDays";
 import { getTodayDate } from "@/utils/funding/formatDeadline";
+
+// 친구 0명 빈 상태(/friends)를 눈으로 확인할 때 이 값만 true로 바꾼다. 기본값은 친구 목록이 보이도록 false로 둔다
+const MOCK_FRIENDS_EMPTY = false as boolean;
 
 const upcoming: FriendResponse[] = [
   {
@@ -166,6 +170,14 @@ const notFound = (code: string, message: string) =>
 export const friendHandlers = [
   http.get("*/api/friends", async () => {
     await delay(500);
+    // 빈 홈 시나리오는 막 가입한 사용자라 친구도 없다 (e2e/friends/friends-empty.spec.ts)
+    if (MOCK_FRIENDS_EMPTY || readScenarioCookie() === "EMPTY") {
+      return HttpResponse.json({
+        success: true,
+        data: { totalCount: 0, upcomingBirthdayFriends: [], friends: [] },
+        error: null,
+      });
+    }
     return HttpResponse.json({
       success: true,
       data: {
