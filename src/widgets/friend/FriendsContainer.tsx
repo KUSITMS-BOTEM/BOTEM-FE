@@ -22,6 +22,7 @@ import { cn } from "@/utils/cn";
 import { toFriendItemProps } from "@/utils/friend/toFriendItemProps";
 import FriendExpandButton from "@/widgets/friend/FriendExpandButton";
 import FriendListItem from "@/widgets/friend/FriendListItem";
+import FriendsEmptyView from "@/widgets/friend/FriendsEmptyView";
 import FriendsSkeleton from "@/widgets/friend/skeleton/FriendsSkeleton";
 import IconLeft from "@/assets/icons/icon-left.svg?react";
 import IconSurprise from "@/assets/icons/multicolor/icon-surprise.svg?react";
@@ -85,7 +86,7 @@ export default function FriendsContainer() {
             onClick: () => exitPage("slide", () => router.back()),
           }}
         />
-        <main className="flex w-full flex-col gap-4">
+        <main className="flex w-full flex-1 flex-col gap-4">
           <div className="bg-semantic-fill-neutral-weak flex h-[62px] w-full items-center justify-between px-5">
             <div className="flex items-center gap-2">
               <Logo type="symbol" size="medium" />
@@ -105,9 +106,9 @@ export default function FriendsContainer() {
               초대링크 전송
             </Button>
           </div>
-          <div className="flex w-full flex-col gap-4 px-5">
+          <div className="flex w-full flex-1 flex-col gap-4 px-5">
             {isPending && <FriendsSkeleton />}
-            {isError && (
+            {isError && !data && (
               <div className="flex w-full flex-col items-center gap-3 py-10">
                 <p>친구 목록을 불러오지 못했어요.</p>
                 <Button color="brand" size="small" onClick={() => refetch()}>
@@ -116,8 +117,9 @@ export default function FriendsContainer() {
               </div>
             )}
             {data && (
-              <div className="flex w-full flex-col gap-3">
+              <div className="flex w-full flex-1 flex-col gap-3">
                 <ListHeader title={`전체 ${data.totalCount}명`} />
+                {data.friends.length === 0 && <FriendsEmptyView />}
                 {upcoming.length > 0 && (
                   <>
                     <section className="flex w-full flex-col">

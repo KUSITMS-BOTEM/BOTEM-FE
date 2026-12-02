@@ -45,7 +45,40 @@ const getButtons = () => ({
   submit: screen.getByRole("button", { name: "수정 완료" }),
 });
 
+const mockAccountsQuery = (result: object) =>
+  vi
+    .mocked(usePayoutAccountsQuery)
+    .mockReturnValue(result as unknown as ReturnType<typeof usePayoutAccountsQuery>);
+
 describe("PayoutAccountEditSheet", () => {
+  it("대표 계좌를 불러오는 중이면 로딩 상태를 보여준다", () => {
+    mockAccountsQuery({ data: undefined, isLoading: true });
+    render(<PayoutAccountEditSheet open onClose={vi.fn()} />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("대표 계좌를 불러오는 중이에요");
+    expect(screen.queryByRole("button", { name: "수정 완료" })).not.toBeInTheDocument();
+  });
+
+  it("대표 계좌를 불러오지 못하면 안내와 다시 시도 버튼을 보여주고, 누르면 다시 조회한다", async () => {
+    const refetch = vi.fn();
+    mockAccountsQuery({ data: undefined, isLoading: false, refetch });
+    render(<PayoutAccountEditSheet open onClose={vi.fn()} />);
+
+    expect(screen.getByText("대표 계좌를 불러오지 못했어요")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "수정 완료" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "다시 시도" }));
+
+    expect(refetch).toHaveBeenCalled();
+  });
+
+  it("대표 계좌가 없으면 안내 문구를 보여주고 수정 폼을 보여주지 않는다", () => {
+    mockAccountsQuery({ data: [], isLoading: false });
+    render(<PayoutAccountEditSheet open onClose={vi.fn()} />);
+
+    expect(screen.getByText("등록된 대표 계좌가 없어요")).toBeInTheDocument();
+    expect(screen.queryByLabelText("계좌번호")).not.toBeInTheDocument();
+  });
+
   it("대표 계좌로 채우고, 바꾸기 전에는 되돌리기·수정 완료가 비활성이다", () => {
     render(<PayoutAccountEditSheet open onClose={vi.fn()} />);
 

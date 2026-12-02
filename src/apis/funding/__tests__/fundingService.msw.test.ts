@@ -4,8 +4,10 @@ import { toMockShareKey } from "@/mocks/mockShareKey";
 import {
   fundingHandlers,
   MOCK_CANCELLED_FUNDING_ID,
+  MOCK_SERVER_ERROR_FUNDING_ID,
   MOCK_SURPRISE_ACHIEVED_ID,
 } from "@/apis/funding/fundingService.msw";
+import { MOCK_FAILURE_COOKIE } from "@/mocks/mockFailure";
 
 const server = setupServer(...fundingHandlers);
 
@@ -235,6 +237,28 @@ describe("fundingHandlers POST /api/fundings/surprise", () => {
       expect(response.status).toBe(404);
       expect((await response.json()).error.code).toBe("FUNDING_002");
     });
+
+    it("서버 오류용 id는 500으로 응답한다", async () => {
+      const response = await fetch(
+        `http://localhost/api/fundings/share/${toMockShareKey(MOCK_SERVER_ERROR_FUNDING_ID)}`,
+      );
+
+      expect(response.status).toBe(500);
+    });
+  });
+});
+
+describe("GET management 실패 쿠키", () => {
+  afterEach(() => {
+    document.cookie = `${MOCK_FAILURE_COOKIE}=; path=/; max-age=0`;
+  });
+
+  it("funding-management 실패 쿠키가 있으면 500으로 응답한다", async () => {
+    document.cookie = `${MOCK_FAILURE_COOKIE}=funding-management; path=/`;
+
+    const response = await fetch("http://localhost/api/fundings/16/management");
+
+    expect(response.status).toBe(500);
   });
 });
 

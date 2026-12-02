@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import IconLeft from "@/assets/icons/icon-left.svg?react";
+import Header from "@/components/Header";
 import { useFundingResultQuery } from "@/hooks/queries/funding/useFundingResultQuery";
 import { useFundingManagementQuery } from "@/hooks/queries/funding/useFundingManagementQuery";
 import FundingDetailView from "@/widgets/funding/FundingDetailView";
@@ -62,7 +64,18 @@ export default function FundingDetailContainer({
   // 성공했는데 data가 비어 온 경우도 보여줄 값이 없으니 실패와 같이 재시도를 안내한다
   if (ownerQuery.isError || ownerQuery.isSuccess) {
     return (
-      <HomeLoadError message="펀딩 정보를 불러오지 못했어요" onRetry={() => ownerQuery.refetch()} />
+      <main className="flex min-h-dvh flex-col">
+        <Header
+          title=""
+          leftItem={{ icon: <IconLeft />, ariaLabel: "뒤로가기", onClick: handleBack }}
+        />
+        <h1 className="sr-only">펀딩 상세</h1>
+        <HomeLoadError
+          message="펀딩 정보를 불러오지 못했어요"
+          onRetry={() => ownerQuery.refetch()}
+          isRetrying={ownerQuery.isFetching}
+        />
+      </main>
     );
   }
   return <FundingDetailViewSkeleton variant="owner" />;
