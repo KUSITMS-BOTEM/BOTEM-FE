@@ -2,7 +2,12 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { MOCK_RECOMMENDED_PRODUCTS } from "@/mocks/mockRecommendedProducts";
 
-import { clickFundingCard, loginToHome, openFloatingMenuItem } from "../home/helpers";
+import {
+  clickFundingCard,
+  loginToHome,
+  openFloatingMenuItem,
+  pickFirstAvailableDate,
+} from "../home/helpers";
 
 const product1 = MOCK_RECOMMENDED_PRODUCTS[0];
 const product4 = MOCK_RECOMMENDED_PRODUCTS[3];
@@ -154,3 +159,40 @@ for (const item of CASES) {
     ).toBeFocused();
   });
 }
+
+// 개설 완료 시트는 닫으면 시트가 사라지는 대신 개설한 펀딩 상세로 이동해서 CASES의 "닫으면 연 버튼으로 복귀"와 맞지 않는다.
+// 그래서 열면 포커스가 안으로 들어가고, Escape가 상세로 이동시키는 것만 따로 본다
+test("펀딩 개설 완료 시트: 키보드로 개설하면 포커스가 시트 안으로 들어가고 Escape는 펀딩 상세로 이동한다", async ({
+  page,
+}) => {
+  await loginToHome(page, "SINGLE_FUNDING");
+  await openFloatingMenuItem(page, "펀딩 추가");
+  await page
+    .getByRole("dialog", { name: "펀딩 열기" })
+    .getByRole("button", { name: new RegExp(product1.name) })
+    .click();
+  const amountStep = page.getByRole("dialog", { name: "금액 정보" });
+  await amountStep.getByRole("button", { name: "기본 상품 가격" }).click();
+  await amountStep.getByRole("button", { name: "다음" }).click();
+  const infoStep = fundingInfoStep(page);
+  await pickFirstAvailableDate(infoStep, "마감일");
+  await infoStep.getByLabel("사연").fill("올해 생일 선물로 꼭 받고 싶어요");
+  await infoStep.getByLabel("사연").blur();
+  await infoStep.getByRole("button", { name: "다음" }).click();
+  const accountStep = page.getByRole("dialog", { name: "계좌 정보" });
+  await expect(accountStep.getByRole("button", { name: "펀딩 열기" })).toBeEnabled();
+  await accountStep.getByRole("button", { name: "펀딩 열기" }).click();
+
+  const confirmButton = page
+    .getByRole("dialog", { name: "펀딩 열기 확인" })
+    .getByRole("button", { name: "펀딩 열기" });
+  await confirmButton.focus();
+  await page.keyboard.press("Enter");
+
+  const complete = page.getByRole("dialog", { name: "펀딩이 시작됐어요!" });
+  await expect(shownPart(complete)).toBeVisible();
+  await expect.poll(() => containsFocus(complete), "열면 포커스가 안으로 들어간다").toBe(true);
+
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/\/funding\/\d+$/);
+});

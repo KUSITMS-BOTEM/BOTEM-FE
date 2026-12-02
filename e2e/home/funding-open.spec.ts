@@ -51,11 +51,12 @@ test.describe("홈에서 펀딩 열기", () => {
       .getByRole("button", { name: "펀딩 열기" });
     await confirmButton.click();
 
-    // 개설 뒤에도 /home에 머물러 URL로는 성공을 구분할 수 없다. 요청 본문은 MSW 서비스워커가 가로채
-    // Playwright에서 읽히지 않으므로, 성공 응답과 시트 닫힘(실패 시 시트가 열린 채 남는다)으로 판단한다
+    // 요청 본문은 MSW 서비스워커가 가로채 Playwright에서 읽히지 않으므로,
+    // 성공 응답과 완료 시트 노출(실패 시 확인 시트가 그대로 남는다)로 판단한다
     const request = await createRequest;
     expect((await request.response())?.ok()).toBe(true);
-    await expect(confirmButton).toBeHidden();
+    await expect(page.getByText("펀딩이 시작됐어요!")).toBeVisible();
+    await expectNoA11yViolations(page, "펀딩 열기 완료");
   });
 
   test("펀딩 없는 홈의 추천 위시로 열면 위시 선택을 건너뛰고 금액 입력부터 시작한다", async ({

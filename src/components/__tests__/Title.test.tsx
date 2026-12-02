@@ -85,6 +85,17 @@ describe("Title", () => {
     expect(screen.getByText("설명")).toHaveStyle({ fontSize: "12px" });
   });
 
+  it("as를 생략하면 제목 태그 없이 렌더되고, h2·h1을 주면 해당 레벨의 제목이 된다", () => {
+    const { rerender } = render(<Title title="제목" />);
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+
+    rerender(<Title as="h2" title="제목" />);
+    expect(screen.getByRole("heading", { level: 2, name: "제목" })).toBeInTheDocument();
+
+    rerender(<Title as="h1" title="제목" />);
+    expect(screen.getByRole("heading", { level: 1, name: "제목" })).toBeInTheDocument();
+  });
+
   it("className prop이 루트 요소에 기존 클래스와 함께 적용된다", () => {
     const { container } = render(<Title title="제목" className="mt-4" />);
     const root = container.firstChild as HTMLElement;
