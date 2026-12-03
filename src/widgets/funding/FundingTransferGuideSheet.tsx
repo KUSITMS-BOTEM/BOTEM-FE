@@ -9,6 +9,7 @@ import Dialog from "@/components/Dialog";
 import ListText from "@/components/ListText";
 import OpenSheet from "@/components/OpenSheet";
 import ToastMessage from "@/components/ToastMessage";
+import { useToast } from "@/hooks/useToast";
 import { BANKS, type BankCode } from "@/constants/bank";
 
 const TOAST_DURATION_MS = 2000;
@@ -50,11 +51,14 @@ export default function FundingTransferGuideSheet({
   className,
 }: FundingTransferGuideSheetProps) {
   const [transferred, setTransferred] = useState(false);
-  const [copyResult, setCopyResult] = useState<"success" | "fail" | null>(null);
+  const {
+    toast: copyResult,
+    showToast: showCopyResult,
+    hideToast: hideCopyResult,
+  } = useToast<"success" | "fail">(TOAST_DURATION_MS);
   const bank = BANKS.find(item => item.code === account.bank);
   const bankName = bank?.name ?? "";
 
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   // 완료에 성공해도 부모가 화면을 바꾸거나 시트를 닫기 전까지 잠가 둔다. 실패하거나 닫히면 푼다
   const [isCompleting, setIsCompleting] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
@@ -67,7 +71,7 @@ export default function FundingTransferGuideSheet({
     setPrevOpen(open);
     if (!open) {
       setTransferred(false);
-      setCopyResult(null);
+      hideCopyResult();
       setIsCompleting(false);
       setIsConfirmOpen(false);
     }
@@ -81,18 +85,10 @@ export default function FundingTransferGuideSheet({
 
   useEffect(
     () => () => {
-      clearTimeout(toastTimerRef.current);
       copySessionRef.current += 1;
     },
     [],
   );
-
-  // 같은 결과를 연속으로 복사해도 매번 표시 시간을 다시 잰다
-  const showCopyResult = (result: "success" | "fail") => {
-    setCopyResult(result);
-    clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setCopyResult(null), TOAST_DURATION_MS);
-  };
 
   const handleCopy = async () => {
     const session = copySessionRef.current;

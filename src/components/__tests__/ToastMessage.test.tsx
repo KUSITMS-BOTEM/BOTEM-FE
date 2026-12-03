@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import ToastMessage from "@/components/ToastMessage";
@@ -86,5 +86,23 @@ describe("ToastMessage", () => {
     const { container } = render(<ToastMessage show text="문구" />);
 
     expect(container.querySelector('[role="status"]')).toBeInTheDocument();
+  });
+
+  it("숨기면서 문구와 버튼을 비워도 사라지는 동안에는 이전 내용을 보여준다", async () => {
+    const { rerender } = render(
+      <ToastMessage
+        show
+        text="처리했어요"
+        showButton
+        buttonText="실행 취소"
+        onButtonClick={vi.fn()}
+      />,
+    );
+
+    rerender(<ToastMessage show={false} text="" />);
+
+    expect(screen.getByText("처리했어요")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "실행 취소" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("처리했어요")).not.toBeInTheDocument());
   });
 });

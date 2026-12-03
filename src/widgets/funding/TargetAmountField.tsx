@@ -1,9 +1,10 @@
 "use client";
 
-import { type ReactNode, type Ref, useEffect, useState } from "react";
+import type { ReactNode, Ref } from "react";
 
 import Combobox from "@/components/Combobox";
 import ToastMessage from "@/components/ToastMessage";
+import { useToast } from "@/hooks/useToast";
 
 const BASE_PRICE_CHIP = { label: "기본 상품 가격", value: "base-price" };
 const TOAST_DURATION_MS = 2500;
@@ -32,13 +33,7 @@ export default function TargetAmountField({
   onBlur,
   children,
 }: TargetAmountFieldProps) {
-  const [toastShown, setToastShown] = useState(false);
-
-  useEffect(() => {
-    if (!toastShown) return;
-    const timer = setTimeout(() => setToastShown(false), TOAST_DURATION_MS);
-    return () => clearTimeout(timer);
-  }, [toastShown]);
+  const { toast, showToast } = useToast<true>(TOAST_DURATION_MS);
 
   return (
     <div className="relative flex w-full flex-col gap-2">
@@ -56,7 +51,7 @@ export default function TargetAmountField({
           const digits = event.target.value.replace(/\D/g, "");
           // 상품 가격보다 큰 목표 금액은 받을 수 없어 가격으로 맞춘다
           const isOverPrice = price > 0 && Number(digits) > price;
-          if (isOverPrice) setToastShown(true);
+          if (isOverPrice) showToast(true);
           onChange(isOverPrice ? String(price) : digits);
         }}
         onBlur={onBlur}
@@ -66,7 +61,7 @@ export default function TargetAmountField({
       />
       {children}
       <ToastMessage
-        show={toastShown}
+        show={toast !== null}
         state={false}
         text={`최대 ${price.toLocaleString("ko-KR")}원까지 설정할 수 있어요`}
         // 위 간격 8px는 부모 gap이 비어 있는 status 영역 앞에 이미 만든다

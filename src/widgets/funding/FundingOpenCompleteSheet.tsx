@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import BottomCTA from "@/components/BottomCTA";
 import Button from "@/components/Button";
@@ -10,6 +10,7 @@ import Title from "@/components/Title";
 import ToastMessage from "@/components/ToastMessage";
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
 import { usePreparedImageSave } from "@/hooks/usePreparedImageSave";
+import { useToast } from "@/hooks/useToast";
 import type { FundingWish } from "@/types/funding/funding";
 import { cn } from "@/utils/cn";
 import FundingShareCard from "@/widgets/funding/FundingShareCard";
@@ -68,11 +69,8 @@ export default function FundingOpenCompleteSheet({
       props.variant === "funding" ? props.progress : null,
     ]),
   });
-  const [saveFailed, setSaveFailed] = useState(false);
-  const failTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const { toast: saveFailed, showToast: showSaveFailed } = useToast<true>(SAVE_FAIL_TOAST_MS);
   const [isSaving, setIsSaving] = useState(false);
-
-  useEffect(() => () => clearTimeout(failTimerRef.current), []);
 
   const handleSave = async () => {
     if (isSaving) return;
@@ -80,9 +78,7 @@ export default function FundingOpenCompleteSheet({
     try {
       await saveImage();
     } catch {
-      setSaveFailed(true);
-      clearTimeout(failTimerRef.current);
-      failTimerRef.current = setTimeout(() => setSaveFailed(false), SAVE_FAIL_TOAST_MS);
+      showSaveFailed(true);
     } finally {
       setIsSaving(false);
     }
@@ -149,7 +145,7 @@ export default function FundingOpenCompleteSheet({
           </Button>
         </BottomCTA>
       )}
-      <ToastMessage show={saveFailed} state={false} text="이미지를 저장하지 못했어요" />
+      <ToastMessage show={saveFailed !== null} state={false} text="이미지를 저장하지 못했어요" />
     </OpenSheet>
   );
 }

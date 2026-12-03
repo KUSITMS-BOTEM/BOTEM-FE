@@ -5,7 +5,8 @@ import { useState } from "react";
 import { notFound, useParams, useRouter } from "next/navigation";
 
 import { useAddWishMutation } from "@/hooks/mutations/wish/useAddWishMutation";
-import { useWishToast } from "@/hooks/useWishToast";
+import { usePendingToast } from "@/hooks/usePendingToast";
+import { useWishToastStore } from "@/store/wishToastStore";
 import { useRecommendedProductQuery } from "@/hooks/queries/recommended-product/useRecommendedProductQuery";
 import ProductDetailFallback from "@/components/ProductDetailFallback";
 import ProductDetailView from "@/components/ProductDetailView";
@@ -27,7 +28,7 @@ export default function RecommendedProductDetailContainer() {
     addWish({ recommendedProductId }, { onError: () => setIsAdding(false) });
   };
 
-  const showDeletedToast = useWishToast("deleted");
+  const showDeletedToast = usePendingToast(useWishToastStore, "deleted");
 
   // 삭제 직후 상세 캐시가 없으면 로딩 중에도 토스트 타이머가 흘러가므로, 로딩 분기에서도 같은 토스트를 그린다
   const deletedToast = (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import BottomCTA from "@/components/BottomCTA";
 import Button from "@/components/Button";
@@ -8,6 +8,7 @@ import Title from "@/components/Title";
 import ToastMessage from "@/components/ToastMessage";
 import type { Color } from "@/constants/color";
 import { usePreparedImageSave } from "@/hooks/usePreparedImageSave";
+import { useToast } from "@/hooks/useToast";
 import { cn } from "@/utils/cn";
 import ThankCard, { THANK_CARD_MESSAGE_CLASS } from "@/widgets/funding/ThankCard";
 
@@ -29,12 +30,9 @@ export default function ThankCardSentStep({
   edited = false,
 }: ThankCardSentStepProps) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const [shareFailed, setShareFailed] = useState(false);
-  const failTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const { toast: shareFailed, showToast: showShareFailed } = useToast<true>(SHARE_FAIL_TOAST_MS);
   const [isSharing, setIsSharing] = useState(false);
   const saveImage = usePreparedImageSave(cardRef, `${recipientName}-감사-카드.png`);
-
-  useEffect(() => () => clearTimeout(failTimerRef.current), []);
 
   const handleShare = async () => {
     if (isSharing) return;
@@ -42,9 +40,7 @@ export default function ThankCardSentStep({
     try {
       await saveImage();
     } catch {
-      setShareFailed(true);
-      clearTimeout(failTimerRef.current);
-      failTimerRef.current = setTimeout(() => setShareFailed(false), SHARE_FAIL_TOAST_MS);
+      showShareFailed(true);
     } finally {
       setIsSharing(false);
     }
@@ -75,7 +71,7 @@ export default function ThankCardSentStep({
           </div>
         </div>
       </div>
-      <ToastMessage show={shareFailed} state={false} text="이미지를 공유하지 못했어요" />
+      <ToastMessage show={shareFailed !== null} state={false} text="이미지를 공유하지 못했어요" />
       <BottomCTA>
         <Button
           color="neutral"

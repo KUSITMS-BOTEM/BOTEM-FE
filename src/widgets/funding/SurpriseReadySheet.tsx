@@ -1,7 +1,7 @@
 "use client";
 
 import { useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import Badge from "@/components/Badge";
 import BottomCTA from "@/components/BottomCTA";
@@ -10,6 +10,7 @@ import OpenSheet from "@/components/OpenSheet";
 import Title from "@/components/Title";
 import ToastMessage from "@/components/ToastMessage";
 import { usePreparedImageSave } from "@/hooks/usePreparedImageSave";
+import { useToast } from "@/hooks/useToast";
 import { formatDeadlineShort } from "@/utils/funding/formatDeadline";
 import FundingBragCard from "@/widgets/funding/FundingBragCard";
 
@@ -51,8 +52,7 @@ export default function SurpriseReadySheet({
 }: SurpriseReadySheetProps) {
   const reduceMotion = useReducedMotion() ?? false;
   const cardRef = useRef<HTMLDivElement>(null);
-  const [saveFailed, setSaveFailed] = useState(false);
-  const failTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const { toast: saveFailed, showToast: showSaveFailed } = useToast<true>(SAVE_FAIL_TOAST_MS);
   const [isSaving, setIsSaving] = useState(false);
 
   const saveImage = usePreparedImageSave(cardRef, `${recipientName}-선물-준비-완료.png`, {
@@ -60,17 +60,13 @@ export default function SurpriseReadySheet({
     delayMs: CARD_SETTLED_MS,
   });
 
-  useEffect(() => () => clearTimeout(failTimerRef.current), []);
-
   const handleSave = async () => {
     if (isSaving) return;
     setIsSaving(true);
     try {
       await saveImage();
     } catch {
-      setSaveFailed(true);
-      clearTimeout(failTimerRef.current);
-      failTimerRef.current = setTimeout(() => setSaveFailed(false), SAVE_FAIL_TOAST_MS);
+      showSaveFailed(true);
     } finally {
       setIsSaving(false);
     }
@@ -116,7 +112,7 @@ export default function SurpriseReadySheet({
           공유하기
         </Button>
       </BottomCTA>
-      <ToastMessage show={saveFailed} state={false} text="이미지를 저장하지 못했어요" />
+      <ToastMessage show={saveFailed !== null} state={false} text="이미지를 저장하지 못했어요" />
     </OpenSheet>
   );
 }

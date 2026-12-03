@@ -11,7 +11,8 @@ import { useHomeFundingsQuery } from "@/hooks/queries/home/useHomeFundingsQuery"
 import { useWishQuery } from "@/hooks/queries/wish/useWishQuery";
 import ProductDetailFallback from "@/components/ProductDetailFallback";
 import ToastMessage from "@/components/ToastMessage";
-import { useWishToast } from "@/hooks/useWishToast";
+import { usePendingToast } from "@/hooks/usePendingToast";
+import { useWishToastStore } from "@/store/wishToastStore";
 import FundingOpenSheet from "@/widgets/funding/FundingOpenSheet";
 import ProductDetailView from "@/components/ProductDetailView";
 import ProductDetailViewSkeleton from "@/components/skeleton/ProductDetailViewSkeleton";
@@ -28,7 +29,7 @@ export default function WishDetailContainer() {
   const { mutate: deleteWish } = useDeleteWishMutation(wishId);
   // 삭제에 성공해도 다음 화면으로 바뀌기 전까지 잠가 둔다. 실패 때만 푼다
   const [isDeleting, setIsDeleting] = useState(false);
-  const showAddedToast = useWishToast("added");
+  const showAddedToast = usePendingToast(useWishToastStore, "added");
   const {
     data: homeFundings,
     isPending: isFundingLimitPending,

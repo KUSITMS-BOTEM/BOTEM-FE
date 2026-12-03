@@ -13,6 +13,7 @@ import ToastMessage from "@/components/ToastMessage";
 import type { Color } from "@/constants/color";
 import type { LetterPaperStyle } from "@/constants/letterPaperStyle";
 import { useVoiceRecorder } from "@/hooks/useVoiceRecorder";
+import { useToast } from "@/hooks/useToast";
 import { openInKakaoExternalBrowser } from "@/lib/openInKakaoExternalBrowser";
 import { cn } from "@/utils/cn";
 import { getMicBlockedInApp, type MicBlockedApp } from "@/utils/getMicBlockedInApp";
@@ -144,7 +145,7 @@ export default function LetterWriteSheet({
   );
   // 편지 본문 편집 영역은 처음 값만 읽으므로, 값을 되돌릴 때 key를 올려 다시 마운트한다
   const [bodyKey, setBodyKey] = useState(0);
-  const [toastShown, setToastShown] = useState(false);
+  const { toast, showToast } = useToast<true>(TOAST_DURATION_MS);
   // 수정 모드에서 변경사항을 버리게 되는 동작(나가기·되돌리기)은 확인을 받고 진행한다
   const [confirm, setConfirm] = useState<null | "exit" | "reset">(null);
   // 마이크 권한 팝업이 뜨지 않는 인앱에서는 녹음 대신 안내를 띄운다
@@ -212,12 +213,6 @@ export default function LetterWriteSheet({
     if (toolOpen) toolAreaRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [activeTool, toolOpen]);
 
-  useEffect(() => {
-    if (!toastShown) return;
-    const timer = setTimeout(() => setToastShown(false), TOAST_DURATION_MS);
-    return () => clearTimeout(timer);
-  }, [toastShown]);
-
   const canNext = text.trim() !== "" && (hideName || name.trim() !== "");
 
   // 사진·스티커·녹음은 원본과 같은 참조/id인지로 비교한다. 이름은 수정할 수 없어 비교하지 않는다
@@ -275,7 +270,7 @@ export default function LetterWriteSheet({
   // 바뀐 게 있으면 확인을 받고, 없으면 되돌릴 것이 없다고 알린다
   const handleReset = () => {
     if (isDirty) setConfirm("reset");
-    else setToastShown(true);
+    else showToast(true);
   };
 
   // 바뀐 게 있으면 저장되지 않는다고 확인을 받고 나간다
@@ -366,7 +361,7 @@ export default function LetterWriteSheet({
       overlay={
         isEdit ? (
           <div className="pointer-events-none absolute inset-x-0 bottom-40 flex justify-center">
-            <ToastMessage show={toastShown} text="변경된 사항이 없어요" state={false} />
+            <ToastMessage show={toast !== null} text="변경된 사항이 없어요" state={false} />
           </div>
         ) : undefined
       }

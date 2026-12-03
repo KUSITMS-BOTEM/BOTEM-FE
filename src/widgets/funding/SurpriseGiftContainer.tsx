@@ -1,12 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import ErrorView from "@/components/ErrorView";
 import ToastMessage from "@/components/ToastMessage";
 import { useCompleteSurpriseGiftPreparationMutation } from "@/hooks/mutations/funding/useCompleteSurpriseGiftPreparationMutation";
 import { useSurpriseGiftPreparationQuery } from "@/hooks/queries/funding/useSurpriseGiftPreparationQuery";
+import { useToast } from "@/hooks/useToast";
 import type { SurpriseGiftPreparationResponse } from "@/types/funding/surprise";
 import { formatRevealLabel } from "@/utils/funding/formatDeadline";
 import { openPendingTab } from "@/utils/openPendingTab";
@@ -32,11 +33,8 @@ export default function SurpriseGiftContainer({ fundingId }: SurpriseGiftContain
   const [depositOpen, setDepositOpen] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
   const [readyOpen, setReadyOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const { toast, showToast } = useToast<string>(TOAST_DURATION_MS);
   const preparation = query.data;
-
-  useEffect(() => () => clearTimeout(toastTimerRef.current), []);
 
   // 확인 대기가 남아 있으면 선물 준비를 완료할 수 없어(FUNDING_007) 들어오자마자 정리 시트를 띄운다
   const [checkedPending, setCheckedPending] = useState(false);
@@ -53,12 +51,6 @@ export default function SurpriseGiftContainer({ fundingId }: SurpriseGiftContain
     }
     return <SurpriseGiftViewSkeleton />;
   }
-
-  const showToast = (text: string) => {
-    setToast(text);
-    clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToast(null), TOAST_DURATION_MS);
-  };
 
   // 이미 준비를 마쳤으면 다시 요청하지 않는다. 실패하면 null을 돌려주고 안내는 전역 에러 처리에 맡긴다
   const ensurePrepared = async (): Promise<SurpriseGiftPreparationResponse | null> => {
