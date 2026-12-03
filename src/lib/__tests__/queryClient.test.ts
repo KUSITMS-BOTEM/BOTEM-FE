@@ -256,15 +256,41 @@ describe("queryClient 인증 에러 처리", () => {
     expect(useErrorDialogStore.getState().message).toBeNull();
     expect(replace).not.toHaveBeenCalled();
   });
+});
 
-  it.each(["AUTH_EXPIRED", "REISSUE_UNAVAILABLE", "SIGNED_OUT"])(
-    "%s는 기본 retry를 타지 않고 1회만 호출한다",
+describe("queryClient 기본 retry", () => {
+  const countCalls = async (error: Error) => {
+    const queryFn = vi.fn().mockRejectedValue(error);
+    await queryClient
+      .fetchQuery({
+        queryKey: [Math.random()],
+        queryFn,
+        retryDelay: 0,
+        meta: { skipGlobalError: true },
+      })
+      .catch(() => {});
+    return queryFn.mock.calls.length;
+  };
+
+  it.each(["NETWORK_ERROR", "INVALID_RESPONSE", "COMMON_500"])(
+    "일시 장애인 %s는 3번까지 다시 시도한다",
     async code => {
-      const queryFn = vi.fn().mockRejectedValue(new ApiError(code));
-
-      await queryClient.fetchQuery({ queryKey: [code], queryFn, retryDelay: 0 }).catch(() => {});
-
-      expect(queryFn).toHaveBeenCalledTimes(1);
+      expect(await countCalls(new ApiError(code))).toBe(4);
     },
   );
+
+  it("timeout처럼 ApiError가 아닌 에러도 3번까지 다시 시도한다", async () => {
+    expect(await countCalls(new TypeError("boom"))).toBe(4);
+  });
+
+  it.each([
+    "WISH_002",
+    "FUNDING_005",
+    "AUTH_002",
+    "AUTH_EXPIRED",
+    "REISSUE_UNAVAILABLE",
+    "SIGNED_OUT",
+  ])("다시 호출해도 결과가 같은 %s는 1회만 호출한다", async code => {
+    expect(await countCalls(new ApiError(code))).toBe(1);
+  });
 });
