@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { useWithdrawMutation } from "@/hooks/mutations/user/useWithdrawMutation";
@@ -143,31 +143,37 @@ describe("MyProfileContainer", () => {
     });
 
     it("이미지 업로드가 실패하면 미리보기를 내리고 이전 이미지로 되돌린다", async () => {
-      uploadProfileImage.mockImplementation((_file: File, options: { onError: () => void }) =>
-        setTimeout(options.onError),
-      );
+      let failUpload: () => void = () => {};
+      uploadProfileImage.mockImplementation((_file: File, options: { onError: () => void }) => {
+        failUpload = options.onError;
+      });
       const { container } = render(<MyProfileContainer />);
 
       await uploadPhoto(container);
       expect(await screen.findByAltText("프로필 이미지")).toHaveAttribute("src", "blob:mock-url");
 
-      await waitFor(() => expect(screen.queryByAltText("프로필 이미지")).not.toBeInTheDocument());
+      act(() => failUpload());
+
+      expect(screen.queryByAltText("프로필 이미지")).not.toBeInTheDocument();
     });
 
     it("프로필 저장이 실패하면 미리보기를 내리고 이전 이미지로 되돌린다", async () => {
       uploadProfileImage.mockImplementation(
         (_file: File, options: { onSuccess: (imageUrl: string) => void }) =>
-          setTimeout(() => options.onSuccess("https://example.com/uploaded.png")),
+          options.onSuccess("https://example.com/uploaded.png"),
       );
-      updateProfile.mockImplementation((_body: unknown, options: { onError: () => void }) =>
-        setTimeout(options.onError),
-      );
+      let failSave: () => void = () => {};
+      updateProfile.mockImplementation((_body: unknown, options: { onError: () => void }) => {
+        failSave = options.onError;
+      });
       const { container } = render(<MyProfileContainer />);
 
       await uploadPhoto(container);
       expect(await screen.findByAltText("프로필 이미지")).toHaveAttribute("src", "blob:mock-url");
 
-      await waitFor(() => expect(screen.queryByAltText("프로필 이미지")).not.toBeInTheDocument());
+      act(() => failSave());
+
+      expect(screen.queryByAltText("프로필 이미지")).not.toBeInTheDocument();
     });
   });
 
