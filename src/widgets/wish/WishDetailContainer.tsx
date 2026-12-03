@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { notFound, useParams, useRouter } from "next/navigation";
 
-import { showGlobalErrorDialog } from "@/lib/queryClient";
 import Dialog from "@/components/Dialog";
 import FundingLimitNotice from "@/components/FundingLimitNotice";
 import { useDeleteWishMutation } from "@/hooks/mutations/wish/useDeleteWishMutation";
@@ -16,8 +15,8 @@ import { useWishToast } from "@/hooks/useWishToast";
 import FundingOpenSheet from "@/widgets/funding/FundingOpenSheet";
 import ProductDetailView from "@/components/ProductDetailView";
 import ProductDetailViewSkeleton from "@/components/skeleton/ProductDetailViewSkeleton";
+import { ApiError } from "@/types/api";
 import { isValidUrl } from "@/utils/isValidUrl";
-import { resolveWishErrorAction } from "@/utils/wish/resolveWishErrorAction";
 import IconDelete from "@/assets/icons/icon-delete.svg?react";
 
 export default function WishDetailContainer() {
@@ -29,7 +28,6 @@ export default function WishDetailContainer() {
   const { mutate: deleteWish } = useDeleteWishMutation(wishId);
   // 삭제에 성공해도 다음 화면으로 바뀌기 전까지 잠가 둔다. 실패 때만 푼다
   const [isDeleting, setIsDeleting] = useState(false);
-  const errorAction = resolveWishErrorAction(error);
   const showAddedToast = useWishToast("added");
   const {
     data: homeFundings,
@@ -37,12 +35,7 @@ export default function WishDetailContainer() {
     isError: isFundingLimitError,
   } = useHomeFundingsQuery();
 
-  useEffect(() => {
-    if (errorAction === "unauthorized") router.replace("/");
-    else if (errorAction === "alert" && error) showGlobalErrorDialog(error);
-  }, [errorAction, error, router]);
-
-  if (errorAction === "notFound") notFound();
+  if (error instanceof ApiError && error.code === "WISH_002") notFound();
   if (isLoading) return <ProductDetailViewSkeleton />;
   if (!wish) {
     return (

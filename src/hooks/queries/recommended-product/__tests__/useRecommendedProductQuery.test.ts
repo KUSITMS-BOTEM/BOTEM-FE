@@ -4,7 +4,10 @@ import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-
 import { renderHook, waitFor } from "@testing-library/react";
 
 import { recommendedProductService } from "@/apis/recommended-product/recommendedProductService";
+import { ERROR_MESSAGES } from "@/constants/errorMessages";
 import { useRecommendedProductQuery } from "@/hooks/queries/recommended-product/useRecommendedProductQuery";
+import { getQueryClient } from "@/lib/queryClient";
+import { useErrorDialogStore } from "@/store/errorDialogStore";
 import { ApiError } from "@/types/api";
 import type { RecommendedProductResponse } from "@/types/recommended-product/recommendedProduct";
 
@@ -126,5 +129,36 @@ describe("useRecommendedProductQuery 마감 재조회", () => {
 
     await vi.advanceTimersByTimeAsync(12_000);
     expect(recommendedProductService.getRecommendedProduct).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("useRecommendedProductQuery 에러 안내", () => {
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(QueryClientProvider, { client: getQueryClient() }, children);
+
+  beforeEach(() => getQueryClient().clear());
+  afterEach(() => useErrorDialogStore.setState({ message: null, onClose: null }));
+
+  it("인증이 만료되면 전역 만료 안내를 띄우고 확인 뒤 이동하게 한다", async () => {
+    vi.mocked(recommendedProductService.getRecommendedProduct).mockRejectedValue(
+      new ApiError("AUTH_EXPIRED"),
+    );
+    const { result } = renderHook(() => useRecommendedProductQuery("1"), { wrapper });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(useErrorDialogStore.getState().message).toBe(ERROR_MESSAGES.AUTH_EXPIRED.message);
+    expect(useErrorDialogStore.getState().onClose).not.toBeNull();
+  });
+
+  it("없는 항목(PRODUCT_001)은 화면이 404로 처리하므로 전역 안내를 띄우지 않는다", async () => {
+    vi.mocked(recommendedProductService.getRecommendedProduct).mockRejectedValue(
+      new ApiError("PRODUCT_001"),
+    );
+    const { result } = renderHook(() => useRecommendedProductQuery("1"), { wrapper });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(useErrorDialogStore.getState().message).toBeNull();
   });
 });

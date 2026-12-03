@@ -14,7 +14,6 @@ export const useRecommendedProductQuery = (productId: string) =>
     queryFn: () => recommendedProductService.getRecommendedProduct(productId),
     // 목록과 같은 이유로 펀딩 상태가 시간 경과로 바뀌어 짧게만 믿는다
     ...QUERY_CACHE.DYNAMIC,
-    meta: { skipGlobalError: true },
     // 마감 뒤에도 fundingId·deadline은 남으므로 진행 중일 때만 마감 시각에 다시 받는다
     refetchInterval: query => {
       const product = query.state.data;

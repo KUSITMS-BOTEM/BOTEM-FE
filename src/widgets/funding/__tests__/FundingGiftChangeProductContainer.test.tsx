@@ -1,16 +1,18 @@
 import { render, screen } from "@testing-library/react";
 
 import { useRecommendedProductQuery } from "@/hooks/queries/recommended-product/useRecommendedProductQuery";
+import { ApiError } from "@/types/api";
 import type { RecommendedProductResponse } from "@/types/recommended-product/recommendedProduct";
 import FundingGiftChangeProductContainer from "@/widgets/funding/FundingGiftChangeProductContainer";
 
 vi.mock("@/hooks/queries/recommended-product/useRecommendedProductQuery", () => ({
   useRecommendedProductQuery: vi.fn(),
 }));
+const notFound = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), back: vi.fn() }),
   useParams: () => ({ productId: "3" }),
-  notFound: vi.fn(),
+  notFound: () => notFound(),
 }));
 
 const mockProduct: RecommendedProductResponse = {
@@ -68,5 +70,12 @@ describe("FundingGiftChangeProductContainer", () => {
     render(<FundingGiftChangeProductContainer />);
 
     expect(screen.getByText("상품 정보를 불러오지 못했어요")).toBeInTheDocument();
+  });
+
+  it("PRODUCT_001 에러면 notFound를 호출한다", () => {
+    mockProductQuery({ error: new ApiError("PRODUCT_001", "상품 없음") as never });
+    render(<FundingGiftChangeProductContainer />);
+
+    expect(notFound).toHaveBeenCalled();
   });
 });

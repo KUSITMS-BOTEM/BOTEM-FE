@@ -4,7 +4,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 
 import { wishService } from "@/apis/wish/wishService";
+import { ERROR_MESSAGES } from "@/constants/errorMessages";
 import { useWishQuery } from "@/hooks/queries/wish/useWishQuery";
+import { getQueryClient } from "@/lib/queryClient";
+import { useErrorDialogStore } from "@/store/errorDialogStore";
+import { ApiError } from "@/types/api";
 import type { WishResponse } from "@/types/wish/wish";
 
 vi.mock("@/apis/wish/wishService", () => ({
@@ -59,5 +63,32 @@ describe("useWishQuery", () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
 
     expect(result.current.error).toBe(error);
+  });
+});
+
+describe("useWishQuery 에러 안내", () => {
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(QueryClientProvider, { client: getQueryClient() }, children);
+
+  beforeEach(() => getQueryClient().clear());
+  afterEach(() => useErrorDialogStore.setState({ message: null, onClose: null }));
+
+  it("인증이 만료되면 전역 만료 안내를 띄우고 확인 뒤 이동하게 한다", async () => {
+    vi.mocked(wishService.getWish).mockRejectedValue(new ApiError("AUTH_EXPIRED"));
+    const { result } = renderHook(() => useWishQuery("1"), { wrapper });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(useErrorDialogStore.getState().message).toBe(ERROR_MESSAGES.AUTH_EXPIRED.message);
+    expect(useErrorDialogStore.getState().onClose).not.toBeNull();
+  });
+
+  it("없는 항목(WISH_002)은 화면이 404로 처리하므로 전역 안내를 띄우지 않는다", async () => {
+    vi.mocked(wishService.getWish).mockRejectedValue(new ApiError("WISH_002"));
+    const { result } = renderHook(() => useWishQuery("1"), { wrapper });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(useErrorDialogStore.getState().message).toBeNull();
   });
 });

@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { notFound, useParams, useRouter } from "next/navigation";
 
-import { showGlobalErrorDialog } from "@/lib/queryClient";
 import { useAddWishMutation } from "@/hooks/mutations/wish/useAddWishMutation";
 import { useWishToast } from "@/hooks/useWishToast";
 import { useRecommendedProductQuery } from "@/hooks/queries/recommended-product/useRecommendedProductQuery";
@@ -12,15 +11,14 @@ import ProductDetailFallback from "@/components/ProductDetailFallback";
 import ProductDetailView from "@/components/ProductDetailView";
 import ProductDetailViewSkeleton from "@/components/skeleton/ProductDetailViewSkeleton";
 import ToastMessage from "@/components/ToastMessage";
+import { ApiError } from "@/types/api";
 import { isValidUrl } from "@/utils/isValidUrl";
-import { resolveRecommendedProductErrorAction } from "@/utils/recommended-product/resolveRecommendedProductErrorAction";
 
 export default function RecommendedProductDetailContainer() {
   const router = useRouter();
   const { productId } = useParams<{ productId: string }>();
   const { data: product, error, isLoading, refetch } = useRecommendedProductQuery(productId);
   const { mutate: addWish, isPending: isAddWishPending } = useAddWishMutation();
-  const errorAction = resolveRecommendedProductErrorAction(error);
   // 담기에 성공해도 다음 화면으로 바뀌기 전까지 잠가 둔다. 실패 때만 푼다
   const [isAdding, setIsAdding] = useState(false);
 
@@ -30,11 +28,6 @@ export default function RecommendedProductDetailContainer() {
   };
 
   const showDeletedToast = useWishToast("deleted");
-
-  useEffect(() => {
-    if (errorAction === "unauthorized") router.replace("/");
-    else if (errorAction === "alert" && error) showGlobalErrorDialog(error);
-  }, [errorAction, error, router]);
 
   // 삭제 직후 상세 캐시가 없으면 로딩 중에도 토스트 타이머가 흘러가므로, 로딩 분기에서도 같은 토스트를 그린다
   const deletedToast = (
@@ -46,7 +39,7 @@ export default function RecommendedProductDetailContainer() {
     />
   );
 
-  if (errorAction === "notFound") notFound();
+  if (error instanceof ApiError && error.code === "PRODUCT_001") notFound();
   if (isLoading) {
     return (
       <>
