@@ -9,14 +9,12 @@ import ProfileOrange from "@/assets/icons/multicolor/profile-orange.svg?react";
 type SurpriseGiftCoupangGuideProps = {
   productImageUrl: string;
   productName: string;
-  sellerName: string | null;
 };
 
-// 쿠팡 상품 화면을 본뜬 안내 그림. 사진 아래 선물 버튼 위치를 알려 주는 용도라 상품 사진·판매처만 실제 값이다
+// 쿠팡 상품 화면을 본뜬 안내 그림. 사진 아래 선물 버튼 위치를 알려 주는 용도라 상품 사진만 실제 값이고 판매처는 고정 문구다
 export default function SurpriseGiftCoupangGuide({
   productImageUrl,
   productName,
-  sellerName,
 }: SurpriseGiftCoupangGuideProps) {
   return (
     <figure className="flex h-78 w-[295px] flex-col items-center justify-between">
@@ -38,12 +36,10 @@ export default function SurpriseGiftCoupangGuide({
           <div className="from-semantic-fill-default absolute -top-[9px] left-0 h-[35px] w-full -scale-y-100 bg-linear-to-b to-transparent" />
           <div className="relative flex items-center gap-1.5">
             <ProfileOrange className="size-9 shrink-0" />
-            {sellerName && (
-              <div className="text-base-gray-700 flex flex-col leading-[1.252] tracking-(--letter-spacing-default)">
-                <span className="text-[13px] font-semibold">{sellerName}</span>
-                <span className="text-[10px]">브랜드샵</span>
-              </div>
-            )}
+            <div className="text-base-gray-700 flex flex-col leading-[1.252] tracking-(--letter-spacing-default)">
+              <span className="text-[13px] font-semibold">BOTEM</span>
+              <span className="text-[10px]">브랜드샵</span>
+            </div>
           </div>
           <div className="relative flex items-center gap-1">
             <CoupangRating />

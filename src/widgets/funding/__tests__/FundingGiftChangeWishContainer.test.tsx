@@ -168,6 +168,34 @@ describe("FundingGiftChangeWishContainer", () => {
     expect(screen.getByRole("button", { name: /쿠팡에서 선물 사러 가기/ })).toBeDisabled();
   });
 
+  it.each([
+    ["성공", () => Promise.resolve({ productUrl: "https://www.coupang.com/vp/products/1" })],
+    ["실패", () => Promise.reject(new Error("선물 선택 실패"))],
+  ])(
+    "구매를 연달아 눌러도 탭과 요청은 한 번이고, 끝나면(%s) 다시 누를 수 있다",
+    async (_, settle) => {
+      mockQueries({ isSuccess: true });
+      const tab = { opener: {}, location: { href: "" }, close: vi.fn() } as unknown as Window;
+      const open = vi.spyOn(window, "open").mockImplementation(() => tab);
+      let finish = () => {};
+      chooseGiftMutate.mockImplementation(
+        () => new Promise((resolve, reject) => (finish = () => settle().then(resolve, reject))),
+      );
+      render(<FundingGiftChangeWishContainer />);
+      const button = screen.getByRole("button", { name: /쿠팡에서 선물 사러 가기/ });
+
+      await userEvent.dblClick(button);
+
+      expect(open).toHaveBeenCalledTimes(1);
+      expect(chooseGiftMutate).toHaveBeenCalledTimes(1);
+      expect(button).toBeDisabled();
+
+      finish();
+      await waitFor(() => expect(button).toBeEnabled());
+      open.mockRestore();
+    },
+  );
+
   it("이미 이 펀딩의 선물인 위시로 들어오면 바로 구매 버튼을 보여준다", () => {
     mockQueries({ wish: { ...mockWish, status: "FUNDING", fundingId: 7 } });
     render(<FundingGiftChangeWishContainer />);

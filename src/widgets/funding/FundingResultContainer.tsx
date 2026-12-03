@@ -47,6 +47,8 @@ export default function FundingResultContainer({ fundingId }: FundingResultConta
   const resultQuery = useFundingResultQuery(Number(fundingId));
   const managementQuery = useFundingManagementQuery(Number(fundingId));
   const chooseGiftMutation = useChooseGiftMutation(Number(fundingId));
+  // isPending은 다음 렌더에야 반영돼 연타를 못 막으므로 클릭 즉시 잠근다. 새 탭으로 사고 돌아와 다시 누를 수 있게 요청이 끝나면 푼다
+  const [isBuying, setIsBuying] = useState(false);
 
   if (resultQuery.isLoading || managementQuery.isLoading) {
     return (
@@ -75,6 +77,7 @@ export default function FundingResultContainer({ fundingId }: FundingResultConta
   // 쿠팡으로 가는 순간 선물을 정해야 선물 인증 대기로 바뀐다.
   // mutate 호출별 콜백은 응답 전에 화면을 떠나면 실행되지 않아, 열어 둔 탭이 빈 채로 남지 않게 mutateAsync로 처리한다
   const handleBuy = async () => {
+    setIsBuying(true);
     const tab = openPendingTab();
     try {
       const data = await chooseGiftMutation.mutateAsync();
@@ -82,6 +85,7 @@ export default function FundingResultContainer({ fundingId }: FundingResultConta
     } catch {
       tab.close();
     }
+    setIsBuying(false);
   };
   // 선물 확인을 떠나면 다른 선물 고르기에서 기억해 둔 기존 선물도 더는 필요 없다
   const handleClose = () => {
@@ -96,7 +100,7 @@ export default function FundingResultContainer({ fundingId }: FundingResultConta
         reduceMotion={reduceMotion}
         onClose={handleClose}
         onBuy={handleBuy}
-        buyPending={chooseGiftMutation.isPending}
+        buyPending={isBuying || chooseGiftMutation.isPending}
         onChangeGift={() => router.push(`/funding/${fundingId}/change-gift`)}
         onExtend={() => setExtendOpen(true)}
       />
