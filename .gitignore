@@ -45,6 +45,7 @@ yarn-error.log*
 
 # 세션 인계 문서는 로컬 전용
 HANDOFF.md
+HANDOFF[0-9]*.md
 
 # vercel
 .vercel
@@ -57,9 +58,13 @@ next-env.d.ts
 node_modules/
 /test-results/
 /playwright-report/
+/e2e-results.json
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
 
 *storybook.log
 storybook-static
+
+# lighthouse ci 로컬 측정 결과
+.lighthouseci
