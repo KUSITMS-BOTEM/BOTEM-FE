@@ -75,10 +75,10 @@ describe("saveNodeAsImage", () => {
       downloadName = this.download;
     });
 
-    await saveNodeAsImage(node, FILENAME);
+    await saveNodeAsImage(node, "a\nb c.png");
 
     expect(clickSpy).toHaveBeenCalledTimes(1);
-    expect(downloadName).toBe(FILENAME);
+    expect(downloadName).toBe("a-b-c.png");
   });
 
   it("마우스 기기(PC)면 공유창을 쓸 수 있어도 공유하지 않고 바로 PNG를 내려받는다", async () => {
