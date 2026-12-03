@@ -22,7 +22,6 @@ type SizeStyle = {
   iconSize: AssetSize;
 };
 
-// Figma 소스에서 Large+Default+Disabled 조합만 아이콘 28px로 측정됐으나 나머지 Large 조합은 전부 20px라 이상치로 보고 20px로 통일
 const SIZE_STYLE: Record<IconButtonSize, SizeStyle> = {
   small: { container: "size-6", iconSize: "xsmall" },
   medium: { container: "size-7", iconSize: "small" },
@@ -30,7 +29,6 @@ const SIZE_STYLE: Record<IconButtonSize, SizeStyle> = {
   xlarge: { container: "size-10", iconSize: "medium" },
 };
 
-// Touch Area: Figma 기준 높이 40px 고정, 좌우 확장폭만 variant별로 다름
 const VARIANT_STYLE: Record<IconButtonVariant, { background: string; touchArea: string }> = {
   ghost: {
     background: "",

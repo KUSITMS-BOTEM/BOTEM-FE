@@ -8,7 +8,6 @@ export const userMeQueryKey = ["users", "me"] as const;
 
 export const myProfileQueryKey = [...userMeQueryKey, "profile"] as const;
 
-// enabled=false는 비회원 화면처럼 로그인 여부가 불확실한 곳에서 401 요청을 막을 때 쓴다
 export const useMyProfileQuery = (enabled = true) =>
   useQuery({
     enabled,

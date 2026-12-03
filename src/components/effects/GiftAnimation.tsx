@@ -313,7 +313,6 @@ export type GiftAnimationVariant = "wiggle" | "open";
 
 type GiftAnimationProps = {
   variant: GiftAnimationVariant;
-  /** false면 애니메이션 없이 정지 상태로 그린다 */
   playing?: boolean;
   className?: string;
 };
