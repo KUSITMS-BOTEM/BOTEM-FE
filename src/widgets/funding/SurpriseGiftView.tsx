@@ -20,7 +20,6 @@ type SurpriseGiftViewProps = {
     | "revealAt"
     | "productImageUrl"
     | "productName"
-    | "productSellerName"
   >;
   onClose: () => void;
   onBuy: () => void;
@@ -68,7 +67,6 @@ export default function SurpriseGiftView({
             <SurpriseGiftCoupangGuide
               productImageUrl={preparation.productImageUrl}
               productName={preparation.productName}
-              sellerName={preparation.productSellerName}
             />
           </div>
         ) : (

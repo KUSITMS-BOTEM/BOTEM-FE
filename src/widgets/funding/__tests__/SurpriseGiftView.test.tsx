@@ -20,7 +20,6 @@ const basePreparation = {
   revealAt: "2026-10-13T00:00:00" as string | null,
   productImageUrl: "https://example.com/gift.png",
   productName: "무선 헤드폰",
-  productSellerName: "보탬샵" as string | null,
 };
 
 const renderView = (
