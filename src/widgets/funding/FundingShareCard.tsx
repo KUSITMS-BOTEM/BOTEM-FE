@@ -41,7 +41,6 @@ const SIZE_STYLE: Record<
     title: string;
     progress: string;
     imageArea: string;
-    shadow: string;
     image: string;
     imageSizes: string;
     info: string;
@@ -54,7 +53,6 @@ const SIZE_STYLE: Record<
     title: "[font:var(--semantic-title-medium)]",
     progress: "[font:var(--semantic-label-x-small)]",
     imageArea: "py-3",
-    shadow: "top-[124px] h-[78px] inset-x-[16.83%] blur-[14px]",
     image: "h-[178px] w-[208px] rounded-2xl",
     imageSizes: "208px",
     info: "gap-1",
@@ -66,7 +64,6 @@ const SIZE_STYLE: Record<
     title: "[font:var(--semantic-display-large)]",
     progress: "[font:var(--semantic-title-x-small)]",
     imageArea: "py-4",
-    shadow: "top-[170.8px] h-[104.197px] inset-x-[16.95%] blur-[18.484px]",
     image: "h-[239px] w-[280px] rounded-3xl",
     imageSizes: "280px",
     info: "h-[73px] justify-between",
@@ -125,22 +122,7 @@ export default function FundingShareCard({
           <p className={cn("text-semantic-text-brand", style.progress)}>{progressText}</p>
         )}
       </div>
-      <div className={cn("relative flex w-full flex-col items-center", style.imageArea)}>
-        {productImageUrl && (
-          // 그림자는 상품 이미지를 흐리게 겹친 것이라 같은 이미지를 쓴다
-          <div
-            aria-hidden
-            className={cn("absolute overflow-clip rounded-full opacity-40", style.shadow)}>
-            <Image
-              src={productImageUrl}
-              alt=""
-              fill
-              sizes={style.imageSizes}
-              unoptimized
-              className="object-cover"
-            />
-          </div>
-        )}
+      <div className={cn("flex w-full flex-col items-center", style.imageArea)}>
         <div className={cn("bg-base-gray-200 relative shrink-0 overflow-clip", style.image)}>
           {productImageUrl && (
             // 상품 이미지 도메인이 제각각이라 next/image 최적화(remotePatterns)를 쓰지 않는다. 프로젝트 공통 관례
