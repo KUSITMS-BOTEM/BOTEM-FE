@@ -1,12 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 
 import IconLeft from "@/assets/icons/icon-left.svg?react";
 import Header from "@/components/Header";
 import { useFundingResultQuery } from "@/hooks/queries/funding/useFundingResultQuery";
 import { useFundingManagementQuery } from "@/hooks/queries/funding/useFundingManagementQuery";
+import { useHasPassed } from "@/hooks/useHasPassed";
 import FundingDetailView from "@/widgets/funding/FundingDetailView";
 import FundingDetailViewSkeleton from "@/widgets/funding/skeleton/FundingDetailViewSkeleton";
 import HomeLoadError from "@/widgets/home/HomeLoadError";
@@ -32,12 +32,9 @@ export default function FundingDetailContainer({
   const resultQuery = useFundingResultQuery(Number(fundingId), variant === "owner" && isClosed, [
     "FUNDING_005",
   ]);
-  // 서프라이즈 롤링페이퍼는 선물 준비를 마치고 공개 시각이 지난 뒤에야 서버가 내려준다. 시각은 진입 시점 기준으로 한 번만 잰다
-  const [enteredAt] = useState(Date.now);
-  const surprise = ownerQuery.data;
-  const surpriseRollingPaperOpened = Boolean(
-    surprise?.giftPreparedAt && surprise.revealAt && Date.parse(surprise.revealAt) <= enteredAt,
-  );
+  // 서프라이즈 롤링페이퍼는 선물 준비를 마치고 공개 시각이 지난 뒤에야 서버가 내려준다
+  const revealed = useHasPassed(ownerQuery.data?.revealAt);
+  const surpriseRollingPaperOpened = Boolean(ownerQuery.data?.giftPreparedAt) && revealed;
 
   // 공유 링크를 새 탭으로 열면 되돌아갈 히스토리가 없다. 이때만 프로필(없으면 홈)로 보내되, push하면 이 화면이 히스토리에 남아 프로필에서 뒤로 갈 때 다시 돌아오므로 replace한다
   const handleBack = () => {
