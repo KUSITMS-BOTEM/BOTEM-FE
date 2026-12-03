@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useReducedMotion } from "framer-motion";
 
@@ -31,18 +31,22 @@ vi.mock("@/widgets/funding/SurpriseResultView", () => ({
     reduceMotion,
     onClose,
     onBuy,
+    buyPending,
     onChangeGift,
   }: {
     surprise: { productName: string };
     reduceMotion: boolean;
     onClose: () => void;
     onBuy: () => void;
+    buyPending: boolean;
     onChangeGift: () => void;
   }) => (
     <div data-testid="result-view" data-reduce={String(reduceMotion)}>
       {surprise.productName}
       <button onClick={onClose}>홈으로 가기</button>
-      <button onClick={onBuy}>차액으로 구매</button>
+      <button onClick={onBuy} disabled={buyPending}>
+        차액으로 구매
+      </button>
       <button onClick={onChangeGift}>다른 선물 고르기</button>
     </div>
   ),
@@ -171,6 +175,33 @@ describe("SurpriseResultContainer", () => {
     expect(tab.close).toHaveBeenCalled();
     expect(tab.location.href).toBe("");
   });
+
+  it.each([
+    ["성공", () => Promise.resolve({ productUrl: "https://www.coupang.com/vp/products/1" })],
+    ["실패", () => Promise.reject(new Error("선물 선택 실패"))],
+  ])(
+    "구매를 연달아 눌러도 탭과 요청은 한 번이고, 끝나면(%s) 다시 누를 수 있다",
+    async (_, settle) => {
+      mockQuery({ data: { productName: "무선 헤드폰" }, isSuccess: true });
+      const open = vi.spyOn(window, "open").mockImplementation(() => makeTab());
+      let finish = () => {};
+      chooseGift.mockImplementation(
+        () => new Promise((resolve, reject) => (finish = () => settle().then(resolve, reject))),
+      );
+      render(<SurpriseResultContainer fundingId="9" />);
+      const button = screen.getByRole("button", { name: /차액으로 구매/ });
+
+      await userEvent.dblClick(button);
+
+      expect(open).toHaveBeenCalledTimes(1);
+      expect(chooseGift).toHaveBeenCalledTimes(1);
+      expect(button).toBeDisabled();
+
+      finish();
+      await waitFor(() => expect(button).toBeEnabled());
+      open.mockRestore();
+    },
+  );
 
   it("다른 선물 고르기를 누르면 서프라이즈 선물 변경 화면으로 이동한다", async () => {
     mockQuery({ data: { productName: "무선 헤드폰" }, isSuccess: true });

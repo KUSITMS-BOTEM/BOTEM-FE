@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { useChooseGiftMutation } from "@/hooks/mutations/funding/useChooseGiftMutation";
@@ -340,6 +340,36 @@ describe("FundingResultContainer", () => {
       expect(tab.location.href).toBe("");
       open.mockRestore();
     });
+
+    it.each([
+      ["성공", () => Promise.resolve({ productUrl: "https://www.coupang.com/vp/products/1" })],
+      ["실패", () => Promise.reject(new Error("선물 선택 실패"))],
+    ])(
+      "구매를 연달아 눌러도 탭과 요청은 한 번이고, 끝나면(%s) 다시 누를 수 있다",
+      async (_, settle) => {
+        mockQueries({
+          result: { data: makeResult(50, 200000) },
+          management: { data: makeManagement() },
+        });
+        const open = vi.spyOn(window, "open").mockImplementation(() => makeTab());
+        let finish = () => {};
+        chooseGiftMutate.mockImplementation(
+          () => new Promise((resolve, reject) => (finish = () => settle().then(resolve, reject))),
+        );
+        render(<FundingResultContainer fundingId="7" />);
+        const button = screen.getByRole("button", { name: /차액으로 구매/ });
+
+        await userEvent.dblClick(button);
+
+        expect(open).toHaveBeenCalledTimes(1);
+        expect(chooseGiftMutate).toHaveBeenCalledTimes(1);
+        expect(button).toBeDisabled();
+
+        finish();
+        await waitFor(() => expect(button).toBeEnabled());
+        open.mockRestore();
+      },
+    );
 
     it("선물 선택 저장에 실패하면 열어 둔 탭을 닫는다", async () => {
       mockQueries({

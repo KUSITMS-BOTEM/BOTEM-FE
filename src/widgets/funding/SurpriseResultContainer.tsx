@@ -2,6 +2,7 @@
 
 import { useReducedMotion } from "framer-motion";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 import ErrorView from "@/components/ErrorView";
 import { useChooseGiftMutation } from "@/hooks/mutations/funding/useChooseGiftMutation";
@@ -25,6 +26,8 @@ export default function SurpriseResultContainer({ fundingId }: SurpriseResultCon
   const reduceMotion = useReducedMotion() ?? false;
   const { data, error, isError, isSuccess, refetch } = useSurpriseRevealQuery(Number(fundingId));
   const chooseGiftMutation = useChooseGiftMutation(Number(fundingId));
+  // isPending은 다음 렌더에야 반영돼 연타를 못 막으므로 클릭 즉시 잠근다. 새 탭으로 사고 돌아와 다시 누를 수 있게 요청이 끝나면 푼다
+  const [isBuying, setIsBuying] = useState(false);
   // 선물 확인을 떠나면 다른 선물 고르기에서 기억해 둔 기존 선물도 더는 필요 없다
   const goHome = () => {
     useGiftChangeStore.getState().clear();
@@ -33,6 +36,7 @@ export default function SurpriseResultContainer({ fundingId }: SurpriseResultCon
   // 쿠팡으로 가는 순간 선물을 정해야 선물 인증 대기로 바뀐다.
   // 응답 전에 화면을 떠나도 열어 둔 탭이 빈 채로 남지 않게 mutateAsync로 처리한다
   const handleBuy = async () => {
+    setIsBuying(true);
     const tab = openPendingTab();
     try {
       const choice = await chooseGiftMutation.mutateAsync();
@@ -40,6 +44,7 @@ export default function SurpriseResultContainer({ fundingId }: SurpriseResultCon
     } catch {
       tab.close();
     }
+    setIsBuying(false);
   };
 
   if (data)
@@ -49,7 +54,7 @@ export default function SurpriseResultContainer({ fundingId }: SurpriseResultCon
         reduceMotion={reduceMotion}
         onClose={goHome}
         onBuy={handleBuy}
-        buyPending={chooseGiftMutation.isPending}
+        buyPending={isBuying || chooseGiftMutation.isPending}
         onChangeGift={() => router.push(`/surprised/${fundingId}/change-gift`)}
       />
     );
