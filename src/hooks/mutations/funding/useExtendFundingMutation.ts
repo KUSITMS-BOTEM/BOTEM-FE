@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { fundingService } from "@/apis/funding/fundingService";
 import { homeQueryKey } from "@/hooks/queries/home/useHomeFundingsQuery";
+import { closedFundingsQueryKey } from "@/hooks/queries/funding/useClosedFundingsQuery";
 import { fundingManagementQueryKey } from "@/hooks/queries/funding/useFundingManagementQuery";
 import { recommendedProductsQueryKey } from "@/hooks/queries/recommended-product/useRecommendedProductsQuery";
 
@@ -14,6 +15,8 @@ export const useExtendFundingMutation = (fundingId: number) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: fundingManagementQueryKey(fundingId) });
       queryClient.invalidateQueries({ queryKey: homeQueryKey });
+      // 연장하면 다시 진행 중이 돼 마감된 펀딩 목록에서 빠진다
+      queryClient.invalidateQueries({ queryKey: closedFundingsQueryKey });
       queryClient.invalidateQueries({ queryKey: recommendedProductsQueryKey });
     },
   });
