@@ -1,4 +1,4 @@
-import type { FunctionComponent, SVGProps } from "react";
+import type { Sticker } from "@/types/contribution/letter";
 
 import StickerCake from "@/assets/icons/multicolor/sticker-cake.svg?react";
 import StickerCrown from "@/assets/icons/multicolor/sticker-crown.svg?react";
@@ -9,12 +9,6 @@ import StickerPartyPopper from "@/assets/icons/multicolor/sticker-party-popper.s
 import StickerSmile from "@/assets/icons/multicolor/sticker-smile.svg?react";
 import StickerSparkles from "@/assets/icons/multicolor/sticker-sparkles.svg?react";
 import StickerThumbsUp from "@/assets/icons/multicolor/sticker-thumbs-up.svg?react";
-
-export type Sticker = {
-  id: string;
-  label: string;
-  Icon: FunctionComponent<SVGProps<SVGSVGElement>>;
-};
 
 export const STICKERS: Sticker[] = [
   { id: "heart", label: "하트", Icon: StickerHeart },

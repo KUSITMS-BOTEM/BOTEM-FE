@@ -15,6 +15,7 @@ import type { LetterPaperStyle } from "@/constants/letterPaperStyle";
 import { useVoiceRecorder } from "@/hooks/useVoiceRecorder";
 import { useToast } from "@/hooks/useToast";
 import { openInKakaoExternalBrowser } from "@/lib/openInKakaoExternalBrowser";
+import type { LetterVoice, LetterWriteValues, Sticker } from "@/types/contribution/letter";
 import { cn } from "@/utils/cn";
 import { getMicBlockedInApp, type MicBlockedApp } from "@/utils/getMicBlockedInApp";
 import { withVocativeParticle } from "@/utils/withSubjectParticle";
@@ -26,7 +27,7 @@ import LetterWriteBody from "@/widgets/letter-paper/LetterWriteBody";
 import PaletteArea from "@/widgets/letter-paper/PaletteArea";
 import SenderNameInput from "@/widgets/letter-paper/SenderNameInput";
 import StickerSheet from "@/widgets/letter-paper/StickerSheet";
-import { STICKERS, type Sticker } from "@/widgets/letter-paper/stickers";
+import { STICKERS } from "@/widgets/letter-paper/stickers";
 import IconReset from "@/assets/icons/icon-reset.svg?react";
 
 // 시트가 이미 떠 있는 상태에서 빈 화면 → Title이 떴다 사라짐 → 입력 영역 순서로 나타난다 (FundingInfoStep 모션 기준)
@@ -58,28 +59,7 @@ const TITLE_INTRO_FALLBACK_MS = (TITLE_INTRO_TRANSITION.delay + TITLE_INTRO_SECO
 const CTA_CLEARANCE_CLASS = "pb-[calc(6rem+env(safe-area-inset-bottom))]";
 const TEXT_ENTRY_SELECTOR = "input, [contenteditable]";
 
-export type LetterVoice = {
-  blob: Blob;
-  transcript: string;
-  durationSeconds: number;
-};
-
 type ActiveTool = null | "menu" | "record" | "sticker" | "paper" | "photo";
-
-export type LetterWriteValues = {
-  text: string;
-  // 비로그인일 때만 입력받는다
-  name: string;
-  color: Color;
-  paperStyle: LetterPaperStyle;
-  // 녹음을 완료했을 때만 있다
-  voice?: LetterVoice;
-  // 스티커를 붙였을 때만 있다
-  largeSticker?: Sticker;
-  smallSticker?: Sticker;
-  // 사진을 추가했을 때만 있다
-  photo?: File;
-};
 
 type LetterWriteSheetProps = {
   open: boolean;

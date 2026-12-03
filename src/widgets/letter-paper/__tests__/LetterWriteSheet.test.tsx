@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { MotionGlobalConfig } from "framer-motion";
 
-import LetterWriteSheet, { type LetterWriteValues } from "@/widgets/letter-paper/LetterWriteSheet";
+import type { LetterWriteValues } from "@/types/contribution/letter";
+import LetterWriteSheet from "@/widgets/letter-paper/LetterWriteSheet";
 
 const sheet = (props: Partial<React.ComponentProps<typeof LetterWriteSheet>> = {}) => (
   <LetterWriteSheet open onClose={vi.fn()} recipientName="지유" isLoggedIn {...props} />

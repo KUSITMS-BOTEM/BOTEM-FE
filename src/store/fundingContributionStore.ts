@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-import type { LetterWriteValues } from "@/widgets/letter-paper/LetterWriteSheet";
+import type { LetterWriteValues } from "@/types/contribution/letter";
 
 // 보태기 플로우(금액 → 편지 → 비밀번호)의 입력값. 비밀번호·음성이 담기므로 persist하지 않아 새로고침·브라우저 종료 시 사라진다
 type FundingContributionState = {

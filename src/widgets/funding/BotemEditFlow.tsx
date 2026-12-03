@@ -12,7 +12,8 @@ import type {
 import { toLetterValues } from "@/utils/contribution/toLetterValues";
 import { toMessageContributionRequest } from "@/utils/contribution/toMessageContributionRequest";
 import BotemEditSheet from "@/widgets/funding/BotemEditSheet";
-import LetterWriteSheet, { type LetterWriteValues } from "@/widgets/letter-paper/LetterWriteSheet";
+import type { LetterWriteValues } from "@/types/contribution/letter";
+import LetterWriteSheet from "@/widgets/letter-paper/LetterWriteSheet";
 
 // 내 보탬 수정 플로우: 이름·비밀번호 확인 시트 → 편지 수정 시트 → 수정 완료 안내 Dialog를 순서대로 연결한다
 type BotemEditFlowProps = {

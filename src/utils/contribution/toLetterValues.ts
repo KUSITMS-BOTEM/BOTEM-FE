@@ -1,7 +1,7 @@
 import type { Color } from "@/constants/color";
 import type { LetterPaperStyle } from "@/constants/letterPaperStyle";
 import { PAPER_STYLE_CODE, toCode } from "@/utils/contribution/toMessageContributionRequest";
-import type { LetterWriteValues } from "@/widgets/letter-paper/LetterWriteSheet";
+import type { LetterWriteValues } from "@/types/contribution/letter";
 import { STICKERS } from "@/widgets/letter-paper/stickers";
 
 const COLORS: Color[] = ["orange", "pink", "lime", "blue"];
