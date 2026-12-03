@@ -23,6 +23,13 @@ describe("ProfileBox", () => {
     expect(screen.getByText("+3")).toBeInTheDocument();
   });
 
+  it("extraCount가 음수여도 profiles가 있으면 아바타를 렌더하고 인원은 profiles만 센다", () => {
+    const { container } = render(<ProfileBox profiles={[{ color: "orange" }]} extraCount={-1} />);
+
+    expect(container.querySelectorAll("svg")).toHaveLength(1);
+    expect(screen.getByText("참여자 1명")).toBeInTheDocument();
+  });
+
   it("extraCount를 전달하지 않으면 '+N'을 숨긴다", () => {
     render(<ProfileBox profiles={[{ color: "orange" }]} />);
 

@@ -111,7 +111,7 @@ export default function FundingCard({
           />
         </div>
         {/* open(참여자 0명)은 Figma상 프로필·배지 없이 만료 안내만 보인다 */}
-        {type !== "open" && (participants.length > 0 || extraParticipantCount > 0) && (
+        {type !== "open" && (
           <ProfileBox
             profiles={participants}
             extraCount={extraParticipantCount}

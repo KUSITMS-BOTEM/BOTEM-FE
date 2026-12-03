@@ -223,6 +223,8 @@ export default function FundingDetailView({
   const memberName = profile?.name ?? undefined;
   // 받은 입금을 확인해야 하는 쪽(서프라이즈 개설자·펀딩 주인)
   const confirmsDeposits = isSurprise || isOwner;
+  const hasParticipants = profiles.length + funding.extraParticipantCount > 0;
+  const showParticipantTooltip = confirmsDeposits ? unconfirmedCount > 0 : funding.canParticipate;
   // 회원이 '내 보탬 확인'으로 로그인해 돌아오면 팝업을 바로 연다. 보태러가기로 돌아오면 자동으로 열지 않는다
   const [isPopupOpen, setIsPopupOpen] = useState(memberIntent === "myBotem");
   // 시트를 자동으로 여는 신호는 한 번만 쓴다. 쿼리가 남으면 새로고침 때마다 시트가 다시 열린다 (보태러가기 쿼리는 새로고침해도 모드가 유지되도록 둔다)
@@ -335,33 +337,35 @@ export default function FundingDetailView({
               className="pointer-events-none absolute inset-x-0 top-full z-20 w-full max-w-none"
             />
           </div>
-          {!isGuest && (!showRollingPaperCta || unconfirmedCount > 0) && (
-            <button
-              type="button"
-              onClick={() => setIsPopupOpen(true)}
-              className="flex cursor-pointer items-center gap-2 self-end">
-              {/* 입금 확인 주체(개설자)는 확인 대기 안내, 그 외 참여자는 마감 상태별 참여 안내 */}
-              {confirmsDeposits
-                ? unconfirmedCount > 0 && (
-                    <Tooltip tone="dark">{`확인 대기 ${unconfirmedCount}건이 있어요`}</Tooltip>
-                  )
-                : funding.canParticipate && (
-                    <Tooltip>
-                      {closedLabel === "기간 마감"
-                        ? "축하 메시지만 보낼 수 있어요!"
-                        : isClosed
-                          ? "마감일까지 메시지로 보탤까요?"
-                          : `나도 ${funding.hostName}님께 보태볼까요?`}
-                    </Tooltip>
-                  )}
-              <ProfileBox
-                profiles={profiles}
-                extraCount={funding.extraParticipantCount}
-                notification={confirmsDeposits && unconfirmedCount > 0}
-                className="bg-semantic-fill-default min-w-[58px] shadow-[0_4px_8px_0_var(--color-semantic-shadow-weak)]"
-              />
-            </button>
-          )}
+          {!isGuest &&
+            (!showRollingPaperCta || unconfirmedCount > 0) &&
+            (hasParticipants || showParticipantTooltip) && (
+              <button
+                type="button"
+                onClick={() => setIsPopupOpen(true)}
+                className="flex cursor-pointer items-center gap-2 self-end">
+                {/* 입금 확인 주체(개설자)는 확인 대기 안내, 그 외 참여자는 마감 상태별 참여 안내 */}
+                {confirmsDeposits
+                  ? showParticipantTooltip && (
+                      <Tooltip tone="dark">{`확인 대기 ${unconfirmedCount}건이 있어요`}</Tooltip>
+                    )
+                  : showParticipantTooltip && (
+                      <Tooltip>
+                        {closedLabel === "기간 마감"
+                          ? "축하 메시지만 보낼 수 있어요!"
+                          : isClosed
+                            ? "마감일까지 메시지로 보탤까요?"
+                            : `나도 ${funding.hostName}님께 보태볼까요?`}
+                      </Tooltip>
+                    )}
+                <ProfileBox
+                  profiles={profiles}
+                  extraCount={funding.extraParticipantCount}
+                  notification={confirmsDeposits && unconfirmedCount > 0}
+                  className="bg-semantic-fill-default min-w-[58px] shadow-[0_4px_8px_0_var(--color-semantic-shadow-weak)]"
+                />
+              </button>
+            )}
         </div>
         {showRollingPaperCta && (
           <BottomCTA>
