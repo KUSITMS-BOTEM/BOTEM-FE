@@ -46,7 +46,8 @@ const WAVE_TRANSITION = {
   rotate: { ...LOOP, times: WAVE_TIMES },
 };
 
-// 블렌드는 모션이 걸린 요소 자신에 둔다. 조상에 transform이 있으면 카드 배경과 섞이지 않는다
+// 블렌드 요소의 조상에 transform이 있으면 카드 배경과 섞이지 않는다
+// 물결 층은 움직이는 clip 요소가 아니라 정지한 래퍼에 블렌드를 둔다. clip 경계에 1px 선이 깜빡이는 걸 막는다
 const BOX = "absolute top-[37px] left-[25px] flex size-[358.42px] items-center justify-center";
 const SHAPE = "relative size-[287.114px] flex-none rotate-[-16.97deg]";
 
@@ -109,20 +110,19 @@ export default function FundingProgressGraphic({ color, percent }: FundingProgre
       </motion.div>
       {!isDisabled && (
         // 자르는 모양은 유리 상자와 같은 BOX 좌표 틀에 둬서 정확히 겹치게 한다
-        <motion.div
-          {...float}
-          style={{ clipPath: GIFT_BOX_CLIP }}
-          className={cn(BOX, "mix-blend-overlay")}>
-          <div
-            style={{ top: 98.7 + getWaveOffset(percent) }}
-            className="absolute left-[-68.89px] flex h-[291.912px] w-[462.203px] items-center justify-center">
-            <div className="flex-none transform-[matrix(0.9913093317327207,-0.13155187134275648,0.13502782421393877,0.9908418132611143,0,0)]">
-              <motion.div {...wave} className="relative h-[236.992px] w-[433.974px]">
-                <Wave className="absolute inset-0 block size-full max-w-none" />
-              </motion.div>
+        <div className="absolute inset-0 mix-blend-overlay">
+          <motion.div {...float} style={{ clipPath: GIFT_BOX_CLIP }} className={BOX}>
+            <div
+              style={{ top: 98.7 + getWaveOffset(percent) }}
+              className="absolute left-[-68.89px] flex h-[291.912px] w-[462.203px] items-center justify-center">
+              <div className="flex-none transform-[matrix(0.9913093317327207,-0.13155187134275648,0.13502782421393877,0.9908418132611143,0,0)]">
+                <motion.div {...wave} className="relative h-[236.992px] w-[433.974px]">
+                  <Wave className="absolute inset-0 block size-full max-w-none" />
+                </motion.div>
+              </div>
             </div>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       )}
     </div>
   );
