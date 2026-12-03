@@ -34,6 +34,8 @@ export default function ProfileBox({
   notification = false,
   className,
 }: ProfileBoxProps) {
+  if (profiles.length + extraCount === 0) return null;
+
   return (
     <div
       className={cn(
