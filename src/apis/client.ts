@@ -61,7 +61,7 @@ const baseKy = ky.create({
 
 let refreshPromise: Promise<ReissueTokens> | null = null;
 
-// isLoggedIn 쿠키는 httpOnly라 JS가 읽지 못한다. proxy가 로그인을 보장하는 (afterLogin) 화면이 렌더될 때 표시해 둔다
+// 게스트도 쓰는 화면에서 먼저 재발급하면 AUTH_EXPIRED로 깨지므로, proxy가 로그인을 보장하는 (afterLogin) 화면이 렌더될 때만 표시해 둔다
 let hasSession = false;
 let sessionRejected = false;
 
