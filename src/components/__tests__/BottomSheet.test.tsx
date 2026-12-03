@@ -244,6 +244,22 @@ describe("BottomSheet", () => {
     expect(handleClose).toHaveBeenCalledTimes(1);
   });
 
+  it("내부 파일 입력에서 선택을 취소해 cancel이 버블링돼 올라와도 닫히지 않는다", () => {
+    const handleClose = vi.fn();
+    render(
+      <BottomSheet {...baseProps} open height="auto" onClose={handleClose}>
+        <input type="file" aria-label="파일" />
+      </BottomSheet>,
+    );
+
+    fireEvent(
+      screen.getByLabelText("파일"),
+      new Event("cancel", { bubbles: true, cancelable: true }),
+    );
+
+    expect(handleClose).not.toHaveBeenCalled();
+  });
+
   it("브라우저가 네이티브 close로 dialog를 강제로 닫으면 onClose가 호출되어 상태가 동기화된다", () => {
     const handleClose = vi.fn();
     const { container } = render(

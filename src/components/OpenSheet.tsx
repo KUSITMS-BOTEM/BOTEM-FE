@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useId, useRef, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { cn } from "@/utils/cn";
+import { useSheetDialog } from "@/hooks/useSheetDialog";
 import SheetHeader from "@/components/SheetHeader";
 import { SLIDE_TRANSITION } from "@/components/effects/PageExitMotion";
 
@@ -40,43 +41,8 @@ export default function OpenSheet({
   className,
 }: OpenSheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [visible, setVisible] = useState(false);
+  const visible = useSheetDialog(dialogRef, { open, onClose });
   const titleId = useId();
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      // showModal()이 동기적으로 일으키는 스크롤을 호출 전 위치로 되돌린다(시트는 fixed라 스크롤과 무관).
-      const scrollX = window.scrollX;
-      const scrollY = window.scrollY;
-      dialog.showModal();
-      window.scrollTo(scrollX, scrollY);
-      dialog.focus({ preventScroll: true });
-    }
-    setVisible(open);
-  }, [open]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const handleCancel = (event: Event) => {
-      // 내부 <input type="file">에서 파일 선택을 취소해도 cancel이 버블링돼 올라오므로, dialog 자신의 cancel(Esc)만 처리한다
-      if (event.target !== dialog) return;
-      event.preventDefault();
-      onClose();
-    };
-    // 브라우저가 cancel을 막지 못하고 dialog를 강제로 닫는 경우 open prop과 DOM 상태를 동기화한다.
-    const handleClose = () => {
-      if (open) onClose();
-    };
-    dialog.addEventListener("cancel", handleCancel);
-    dialog.addEventListener("close", handleClose);
-    return () => {
-      dialog.removeEventListener("cancel", handleCancel);
-      dialog.removeEventListener("close", handleClose);
-    };
-  }, [open, onClose]);
 
   return (
     <dialog
