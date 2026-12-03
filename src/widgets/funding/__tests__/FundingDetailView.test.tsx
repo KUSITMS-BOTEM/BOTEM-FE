@@ -215,6 +215,24 @@ const ownerDetail: OwnerFundingDetailResponse = {
   },
 };
 
+// 참여자가 1명 있는 개설자 화면 (참여자가 0명이면 프로필 버튼이 보이지 않는다)
+const participantOwnerDetail: OwnerFundingDetailResponse = {
+  ...ownerDetail,
+  participantCount: 1,
+  participants: [
+    {
+      contributionId: 1,
+      order: 1,
+      name: "민수",
+      profileImageUrl: null,
+      status: "CONFIRMED",
+      participatedAt: "2099-11-01T10:00:00",
+      thankCardSent: false,
+      thankCardSentAt: null,
+    },
+  ],
+};
+
 // 확인 대기 3건이 있는 개설자 화면
 const pendingOwnerDetail: OwnerFundingDetailResponse = {
   ...ownerDetail,
@@ -333,7 +351,7 @@ describe("FundingDetailView", () => {
     const user = userEvent.setup();
     render(
       <FundingDetailView
-        ownerDetail={{ ...ownerDetail, confirmedPercentage: 40, pendingPercentage: 10 }}
+        ownerDetail={{ ...participantOwnerDetail, confirmedPercentage: 40, pendingPercentage: 10 }}
         fundingId="1"
         variant="surprise"
       />,
@@ -349,7 +367,7 @@ describe("FundingDetailView", () => {
   it("확인 대기가 없으면 서프라이즈 개설자 화면에 안내 Tooltip을 보여주지 않는다", async () => {
     render(
       <FundingDetailView
-        ownerDetail={{ ...ownerDetail, pendingContributionCount: 0 }}
+        ownerDetail={{ ...participantOwnerDetail, pendingContributionCount: 0 }}
         fundingId="1"
         variant="surprise"
       />,
@@ -357,6 +375,20 @@ describe("FundingDetailView", () => {
 
     await screen.findByRole("button", { name: /참여자/ });
     expect(screen.queryByText(/확인 대기 \d+건이 있어요/)).not.toBeInTheDocument();
+  });
+
+  it("참여자도 확인 대기도 없는 개설자 화면에는 빈 프로필 버튼을 두지 않는다", () => {
+    const { container } = render(
+      <FundingDetailView ownerDetail={ownerDetail} fundingId="1" variant="surprise" />,
+    );
+
+    expect(container.querySelector("button.self-end")).not.toBeInTheDocument();
+  });
+
+  it("참여자가 없어도 확인 대기가 있으면 안내 Tooltip과 함께 팝업 버튼을 둔다", () => {
+    render(<FundingDetailView ownerDetail={pendingOwnerDetail} fundingId="1" variant="surprise" />);
+
+    expect(screen.getByRole("button", { name: /확인 대기 3건이 있어요/ })).toBeInTheDocument();
   });
 
   it("서프라이즈 개설자와 펀딩 주인 화면에는 하단 CTA 버튼이 없다", () => {
@@ -878,7 +910,7 @@ describe("FundingDetailView", () => {
 
     it("마감 전 내 생일 펀딩은 프로필 묶음을 그대로 두고 롤링페이퍼 버튼이 없다", () => {
       const { container } = render(
-        <FundingDetailView fundingId="1" variant="owner" ownerDetail={ownerDetail} />,
+        <FundingDetailView fundingId="1" variant="owner" ownerDetail={participantOwnerDetail} />,
       );
 
       expect(container.querySelector("button.self-end")).toBeInTheDocument();

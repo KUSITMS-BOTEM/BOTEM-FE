@@ -11,10 +11,23 @@ describe("ProfileBox", () => {
     expect(container.querySelectorAll("svg")).toHaveLength(3);
   });
 
-  it("profiles가 빈 배열이면 아바타가 없다", () => {
-    const { container } = render(<ProfileBox profiles={[]} />);
+  it("profiles가 비어 있고 extraCount도 없으면 아무것도 렌더하지 않는다", () => {
+    const { container } = render(<ProfileBox profiles={[]} notification />);
 
-    expect(container.querySelectorAll("svg")).toHaveLength(0);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("profiles가 비어 있어도 extraCount가 있으면 '+N'을 렌더한다", () => {
+    render(<ProfileBox profiles={[]} extraCount={3} />);
+
+    expect(screen.getByText("+3")).toBeInTheDocument();
+  });
+
+  it("extraCount가 음수여도 profiles가 있으면 아바타를 렌더하고 인원은 profiles만 센다", () => {
+    const { container } = render(<ProfileBox profiles={[{ color: "orange" }]} extraCount={-1} />);
+
+    expect(container.querySelectorAll("svg")).toHaveLength(1);
+    expect(screen.getByText("참여자 1명")).toBeInTheDocument();
   });
 
   it("extraCount를 전달하지 않으면 '+N'을 숨긴다", () => {

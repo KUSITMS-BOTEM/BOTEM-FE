@@ -34,13 +34,16 @@ export default function ProfileBox({
   notification = false,
   className,
 }: ProfileBoxProps) {
+  const totalCount = profiles.length + Math.max(0, extraCount);
+  if (totalCount === 0) return null;
+
   return (
     <div
       className={cn(
         "bg-semantic-fill-default/70 relative flex items-center justify-center rounded-full p-2 shadow-[0_4px_16px_0_var(--color-semantic-shadow-weak)]",
         className,
       )}>
-      <span className="sr-only">참여자 {profiles.length + extraCount}명</span>
+      <span className="sr-only">참여자 {totalCount}명</span>
       <div className={cn("flex items-center", extraCount > 0 && "-mr-1")}>
         {profiles.map(({ color, imageUrl }, index) => {
           const avatarClassName = cn("size-6 shrink-0", index < profiles.length - 1 && "-mr-1");
