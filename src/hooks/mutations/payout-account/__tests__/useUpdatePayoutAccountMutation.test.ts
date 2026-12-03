@@ -6,7 +6,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { payoutAccountService } from "@/apis/payout-account/payoutAccountService";
 import { useUpdatePayoutAccountMutation } from "@/hooks/mutations/payout-account/useUpdatePayoutAccountMutation";
 import { payoutAccountsQueryKey } from "@/hooks/queries/payout-account/usePayoutAccountsQuery";
-import { queryClient } from "@/lib/queryClient";
+import { getQueryClient } from "@/lib/queryClient";
 import type { PayoutAccountResponse } from "@/types/payout-account/payoutAccount";
 
 vi.mock("@/apis/payout-account/payoutAccountService", () => ({
@@ -14,6 +14,8 @@ vi.mock("@/apis/payout-account/payoutAccountService", () => ({
     updatePayoutAccount: vi.fn(),
   },
 }));
+
+const queryClient = getQueryClient();
 
 const wrapper = ({ children }: { children: ReactNode }) =>
   createElement(QueryClientProvider, { client: queryClient }, children);

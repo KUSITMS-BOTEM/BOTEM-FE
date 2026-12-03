@@ -6,7 +6,6 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { userService } from "@/apis/user/userService";
 import { useCompleteOnboardingMutation } from "@/hooks/mutations/user/useCompleteOnboardingMutation";
 import { DEFAULT_ERROR_MESSAGE, ERROR_MESSAGES } from "@/constants/errorMessages";
-import { queryClient as appQueryClient } from "@/lib/queryClient";
 import { ApiError } from "@/types/api";
 import { useErrorDialogStore } from "@/store/errorDialogStore";
 import { setLoginReturnPath } from "@/utils/auth/loginReturnPathStorage";
@@ -25,11 +24,9 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace }),
 }));
 
-const createWrapper = () => {
-  const queryClient = new QueryClient({
-    defaultOptions: { mutations: { retry: false } },
-  });
-
+const createWrapper = (
+  queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } }),
+) => {
   return function Wrapper({ children }: { children: ReactNode }) {
     return createElement(QueryClientProvider, { client: queryClient }, children);
   };
@@ -78,15 +75,16 @@ describe("useCompleteOnboardingMutation", () => {
 
   it("성공 시 온보딩 전에 캐시된 내 프로필을 무효화해 다시 조회되게 한다", async () => {
     vi.mocked(userService.completeOnboarding).mockResolvedValue(null);
-    appQueryClient.setQueryData(["users", "me", "profile"], { nickname: "지유", name: null });
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(["users", "me", "profile"], { nickname: "지유", name: null });
     const { result } = renderHook(() => useCompleteOnboardingMutation(), {
-      wrapper: createWrapper(),
+      wrapper: createWrapper(queryClient),
     });
 
     result.current.mutate(body);
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(appQueryClient.getQueryState(["users", "me", "profile"])?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(["users", "me", "profile"])?.isInvalidated).toBe(true);
   });
 
   it("userService.completeOnboarding이 실패하면 에러 Dialog를 띄우고, 확인을 누른 뒤에야 /로 이동한다", async () => {

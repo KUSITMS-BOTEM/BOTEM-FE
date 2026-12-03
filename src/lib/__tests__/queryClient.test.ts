@@ -1,6 +1,6 @@
 import { captureException } from "@/lib/sentryClient";
 
-import { queryClient } from "../queryClient";
+import { getQueryClient } from "../queryClient";
 import { useAuthStore } from "@/store/authStore";
 import { useErrorDialogStore } from "@/store/errorDialogStore";
 import { ApiError } from "@/types/api";
@@ -9,6 +9,8 @@ import { consumeLoginReturnPath } from "@/utils/auth/loginReturnPathStorage";
 
 vi.mock("@/lib/sentryClient", () => ({ captureException: vi.fn() }));
 vi.mock("@/utils/auth/clearLoggedInCookie", () => ({ clearLoggedInCookie: vi.fn() }));
+
+const queryClient = getQueryClient();
 
 const failQuery = (error: Error, meta?: { skipGlobalError?: boolean; quietCodes?: string[] }) =>
   queryClient

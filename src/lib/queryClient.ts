@@ -79,34 +79,44 @@ const NON_RETRYABLE_CODES = [AUTH_EXPIRED, REISSUE_UNAVAILABLE, SIGNED_OUT];
 // 다음 재조회(폴링)가 스스로 복구할 수 있는 장애만 넘긴다. 인증·비즈니스 에러는 값이 있어도 안내해야 한다
 const QUIET_REFETCH_CODES = ["NETWORK_ERROR", "INVALID_RESPONSE"];
 
-export const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: (failureCount, error) =>
-        failureCount < 3 &&
-        !(error instanceof ApiError && NON_RETRYABLE_CODES.includes(error.code)),
+const createQueryClient = () =>
+  new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: (failureCount, error) =>
+          failureCount < 3 &&
+          !(error instanceof ApiError && NON_RETRYABLE_CODES.includes(error.code)),
+      },
     },
-  },
-  queryCache: new QueryCache({
-    onError: (error, query) => {
-      reportUnexpectedError(error);
-      if (query.meta?.skipGlobalError) return;
-      if (
-        query.meta?.quietRefetch &&
-        query.state.data !== undefined &&
-        error instanceof ApiError &&
-        QUIET_REFETCH_CODES.includes(error.code)
-      )
-        return;
-      if (error instanceof ApiError && query.meta?.quietCodes?.includes(error.code)) return;
-      showGlobalErrorDialog(error);
-    },
-  }),
-  mutationCache: new MutationCache({
-    onError: (error, _variables, _context, mutation) => {
-      reportUnexpectedError(error);
-      if (mutation.meta?.skipGlobalError) return;
-      showGlobalErrorDialog(error);
-    },
-  }),
-});
+    queryCache: new QueryCache({
+      onError: (error, query) => {
+        reportUnexpectedError(error);
+        if (query.meta?.skipGlobalError) return;
+        if (
+          query.meta?.quietRefetch &&
+          query.state.data !== undefined &&
+          error instanceof ApiError &&
+          QUIET_REFETCH_CODES.includes(error.code)
+        )
+          return;
+        if (error instanceof ApiError && query.meta?.quietCodes?.includes(error.code)) return;
+        showGlobalErrorDialog(error);
+      },
+    }),
+    mutationCache: new MutationCache({
+      onError: (error, _variables, _context, mutation) => {
+        reportUnexpectedError(error);
+        if (mutation.meta?.skipGlobalError) return;
+        showGlobalErrorDialog(error);
+      },
+    }),
+  });
+
+let browserQueryClient: QueryClient | undefined;
+
+// 서버에서 하나를 공유하면 앞 요청이 hydrate한 값이 다음 요청의 HTML에 섞이므로, 서버는 매번 새로 만들고 브라우저만 재사용한다
+export function getQueryClient() {
+  if (typeof window === "undefined") return createQueryClient();
+  browserQueryClient ??= createQueryClient();
+  return browserQueryClient;
+}
