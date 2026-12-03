@@ -1,7 +1,7 @@
 import { createElement, type ReactElement, type ReactNode } from "react";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render as rtlRender, screen, waitFor } from "@testing-library/react";
+import { act, render as rtlRender, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
@@ -142,6 +142,7 @@ const render = (ui: ReactElement) => {
 
 describe("FundingDetailContainer", () => {
   afterEach(() => {
+    vi.useRealTimers();
     vi.clearAllMocks();
     vi.restoreAllMocks();
   });
@@ -256,6 +257,35 @@ describe("FundingDetailContainer", () => {
       else expect(button).toBeDisabled();
     },
   );
+
+  it("화면을 켜 둔 채 공개 시각이 지나면 '롤링페이퍼 보기'를 누를 수 있게 된다", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date("2026-11-24T23:59:00+09:00"));
+    server.use(
+      http.get("*/api/fundings/:fundingId/management", () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            ...ownerDetail,
+            type: "SURPRISE",
+            managementState: "CLOSED",
+            remainingDays: null,
+            pendingContributionCount: 0,
+            giftPreparedAt: "2026-11-20T10:00:00",
+            revealAt: "2026-11-25T00:00:00",
+          },
+          error: null,
+        }),
+      ),
+    );
+    render(<FundingDetailContainer fundingId="1" />);
+    const button = await screen.findByRole("button", { name: "롤링페이퍼 보기" });
+    expect(button).toBeDisabled();
+
+    await act(() => vi.advanceTimersByTimeAsync(62_000));
+
+    expect(button).toBeEnabled();
+  });
 
   it("진행 중인 서프라이즈 개설자 화면에는 '롤링페이퍼 보기'가 없다", async () => {
     useSurpriseResponse();

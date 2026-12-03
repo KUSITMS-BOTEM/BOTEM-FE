@@ -33,6 +33,8 @@ export default function FundingGiftChangeWishContainer({
   const { data: source } = useGiftChangeSource(fundingId, surprise);
   const changeMutation = useChangeFundingProductMutation(fundingId);
   const chooseGiftMutation = useChooseGiftMutation(fundingId);
+  // isPending은 다음 렌더에야 반영돼 연타를 못 막으므로 클릭 즉시 잠근다. 새 탭으로 사고 돌아와 다시 누를 수 있게 요청이 끝나면 푼다
+  const [isBuying, setIsBuying] = useState(false);
   const storedFundingId = useGiftChangeStore(state => state.fundingId);
   const storedOriginalGift = useGiftChangeStore(state => state.originalGift);
   // 위시 변경에서 뒤로 가면 다른 선물 고르기가 아니라 선물 확인으로 돌아간다
@@ -62,6 +64,7 @@ export default function FundingGiftChangeWishContainer({
   // 바꾼 상품을 선물로 정해야 선물 인증 대기로 바뀐다.
   // mutate 호출별 콜백은 응답 전에 화면을 떠나면 실행되지 않아, 열어 둔 탭이 빈 채로 남지 않게 mutateAsync로 처리한다
   const handleBuy = async () => {
+    setIsBuying(true);
     const tab = openPendingTab();
     try {
       const data = await chooseGiftMutation.mutateAsync();
@@ -69,8 +72,9 @@ export default function FundingGiftChangeWishContainer({
     } catch {
       tab.close();
     }
+    setIsBuying(false);
   };
-  const ctaPending = changeMutation.isPending || chooseGiftMutation.isPending;
+  const ctaPending = changeMutation.isPending || isBuying || chooseGiftMutation.isPending;
 
   return (
     <>
