@@ -63,6 +63,12 @@ describe("saveNodeAsImage", () => {
     expect(clickSpy).not.toHaveBeenCalled();
   });
 
+  it("파일명의 줄바꿈·공백은 하이픈으로 바꿔 확장자가 깨지지 않게 한다", async () => {
+    const file = await createImageFile(node, "정지율의\n펀딩 공유-카드.png");
+
+    expect(file.name).toBe("정지율의-펀딩-공유-카드.png");
+  });
+
   it("공유창을 쓸 수 없으면 지정한 파일명으로 PNG를 내려받는다", async () => {
     let downloadName = "";
     clickSpy.mockImplementation(function (this: HTMLAnchorElement) {

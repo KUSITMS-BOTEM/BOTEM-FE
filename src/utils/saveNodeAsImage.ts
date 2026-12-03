@@ -37,7 +37,8 @@ async function renderNodeToBlob(node: HTMLElement) {
 export async function createImageFile(node: HTMLElement, filename: string) {
   const blob = await renderNodeToBlob(node);
   if (!blob) throw new Error("이미지를 만들지 못했어요");
-  return new File([blob], filename, { type: "image/png" });
+  // 카드 제목의 줄바꿈이 파일명에 섞이면 iOS가 확장자를 읽지 못해(.com으로 인식) 카카오톡이 "Unsupported files"로 거부한다
+  return new File([blob], filename.replace(/\s+/g, "-"), { type: "image/png" });
 }
 
 // 공유창은 클릭 직후(사용자 활성화가 살아 있을 때)에만 열린다. 이미지 생성을 기다린 뒤 부르면 NotAllowedError로 막히므로,
