@@ -77,7 +77,7 @@ describe("SurpriseDetailContainer", () => {
       "aria-valuenow",
       "91",
     );
-    expect(screen.getByText(/목표가 459,000$/)).toBeInTheDocument();
+    expect(screen.getByText("마감 10월 10일 · 목표가 459,000")).toBeInTheDocument();
     expect(screen.getByText("420,000원")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "롤링페이퍼 보기" })).toBeInTheDocument();
   });
