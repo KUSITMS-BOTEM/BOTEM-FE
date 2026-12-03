@@ -116,6 +116,29 @@ describe("FundingProgressCard", () => {
     });
   });
 
+  it("100% 전에 조기 마감하면 D-day 뱃지 없이 마감 뱃지만 보여준다", () => {
+    render(<FundingProgressCard {...BASE} currentAmount={500} closed />);
+
+    expect(screen.getByText("마감")).toBeInTheDocument();
+    expect(screen.queryByText("D-7")).not.toBeInTheDocument();
+  });
+
+  it("조기 마감 여부와 함께 기간도 지났으면 기간 마감 뱃지를 보여준다", () => {
+    render(<FundingProgressCard {...BASE} deadline="2026-11-15" currentAmount={500} closed />);
+
+    expect(screen.getByText("기간 마감")).toBeInTheDocument();
+    expect(screen.queryByText("마감")).not.toBeInTheDocument();
+  });
+
+  it("모인 금액을 넘기지 않으면 D-day 뱃지 없이 기존 마감일 줄과 목표가를 보여준다", () => {
+    render(<FundingProgressCard {...BASE} />);
+
+    expect(screen.getByText("마감 11월 23일 · D-7")).toBeInTheDocument();
+    expect(screen.queryByText("D-7")).not.toBeInTheDocument();
+    expect(screen.getByText("목표가 1,000원")).toBeInTheDocument();
+    expect(screen.queryByText("모인 금액")).not.toBeInTheDocument();
+  });
+
   describe("가로 폭 실측", () => {
     let width = 0;
 

@@ -873,6 +873,23 @@ describe("FundingDetailView", () => {
       remainingDays: null,
     };
 
+    it("개설자가 100% 전에 조기 마감한 펀딩은 카드에 마감 뱃지를 보여준다", () => {
+      render(<FundingDetailView fundingId="1" variant="owner" ownerDetail={closedOwnerDetail} />);
+
+      expect(screen.getByText("마감")).toBeInTheDocument();
+      expect(screen.queryByText(/^D-/)).not.toBeInTheDocument();
+    });
+
+    it("공유 화면(guest)은 조기 마감돼도 카드에 마감 뱃지를 더하지 않는다", () => {
+      vi.useFakeTimers({ now: new Date("2026-11-16T03:00:00Z"), toFake: ["Date"] });
+      render(
+        <FundingDetailView detail={{ ...DETAIL, canContributeAmount: false }} fundingId="1" />,
+      );
+
+      expect(screen.queryByText("마감")).not.toBeInTheDocument();
+      vi.useRealTimers();
+    });
+
     it("내 생일 펀딩이 마감되면 프로필 묶음을 숨기고 '롤링페이퍼 보기' 버튼을 보여준다", () => {
       const { container } = render(
         <FundingDetailView

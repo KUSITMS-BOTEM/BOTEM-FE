@@ -81,6 +81,8 @@ type FundingProgressCardProps = {
   targetAmount: number;
   /** 확정된 모인 금액. 참여자 화면처럼 금액을 공개하지 않으면 넘기지 않고, 이때 카드는 모인 금액 대신 목표가를 보여준다 */
   currentAmount?: number;
+  /** 서버가 알려준 마감 여부. 조기 마감은 달성률·마감일로 알 수 없어 따로 받는다 */
+  closed?: boolean;
   /** 서프라이즈 펀딩이면 마감일 옆에 자물쇠를 보여준다 */
   locked?: boolean;
   className?: string;
@@ -94,13 +96,14 @@ export default function FundingProgressCard({
   percent,
   targetAmount,
   currentAmount,
+  closed = false,
   locked = false,
   className,
 }: FundingProgressCardProps) {
   const color: FundingCardColor = percent === 0 ? "disabled" : getFundingCardColor(fundingId);
   const theme = CARD_THEME[color];
   // 금액을 다 채운 마감이 기간 마감보다 우선한다
-  const closedLabel = getClosedLabel({ percent, deadline });
+  const closedLabel = getClosedLabel({ percent, deadline }) ?? (closed ? "마감" : null);
   const showsAmount = currentAmount !== undefined;
   const dDay = showsAmount && !closedLabel ? getDDayLabel(deadline) : "";
   const targetLabel = `목표가 ${targetAmount.toLocaleString("ko-KR")}`;
@@ -181,7 +184,7 @@ export default function FundingProgressCard({
               <p className="flex items-center gap-1 px-0.5 [letter-spacing:var(--letter-spacing-default)] whitespace-nowrap [font:var(--semantic-subtext-large)]">
                 {showsAmount ? (
                   <>
-                    <span>모인 금액</span>{" "}
+                    <span>모인 금액</span>
                     <span className="font-semibold">{currentAmount.toLocaleString("ko-KR")}원</span>
                   </>
                 ) : (

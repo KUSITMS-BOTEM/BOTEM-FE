@@ -330,6 +330,7 @@ export default function FundingDetailView({
               percent={funding.progress}
               targetAmount={funding.targetAmount}
               currentAmount={funding.currentAmount}
+              closed={!isGuest && funding.closed}
               locked={isSurprise}
             />
             <ToastMessage
