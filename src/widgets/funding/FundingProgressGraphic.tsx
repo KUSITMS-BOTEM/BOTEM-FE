@@ -109,20 +109,19 @@ export default function FundingProgressGraphic({ color, percent }: FundingProgre
       </motion.div>
       {!isDisabled && (
         // 자르는 모양은 유리 상자와 같은 BOX 좌표 틀에 둬서 정확히 겹치게 한다
-        <motion.div
-          {...float}
-          style={{ clipPath: GIFT_BOX_CLIP }}
-          className={cn(BOX, "mix-blend-overlay")}>
-          <div
-            style={{ top: 98.7 + getWaveOffset(percent) }}
-            className="absolute left-[-68.89px] flex h-[291.912px] w-[462.203px] items-center justify-center">
-            <div className="flex-none transform-[matrix(0.9913093317327207,-0.13155187134275648,0.13502782421393877,0.9908418132611143,0,0)]">
-              <motion.div {...wave} className="relative h-[236.992px] w-[433.974px]">
-                <Wave className="absolute inset-0 block size-full max-w-none" />
-              </motion.div>
+        <div className="absolute inset-0 mix-blend-overlay">
+          <motion.div {...float} style={{ clipPath: GIFT_BOX_CLIP }} className={BOX}>
+            <div
+              style={{ top: 98.7 + getWaveOffset(percent) }}
+              className="absolute left-[-68.89px] flex h-[291.912px] w-[462.203px] items-center justify-center">
+              <div className="flex-none transform-[matrix(0.9913093317327207,-0.13155187134275648,0.13502782421393877,0.9908418132611143,0,0)]">
+                <motion.div {...wave} className="relative h-[236.992px] w-[433.974px]">
+                  <Wave className="absolute inset-0 block size-full max-w-none" />
+                </motion.div>
+              </div>
             </div>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       )}
     </div>
   );
