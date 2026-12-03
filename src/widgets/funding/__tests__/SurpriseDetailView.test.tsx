@@ -52,6 +52,7 @@ const surprise = {
   productName: "에어팟 프로 2",
   productImageUrl: "",
   targetAmount: 459000,
+  confirmedAmount: 420000,
   confirmedPercentage: 91,
   deadline: "2025-10-10T23:59:59",
 };
@@ -65,7 +66,8 @@ describe("SurpriseDetailView", () => {
       "aria-valuenow",
       "91",
     );
-    expect(screen.getByText("목표가 459,000원")).toBeInTheDocument();
+    expect(screen.getByText(/목표가 459,000$/)).toBeInTheDocument();
+    expect(screen.getByText("420,000원")).toBeInTheDocument();
   });
 
   it("뒤로가기를 누르면 onBack을 호출한다", async () => {

@@ -196,6 +196,7 @@ const ownerDetail: OwnerFundingDetailResponse = {
   deadline: "2099-11-30T23:59:59.999999",
   revealAt: null,
   remainingDays: 7,
+  confirmedAmount: 600000,
   confirmedPercentage: 40,
   pendingPercentage: 0,
   pendingContributionCount: 0,
@@ -829,6 +830,29 @@ describe("FundingDetailView", () => {
       render(<FundingDetailView fundingId="1" variant="owner" ownerDetail={ownerDetail} />);
 
       expect(screen.getByRole("heading", { name: "서연의 졸업" })).toBeInTheDocument();
+    });
+
+    it.each(["owner", "surprise"] as const)(
+      "%s 화면은 달성률로 계산한 값이 아니라 서버가 준 모인 금액을 보여준다",
+      variant => {
+        render(
+          <FundingDetailView
+            fundingId="1"
+            variant={variant}
+            ownerDetail={{ ...ownerDetail, confirmedAmount: 601234 }}
+          />,
+        );
+
+        expect(screen.getByText("모인 금액")).toBeInTheDocument();
+        expect(screen.getByText("601,234원")).toBeInTheDocument();
+      },
+    );
+
+    it("공유 화면(guest)은 모인 금액 없이 목표가를 보여준다", () => {
+      render(<FundingDetailView detail={DETAIL} fundingId="1" />);
+
+      expect(screen.queryByText("모인 금액")).not.toBeInTheDocument();
+      expect(screen.getByText("목표가 123,456,789원")).toBeInTheDocument();
     });
 
     it("더보기 시트는 관리 상세의 연장 여부·조기 마감 가능 여부를 따른다", async () => {

@@ -4,7 +4,9 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 import Badge from "@/components/Badge";
 import { cn } from "@/utils/cn";
+import { formatDeadlineShort } from "@/utils/funding/formatDeadline";
 import { getClosedLabel, getFundingProgressMessage } from "@/utils/funding/fundingProgress";
+import { getDDayLabel } from "@/utils/funding/getDDayLabel";
 import { getFundingCardColor } from "@/utils/funding/getFundingCardColor";
 import FundingProgressGraphic, {
   type FundingCardColor,
@@ -77,6 +79,8 @@ type FundingProgressCardProps = {
   /** 확정 달성률 (0~100) */
   percent: number;
   targetAmount: number;
+  /** 확정된 모인 금액. 참여자 화면처럼 금액을 공개하지 않으면 넘기지 않고, 이때 카드는 모인 금액 대신 목표가를 보여준다 */
+  currentAmount?: number;
   /** 서프라이즈 펀딩이면 마감일 옆에 자물쇠를 보여준다 */
   locked?: boolean;
   className?: string;
@@ -89,6 +93,7 @@ export default function FundingProgressCard({
   deadline,
   percent,
   targetAmount,
+  currentAmount,
   locked = false,
   className,
 }: FundingProgressCardProps) {
@@ -96,6 +101,9 @@ export default function FundingProgressCard({
   const theme = CARD_THEME[color];
   // 금액을 다 채운 마감이 기간 마감보다 우선한다
   const closedLabel = getClosedLabel({ percent, deadline });
+  const showsAmount = currentAmount !== undefined;
+  const dDay = showsAmount && !closedLabel ? getDDayLabel(deadline) : "";
+  const targetLabel = `목표가 ${targetAmount.toLocaleString("ko-KR")}`;
 
   // 카드는 320×401 기준 px로 그려져 있어, 부모 가로 실측값에 맞춰 통째로 비율 확대한다.
   // CSS만으로 길이÷길이를 하는 기법(tan(atan2()))은 브라우저마다 계산이 달라 쓰지 않는다
@@ -150,9 +158,13 @@ export default function FundingProgressCard({
             productName={productName}
             deadline={deadline}
             locked={locked}
+            caption={
+              showsAmount ? `마감 ${formatDeadlineShort(deadline)} · ${targetLabel}` : undefined
+            }
           />
           <div className="flex w-full origin-bottom-left flex-col items-start gap-2 px-3 pt-1 pb-2">
             {closedLabel && <Badge label={closedLabel} />}
+            {dDay && <Badge variant="weak" label={dDay} />}
             <p className="px-0.5 [letter-spacing:var(--letter-spacing-default)] [font:var(--semantic-title-x-small-weak)]">
               {getFundingProgressMessage(percent)}
             </p>
@@ -166,8 +178,15 @@ export default function FundingProgressCard({
                 className="whitespace-nowrap [font:900_72px/0.79_var(--font-family-pretendard)]">
                 {percent}%
               </div>
-              <p className="px-0.5 [letter-spacing:var(--letter-spacing-default)] [font:var(--semantic-subtext-large)]">
-                목표가 {targetAmount.toLocaleString("ko-KR")}원
+              <p className="flex items-center gap-1 px-0.5 [letter-spacing:var(--letter-spacing-default)] whitespace-nowrap [font:var(--semantic-subtext-large)]">
+                {showsAmount ? (
+                  <>
+                    <span>모인 금액</span>{" "}
+                    <span className="font-semibold">{currentAmount.toLocaleString("ko-KR")}원</span>
+                  </>
+                ) : (
+                  `${targetLabel}원`
+                )}
               </p>
             </div>
           </div>

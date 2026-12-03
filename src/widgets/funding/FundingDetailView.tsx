@@ -137,6 +137,7 @@ const toShareFundingView = (detail: FundingDetailResponse) => ({
   })),
   extraParticipantCount: Math.max(0, detail.participantCount - MAX_PROFILES),
   // 아래는 개설자 화면에서만 쓰는 값이라 공유용 응답에는 없다
+  currentAmount: undefined,
   extended: false,
   actions: { canCloseEarly: false, canReissueShareCard: false },
   pendingContributionCount: 0,
@@ -328,6 +329,7 @@ export default function FundingDetailView({
               deadline={funding.deadline}
               percent={funding.progress}
               targetAmount={funding.targetAmount}
+              currentAmount={funding.currentAmount}
               locked={isSurprise}
             />
             <ToastMessage

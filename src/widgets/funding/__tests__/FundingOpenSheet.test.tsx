@@ -313,7 +313,7 @@ describe("FundingOpenSheet", () => {
 
         const preview = within(await screen.findByRole("dialog", { name: "미리보기" }));
         expect(preview.getByText("지유의 펀딩")).toBeInTheDocument();
-        expect(preview.getByText("목표가 1,000원")).toBeInTheDocument();
+        expect(preview.getByText(/목표가 1,000$/)).toBeInTheDocument();
         expect(preview.getByRole("progressbar", { name: "펀딩 달성률" })).toHaveAttribute(
           "aria-valuenow",
           "60",
