@@ -85,6 +85,60 @@ describe("FundingProgressCard", () => {
     });
   });
 
+  describe("모인 금액을 공개하는 카드", () => {
+    it("마감일·목표가, D-day 뱃지, 모인 금액을 보여준다", () => {
+      render(<FundingProgressCard {...BASE} targetAmount={123456789} currentAmount={61728394} />);
+
+      expect(screen.getByText("마감 11월 23일 · 목표가 123,456,789")).toBeInTheDocument();
+      expect(screen.getByText("D-7")).toBeInTheDocument();
+      expect(screen.getByText("모인 금액")).toBeInTheDocument();
+      expect(screen.getByText("61,728,394원")).toBeInTheDocument();
+    });
+
+    it("모인 금액이 0원이어도 숨기지 않는다", () => {
+      render(<FundingProgressCard {...BASE} percent={0} currentAmount={0} />);
+
+      expect(screen.getByText("0원")).toBeInTheDocument();
+    });
+
+    it("기간이 지나면 D-0 뱃지 없이 기간 마감 뱃지만 보여준다", () => {
+      render(<FundingProgressCard {...BASE} deadline="2026-11-15" currentAmount={500} />);
+
+      expect(screen.getByText("기간 마감")).toBeInTheDocument();
+      expect(screen.queryByText("D-0")).not.toBeInTheDocument();
+    });
+
+    it("기간이 남았어도 목표를 채우면 D-day 뱃지 없이 마감 뱃지만 보여준다", () => {
+      render(<FundingProgressCard {...BASE} percent={100} currentAmount={1000} />);
+
+      expect(screen.getByText("마감")).toBeInTheDocument();
+      expect(screen.queryByText("D-7")).not.toBeInTheDocument();
+    });
+  });
+
+  it("100% 전에 조기 마감하면 D-day 뱃지 없이 마감 뱃지만 보여준다", () => {
+    render(<FundingProgressCard {...BASE} currentAmount={500} closed />);
+
+    expect(screen.getByText("마감")).toBeInTheDocument();
+    expect(screen.queryByText("D-7")).not.toBeInTheDocument();
+  });
+
+  it("조기 마감 여부와 함께 기간도 지났으면 기간 마감 뱃지를 보여준다", () => {
+    render(<FundingProgressCard {...BASE} deadline="2026-11-15" currentAmount={500} closed />);
+
+    expect(screen.getByText("기간 마감")).toBeInTheDocument();
+    expect(screen.queryByText("마감")).not.toBeInTheDocument();
+  });
+
+  it("모인 금액을 넘기지 않으면 D-day 뱃지 없이 기존 마감일 줄과 목표가를 보여준다", () => {
+    render(<FundingProgressCard {...BASE} />);
+
+    expect(screen.getByText("마감 11월 23일 · D-7")).toBeInTheDocument();
+    expect(screen.queryByText("D-7")).not.toBeInTheDocument();
+    expect(screen.getByText("목표가 1,000원")).toBeInTheDocument();
+    expect(screen.queryByText("모인 금액")).not.toBeInTheDocument();
+  });
+
   describe("가로 폭 실측", () => {
     let width = 0;
 

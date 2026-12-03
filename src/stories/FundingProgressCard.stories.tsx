@@ -33,6 +33,7 @@ const meta = {
     deadline: addDays(getTodayDate(), 7),
     percent: 60,
     targetAmount: 123456789,
+    currentAmount: 74074073,
   },
 } satisfies Meta<typeof FundingProgressCard>;
 
@@ -48,11 +49,14 @@ export const Lime: Story = { args: { fundingId: 2 } };
 
 export const Blue: Story = { args: { fundingId: 3 } };
 
-export const Disabled: Story = { args: { percent: 0 } };
+export const Disabled: Story = { args: { percent: 0, currentAmount: 0 } };
 
-export const AlmostDone: Story = { args: { percent: 97 } };
+export const AlmostDone: Story = { args: { percent: 97, currentAmount: 119753085 } };
 
-// 마감 상태: 기간이 지나면 D-0 + "기간 마감", 기간이 남아도 목표를 채우면 D-n 유지 + "마감"
+// 마감 상태: D-day 뱃지 없이 기간이 지나면 "기간 마감", 기간이 남아도 목표를 채우면 "마감"만 보여준다
 export const PeriodClosed: Story = { args: { deadline: addDays(getTodayDate(), -1) } };
 
-export const AmountClosed: Story = { args: { percent: 100 } };
+export const AmountClosed: Story = { args: { percent: 100, currentAmount: 123456789 } };
+
+// 참여자 화면처럼 모인 금액을 공개하지 않는 카드
+export const AmountHidden: Story = { args: { currentAmount: undefined } };

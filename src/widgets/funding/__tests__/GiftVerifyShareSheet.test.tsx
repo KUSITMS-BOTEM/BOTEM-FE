@@ -48,6 +48,7 @@ const detail = (participants: OwnerFundingParticipantResponse[]): OwnerFundingDe
   deadline: "2026-10-20T23:59:59",
   revealAt: null,
   remainingDays: null,
+  confirmedAmount: 300000,
   confirmedPercentage: 100,
   pendingPercentage: 0,
   pendingContributionCount: 0,

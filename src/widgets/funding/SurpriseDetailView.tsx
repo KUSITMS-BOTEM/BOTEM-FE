@@ -20,6 +20,7 @@ type SurpriseDetailViewProps = {
     | "productName"
     | "productImageUrl"
     | "targetAmount"
+    | "confirmedAmount"
     | "confirmedPercentage"
     | "deadline"
   >;
@@ -47,6 +48,7 @@ export default function SurpriseDetailView({ surprise, onBack }: SurpriseDetailV
           deadline={surprise.deadline.slice(0, 10)}
           percent={surprise.confirmedPercentage}
           targetAmount={surprise.targetAmount}
+          currentAmount={surprise.confirmedAmount}
         />
       </div>
       <BottomCTA>

@@ -196,6 +196,7 @@ const ownerDetail: OwnerFundingDetailResponse = {
   deadline: "2099-11-30T23:59:59.999999",
   revealAt: null,
   remainingDays: 7,
+  confirmedAmount: 600000,
   confirmedPercentage: 40,
   pendingPercentage: 0,
   pendingContributionCount: 0,
@@ -831,6 +832,29 @@ describe("FundingDetailView", () => {
       expect(screen.getByRole("heading", { name: "서연의 졸업" })).toBeInTheDocument();
     });
 
+    it.each(["owner", "surprise"] as const)(
+      "%s 화면은 달성률로 계산한 값이 아니라 서버가 준 모인 금액을 보여준다",
+      variant => {
+        render(
+          <FundingDetailView
+            fundingId="1"
+            variant={variant}
+            ownerDetail={{ ...ownerDetail, confirmedAmount: 601234 }}
+          />,
+        );
+
+        expect(screen.getByText("모인 금액")).toBeInTheDocument();
+        expect(screen.getByText("601,234원")).toBeInTheDocument();
+      },
+    );
+
+    it("공유 화면(guest)은 모인 금액 없이 목표가를 보여준다", () => {
+      render(<FundingDetailView detail={DETAIL} fundingId="1" />);
+
+      expect(screen.queryByText("모인 금액")).not.toBeInTheDocument();
+      expect(screen.getByText("목표가 123,456,789원")).toBeInTheDocument();
+    });
+
     it("더보기 시트는 관리 상세의 연장 여부·조기 마감 가능 여부를 따른다", async () => {
       const user = userEvent.setup();
       render(<FundingDetailView fundingId="1" variant="owner" ownerDetail={ownerDetail} />);
@@ -848,6 +872,23 @@ describe("FundingDetailView", () => {
       managementState: "CLOSED",
       remainingDays: null,
     };
+
+    it("개설자가 100% 전에 조기 마감한 펀딩은 카드에 마감 뱃지를 보여준다", () => {
+      render(<FundingDetailView fundingId="1" variant="owner" ownerDetail={closedOwnerDetail} />);
+
+      expect(screen.getByText("마감")).toBeInTheDocument();
+      expect(screen.queryByText(/^D-/)).not.toBeInTheDocument();
+    });
+
+    it("공유 화면(guest)은 조기 마감돼도 카드에 마감 뱃지를 더하지 않는다", () => {
+      vi.useFakeTimers({ now: new Date("2026-11-16T03:00:00Z"), toFake: ["Date"] });
+      render(
+        <FundingDetailView detail={{ ...DETAIL, canContributeAmount: false }} fundingId="1" />,
+      );
+
+      expect(screen.queryByText("마감")).not.toBeInTheDocument();
+      vi.useRealTimers();
+    });
 
     it("내 생일 펀딩이 마감되면 프로필 묶음을 숨기고 '롤링페이퍼 보기' 버튼을 보여준다", () => {
       const { container } = render(

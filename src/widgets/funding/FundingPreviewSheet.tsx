@@ -49,6 +49,7 @@ export default function FundingPreviewSheet({
           deadline={info.deadline}
           percent={PREVIEW_PERCENT}
           targetAmount={Number(info.targetAmount)}
+          currentAmount={Math.floor((Number(info.targetAmount) * PREVIEW_PERCENT) / 100)}
           locked={locked}
         />
       </div>

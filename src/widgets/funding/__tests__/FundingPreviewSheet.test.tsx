@@ -47,7 +47,8 @@ describe("FundingPreviewSheet", () => {
     expect(screen.getByRole("dialog", { name: "미리보기" })).toBeInTheDocument();
     expect(screen.getByText("지유의 펀딩")).toBeInTheDocument();
     expect(screen.getByText("소니 WH-1000XM5")).toBeInTheDocument();
-    expect(screen.getByText("목표가 429,000원")).toBeInTheDocument();
+    expect(screen.getByText("마감 11월 13일 · 목표가 429,000")).toBeInTheDocument();
+    expect(screen.getByText("257,400원")).toBeInTheDocument();
     expect(screen.getByRole("progressbar", { name: "펀딩 달성률" })).toHaveAttribute(
       "aria-valuenow",
       "60",

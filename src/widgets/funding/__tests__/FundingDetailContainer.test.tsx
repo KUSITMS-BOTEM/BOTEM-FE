@@ -81,6 +81,7 @@ const ownerDetail: OwnerFundingDetailResponse = {
   deadline: "2099-11-30T23:59:59.999999",
   revealAt: null,
   remainingDays: 7,
+  confirmedAmount: 206550,
   confirmedPercentage: 45,
   pendingPercentage: 15,
   pendingContributionCount: 2,

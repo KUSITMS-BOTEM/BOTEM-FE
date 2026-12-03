@@ -105,7 +105,7 @@ describe("SurpriseOpenSheet 미리보기", () => {
     const preview = within(await screen.findByRole("dialog", { name: "미리보기" }));
     expect(preview.getByText("민지의 서프라이즈 펀딩")).toBeInTheDocument();
     expect(preview.getByText("상품468")).toBeInTheDocument();
-    expect(preview.getByText("목표가 1,000원")).toBeInTheDocument();
+    expect(preview.getByText("마감 12월 25일 · 목표가 1,000")).toBeInTheDocument();
     expect(preview.getByRole("progressbar", { name: "펀딩 달성률" })).toHaveAttribute(
       "aria-valuenow",
       "60",
