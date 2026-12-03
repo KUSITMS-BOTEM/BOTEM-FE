@@ -1,4 +1,4 @@
-import * as Sentry from "@sentry/nextjs";
+import { captureException } from "@/lib/sentryClient";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -6,7 +6,7 @@ import { LazyLoadError } from "@/utils/retryImport";
 
 import LazyLoadBoundary, { withLazyLoadBoundary } from "../LazyLoadBoundary";
 
-vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
+vi.mock("@/lib/sentryClient", () => ({ captureException: vi.fn() }));
 
 function BrokenSheet(): never {
   throw new LazyLoadError(new Error("ChunkLoadError"));
@@ -20,7 +20,7 @@ describe("LazyLoadBoundary", () => {
   beforeEach(() => {
     // React가 잡은 렌더 에러를 콘솔에 찍어 테스트 출력이 지저분해지는 것을 막는다
     vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.mocked(Sentry.captureException).mockClear();
+    vi.mocked(captureException).mockClear();
   });
 
   afterEach(() => {
@@ -45,7 +45,7 @@ describe("LazyLoadBoundary", () => {
     );
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(Sentry.captureException).toHaveBeenCalled();
+    expect(captureException).toHaveBeenCalled();
   });
 
   it("실패한 시트를 열면 안내를 띄우고 확인을 누르면 닫는다", async () => {
@@ -86,7 +86,7 @@ describe("LazyLoadBoundary", () => {
         </LazyLoadBoundary>,
       ),
     ).toThrow("시트 코드 버그");
-    expect(Sentry.captureException).not.toHaveBeenCalled();
+    expect(captureException).not.toHaveBeenCalled();
   });
 
   it("onLoadErrorClose가 있으면 실패 안내의 확인에 onClose 대신 쓴다", async () => {

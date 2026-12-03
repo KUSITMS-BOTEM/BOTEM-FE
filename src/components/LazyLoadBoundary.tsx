@@ -1,6 +1,6 @@
 "use client";
 
-import * as Sentry from "@sentry/nextjs";
+import { captureException } from "@/lib/sentryClient";
 import { Component, type ComponentType, type ReactNode } from "react";
 
 import Dialog from "@/components/Dialog";
@@ -20,7 +20,7 @@ export default class LazyLoadBoundary extends Component<LazyLoadBoundaryProps, {
   }
 
   componentDidCatch(error: unknown) {
-    if (error instanceof LazyLoadError) Sentry.captureException(error);
+    if (error instanceof LazyLoadError) captureException(error);
   }
 
   render() {

@@ -1,4 +1,4 @@
-import * as Sentry from "@sentry/nextjs";
+import { captureException } from "@/lib/sentryClient";
 
 import { queryClient } from "../queryClient";
 import { useAuthStore } from "@/store/authStore";
@@ -7,7 +7,7 @@ import { ApiError } from "@/types/api";
 import { clearLoggedInCookie } from "@/utils/auth/clearLoggedInCookie";
 import { consumeLoginReturnPath } from "@/utils/auth/loginReturnPathStorage";
 
-vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
+vi.mock("@/lib/sentryClient", () => ({ captureException: vi.fn() }));
 vi.mock("@/utils/auth/clearLoggedInCookie", () => ({ clearLoggedInCookie: vi.fn() }));
 
 const failQuery = (error: Error, meta?: { skipGlobalError?: boolean; quietCodes?: string[] }) =>
@@ -80,35 +80,35 @@ describe("queryClient 전역 onError", () => {
   });
 
   it("운영 신호 코드만 Sentry에 보고한다", async () => {
-    vi.mocked(Sentry.captureException).mockClear();
+    vi.mocked(captureException).mockClear();
 
     await failQuery(new ApiError("USER_002"));
-    expect(Sentry.captureException).not.toHaveBeenCalled();
+    expect(captureException).not.toHaveBeenCalled();
 
     for (const code of ["AUTH_005", "UNKNOWN_ERROR", "USER_003"]) {
       await failQuery(new ApiError(code));
     }
-    expect(Sentry.captureException).toHaveBeenCalledTimes(3);
+    expect(captureException).toHaveBeenCalledTimes(3);
   });
 
   it("COMMON_001은 서버가 알려준 사유와 함께 Sentry에 보고한다", async () => {
-    vi.mocked(Sentry.captureException).mockClear();
+    vi.mocked(captureException).mockClear();
     const error = new ApiError("COMMON_001", "입력값이 올바르지 않습니다.", "음성 자막 초과");
 
     await failQuery(error);
 
-    expect(Sentry.captureException).toHaveBeenCalledWith(error, {
+    expect(captureException).toHaveBeenCalledWith(error, {
       extra: { detail: "음성 자막 초과" },
     });
   });
 
   it("COMMON_001이 아닌 코드의 detail은 Sentry에 싣지 않는다", async () => {
-    vi.mocked(Sentry.captureException).mockClear();
+    vi.mocked(captureException).mockClear();
     const error = new ApiError("UNKNOWN_ERROR", "알 수 없는 오류", "서버 내부 문자열");
 
     await failQuery(error);
 
-    expect(Sentry.captureException).toHaveBeenCalledWith(error, undefined);
+    expect(captureException).toHaveBeenCalledWith(error, undefined);
   });
 });
 

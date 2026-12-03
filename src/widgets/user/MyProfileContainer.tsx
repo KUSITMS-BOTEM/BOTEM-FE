@@ -9,7 +9,6 @@ import { motion, MotionConfig } from "framer-motion";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
 import List from "@/components/List";
-import LoadingAnimation from "@/components/LoadingAnimation";
 import Profile from "@/components/Profile";
 import TextButton from "@/components/TextButton";
 import { SLIDE_TRANSITION } from "@/components/effects/PageExitMotion";
@@ -27,6 +26,7 @@ import { cn } from "@/utils/cn";
 import { formatBirthdayDisplay } from "@/utils/user/formatBirthdayDisplay";
 import { getDisplayName } from "@/utils/user/getDisplayName";
 import MenuTrailing from "@/widgets/user/MenuTrailing";
+import MyProfileSkeleton from "@/widgets/user/skeleton/MyProfileSkeleton";
 import IconLeft from "@/assets/icons/icon-left.svg?react";
 
 // 첫 화면에서 닫혀 있는 시트는 초기 번들에서 뺀다. 생일 시트는 날짜 선택 라이브러리(react-day-picker·date-fns)까지 끌어온다
@@ -109,21 +109,14 @@ export default function MyProfileContainer() {
           />
           <main className="flex w-full flex-1 flex-col items-center justify-between px-5 pb-[env(safe-area-inset-bottom)]">
             {/* 탈퇴는 프로필 데이터가 필요 없어, 조회가 실패해도 아래 탈퇴 버튼은 남긴다 */}
-            {!profile ? (
+            {isLoading ? (
+              <MyProfileSkeleton />
+            ) : !profile ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-                {isLoading ? (
-                  <div role="status">
-                    <LoadingAnimation size="large" />
-                    <span className="sr-only">내 프로필을 불러오는 중이에요</span>
-                  </div>
-                ) : (
-                  <>
-                    <p className="text-semantic-text-secondary [font:var(--semantic-subtext-large)]">
-                      프로필을 불러오지 못했어요
-                    </p>
-                    <Button onClick={() => refetch()}>다시 시도</Button>
-                  </>
-                )}
+                <p className="text-semantic-text-secondary [font:var(--semantic-subtext-large)]">
+                  프로필을 불러오지 못했어요
+                </p>
+                <Button onClick={() => refetch()}>다시 시도</Button>
               </div>
             ) : (
               <div className="flex w-full flex-col gap-1">

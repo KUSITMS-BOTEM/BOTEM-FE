@@ -31,9 +31,17 @@ jobs:
           - label: MSW 빌드 · 전후 비교용
             config: lighthouserc.mock.json
             msw: "1"
+            # 서버 컴포넌트의 Node fetch는 상대 경로를 못 받아, 없으면 공유 페이지가 오류 화면으로 측정된다(playwright.config.ts와 같은 값)
+            apiBaseUrl: https://api.botem.test
+          # 공유 링크로 처음 들어오는 비회원 화면. 로그인 쿠키를 보내지 않는다
+          - label: MSW 빌드 · 비회원 · 전후 비교용
+            config: lighthouserc.guest.json
+            msw: "1"
+            apiBaseUrl: https://api.botem.test
     env:
       NEXT_PUBLIC_MSW_ENABLED: ${{ matrix.msw }}
       NEXT_PUBLIC_MSW_LIGHTHOUSE: ${{ matrix.msw }}
+      NEXT_PUBLIC_API_BASE_URL: ${{ matrix.apiBaseUrl }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -51,10 +59,14 @@ jobs:
 
       - run: pnpm build
 
+      # 러너마다 CPU가 달라 점수가 흔들리지 않게, 이 러너의 CPU를 재서 감속 배율을 넣은 설정을 만든다
+      - name: CPU 감속 배율 계산
+        run: node .github/scripts/calibrateLighthouseCpu.mjs ${{ matrix.config }} "$RUNNER_TEMP/lighthouserc.json"
+
       # 점수 기준은 lighthouserc.json에서 warn으로만 두어 PR을 막지 않는다
       - name: Lighthouse 측정
         run: |
-          pnpm exec lhci autorun --config=${{ matrix.config }}
+          pnpm exec lhci autorun --config="$RUNNER_TEMP/lighthouserc.json"
           # temporary-public-storage 업로드는 links.json만 남기므로, 점수 요약용 manifest.json을 filesystem 타깃으로 따로 만든다
           pnpm exec lhci upload --target=filesystem --outputDir=.lighthouseci/fs
 
@@ -84,7 +96,7 @@ jobs:
               | "| \(.url) | \(pct("performance")) | \(pct("accessibility")) | \(pct("best-practices")) | \(pct("seo")) | [보기](\($links[0][.url])) |"
             ' "$MANIFEST"
             echo ""
-            echo "[실행 로그]($RUN_URL)"
+            echo "$LH_CPU_NOTE · [실행 로그]($RUN_URL)"
           } > "$OUT"
           cat "$OUT" >> "$GITHUB_STEP_SUMMARY"
 

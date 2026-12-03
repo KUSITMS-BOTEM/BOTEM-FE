@@ -6,19 +6,17 @@ if (process.env.NODE_ENV === "development") {
   require("react-devtools-cdt-mcp/register");
 }
 
-import * as Sentry from "@sentry/nextjs";
+import { captureRouterTransitionStart, listenEarlyErrors, loadSentry } from "@/lib/sentryClient";
 
-import { sentryBaseOptions } from "@/lib/sentry";
+listenEarlyErrors();
 
-// 백엔드 CORS가 sentry-trace·baggage 헤더를 허용하기 전에 API 도메인을 넣으면 모든 API 요청이 preflight에서 막힌다.
-// 비어 있으면 옵션을 넘기지 않아 SDK 기본값(같은 도메인만)으로 동작한다.
-const traceTargets = process.env.NEXT_PUBLIC_SENTRY_TRACE_TARGETS?.split(",")
-  .map(target => target.trim())
-  .filter(Boolean);
+const startSentry = () => loadSentry().catch(() => {});
 
-Sentry.init({
-  ...sentryBaseOptions,
-  ...(traceTargets?.length ? { tracePropagationTargets: traceTargets } : {}),
-});
+// 첫 화면 JS와 대역을 다투지 않게 페이지 로드가 끝난 뒤 받는다. Safari는 requestIdleCallback이 없을 수 있다
+const scheduleSentry = () =>
+  "requestIdleCallback" in window ? requestIdleCallback(startSentry) : setTimeout(startSentry, 1);
 
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+if (document.readyState === "complete") scheduleSentry();
+else window.addEventListener("load", scheduleSentry, { once: true });
+
+export const onRouterTransitionStart = captureRouterTransitionStart;

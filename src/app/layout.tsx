@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 
+import GoogleAnalytics from "@/lib/GoogleAnalytics";
 import MswProvider from "@/lib/MswProvider";
 import QueryProvider from "@/lib/QueryProvider";
 import GlobalErrorDialog from "@/lib/GlobalErrorDialog";

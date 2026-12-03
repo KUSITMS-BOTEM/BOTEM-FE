@@ -11,7 +11,7 @@ import { getMockCompletedGiftVerification } from "@/mocks/mockGiftVerifications"
 import { isMockFailure, mockServerErrorResponse } from "@/mocks/mockFailure";
 import { fromMockShareKey, toMockShareKey } from "@/mocks/mockShareKey";
 import { MOCK_RECOMMENDED_PRODUCTS } from "@/mocks/mockRecommendedProducts";
-import { mockPicsumUrl } from "@/mocks/mockImageUrl";
+import { mockPicsumUrl, mockStaticImageUrl } from "@/mocks/mockImageUrl";
 import type { ClosedFundingListResponse } from "@/types/funding/closedFunding";
 import type {
   FundingResultContributionResponse,
@@ -22,7 +22,10 @@ import type {
   OwnerFundingDetailResponse,
   OwnerFundingParticipantResponse,
 } from "@/types/funding/ownerFundingDetail";
-import type { FundingDetailResponse } from "@/types/funding/fundingDetail";
+import type {
+  FundingDetailGiftVerification,
+  FundingDetailResponse,
+} from "@/types/funding/fundingDetail";
 import type { RollingPaperMessage } from "@/types/funding/rollingPaper";
 import type {
   SurpriseGiftPreparationResponse,
@@ -350,6 +353,13 @@ export const MOCK_CANCELLED_FUNDING_ID = 95;
 export const MOCK_SERVER_ERROR_FUNDING_ID = 93;
 // 받는 사람 결과 화면의 목표 달성 분기(쿠팡 구매만 노출)를 확인하는 서프라이즈
 export const MOCK_SURPRISE_ACHIEVED_ID = 94;
+// 서버 목과 Lighthouse는 localStorage의 인증 완료 기록을 쓸 수 없어, 처음부터 선물 인증이 끝난 펀딩을 따로 둔다
+export const MOCK_GIFT_VERIFIED_FUNDING_ID = 92;
+const MOCK_GIFT_VERIFICATION: FundingDetailGiftVerification = {
+  imageUrl: mockStaticImageUrl("/mocks/products/product-1.jpg"),
+  thankYouMessage: "덕분에 잘 쓸게 고마워!",
+  completedAt: "2026-11-30T12:00:00",
+};
 
 // 열기·선물 준비 완료 시각. 새로고침 전까지 유지해 다시 들어왔을 때의 화면을 확인할 수 있다
 const mockOpenedSurprises = new Map<number, string>();
@@ -688,7 +698,10 @@ export const fundingHandlers = [
         fundingId,
         shareKey,
         ownerPreview,
-        giftVerification: getMockCompletedGiftVerification(fundingId),
+        giftVerification:
+          fundingId === MOCK_GIFT_VERIFIED_FUNDING_ID
+            ? MOCK_GIFT_VERIFICATION
+            : getMockCompletedGiftVerification(fundingId),
       },
       error: null,
     });
