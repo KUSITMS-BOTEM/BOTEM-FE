@@ -46,7 +46,8 @@ const WAVE_TRANSITION = {
   rotate: { ...LOOP, times: WAVE_TIMES },
 };
 
-// 블렌드는 모션이 걸린 요소 자신에 둔다. 조상에 transform이 있으면 카드 배경과 섞이지 않는다
+// 블렌드 요소의 조상에 transform이 있으면 카드 배경과 섞이지 않는다
+// 물결 층은 움직이는 clip 요소가 아니라 정지한 래퍼에 블렌드를 둔다. clip 경계에 1px 선이 깜빡이는 걸 막는다
 const BOX = "absolute top-[37px] left-[25px] flex size-[358.42px] items-center justify-center";
 const SHAPE = "relative size-[287.114px] flex-none rotate-[-16.97deg]";
 
