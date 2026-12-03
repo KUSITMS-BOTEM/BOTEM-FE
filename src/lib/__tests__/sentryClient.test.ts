@@ -110,7 +110,8 @@ describe("sentryClient", () => {
   });
 
   it("SDK를 받지 못해도 예외를 던지지 않고 다음 호출에서 다시 받는다", async () => {
-    vi.doMock("@/lib/sentryClientInit", () => {
+    // 여기서 doMock을 또 부르면 beforeEach의 mock과 등록 순서가 뒤바뀔 수 있어 첫 로드만 실패시킨다
+    initSdk.mockImplementationOnce(() => {
       throw new Error("ChunkLoadError");
     });
     const client = await importClient();
@@ -119,7 +120,6 @@ describe("sentryClient", () => {
     await expect(client.loadSentry()).rejects.toThrow();
     expect(captureException).not.toHaveBeenCalled();
 
-    mockSdk();
     const error = new Error("두 번째");
     client.captureException(error);
 
