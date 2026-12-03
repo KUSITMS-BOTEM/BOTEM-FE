@@ -36,7 +36,7 @@ export type ChangeFundingProductResponse = {
 
 export type GiftChoiceResponse = {
   fundingId: number;
-  // 서프라이즈는 선물 인증을 하지 않아 null
+  // 선물 인증이 생기기 전에 완료된 서프라이즈만 null
   giftVerificationId: number | null;
   productName: string;
   productImageUrl: string;

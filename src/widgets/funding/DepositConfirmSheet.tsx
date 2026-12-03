@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import BottomSheet, { type BottomSheetEnterTransition } from "@/components/BottomSheet";
 import Button from "@/components/Button";
@@ -13,6 +13,7 @@ import ToastMessage from "@/components/ToastMessage";
 import { useDecideContributionsMutation } from "@/hooks/mutations/contribution/useDecideContributionsMutation";
 import { useUndoContributionDecisionsMutation } from "@/hooks/mutations/contribution/useUndoContributionDecisionsMutation";
 import { usePendingContributionsQuery } from "@/hooks/queries/contribution/usePendingContributionsQuery";
+import { useToast } from "@/hooks/useToast";
 import type { PendingContributionResponse } from "@/types/contribution/contribution";
 import {
   type DepositAction,
@@ -33,7 +34,6 @@ const SKELETON_COUNT = 2;
 
 type DepositToast = {
   text: string;
-  show: boolean;
   // 있으면 처리 결과 토스트라 '실행 취소' 버튼을 붙이고, 누르면 이 참여들을 되돌린다
   undo?: { fundingId: number; contributions: PendingContributionResponse[] };
 };
@@ -66,8 +66,7 @@ export default function DepositConfirmSheet({
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   // 클릭 즉시 버튼을 잠근다. isPending은 다음 렌더에야 반영돼 그 사이의 연타를 막지 못한다
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [toast, setToast] = useState<DepositToast | null>(null);
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const { toast, showToast, hideToast } = useToast<DepositToast>(TOAST_DURATION_MS);
   // 닫을 때마다 올린다. 홈은 시트 하나를 카드마다 재사용해, 닫은 뒤 도착한 응답이 다른 카드 시트를 건드리지 않게 한다
   const sessionRef = useRef(0);
 
@@ -82,17 +81,6 @@ export default function DepositConfirmSheet({
   const hasSelection = pendingDeposits.some(({ id }) => selectedIds.includes(id));
   const isAllSelected = count > 0 && pendingDeposits.every(({ id }) => selectedIds.includes(id));
   const isBusy = isSubmitting || decideMutation.isPending || undoMutation.isPending;
-
-  useEffect(() => () => clearTimeout(toastTimerRef.current), []);
-
-  const showToast = (next: Omit<DepositToast, "show">) => {
-    clearTimeout(toastTimerRef.current);
-    setToast({ ...next, show: true });
-    toastTimerRef.current = setTimeout(
-      () => setToast(prev => prev && { ...prev, show: false }),
-      TOAST_DURATION_MS,
-    );
-  };
 
   // 누르는 즉시 서버에 반영한다. 선택한 건은 한 요청으로 함께 처리돼 일부만 성공하는 경우가 없다
   const handleProcess = async (action: DepositAction) => {
@@ -141,16 +129,14 @@ export default function DepositConfirmSheet({
     const undo = toast?.undo;
     // 앞선 실행 취소가 요청 중이면 토스트를 남겨 다시 누를 수 있게 한다
     if (!undo || undoMutation.isPending) return;
-    clearTimeout(toastTimerRef.current);
-    setToast(prev => prev && { ...prev, show: false });
+    hideToast();
     undoMutation.mutate(undo);
   };
 
   const handleClose = () => {
     sessionRef.current += 1;
-    clearTimeout(toastTimerRef.current);
     setSelectedIds([]);
-    setToast(null);
+    hideToast();
     onClose();
   };
 
@@ -162,14 +148,14 @@ export default function DepositConfirmSheet({
   // 토스트가 없을 때도 비워 둔 채 마운트한다. 안내와 함께 새로 생긴 live region은 스크린리더가 읽지 않는다
   const toastNode = toast?.undo ? (
     <ToastMessage
-      show={toast.show}
+      show
       text={toast.text}
       showButton
       buttonText="실행 취소"
       onButtonClick={handleUndo}
     />
   ) : (
-    <ToastMessage show={toast?.show ?? false} text={toast?.text ?? ""} />
+    <ToastMessage show={toast !== null} text={toast?.text ?? ""} />
   );
 
   return (

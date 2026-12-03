@@ -253,7 +253,6 @@ describe("Profile", () => {
         "https://example.com/old.png",
       ),
     );
-    expect(mockRevokeObjectURL).toHaveBeenCalledWith("blob:mock-url");
   });
 
   it("미리보기 로드가 실패한 뒤 previewResetKey가 바뀌면 기본 아바타 대신 이전 imageUrl이 다시 보인다", async () => {
@@ -289,16 +288,35 @@ describe("Profile", () => {
     expect(container.querySelector("img")).not.toBeInTheDocument();
   });
 
-  it("컴포넌트가 unmount되면 생성된 미리보기 URL이 revokeObjectURL로 해제된다", async () => {
+  it.each([
+    ["로드가 끝나면", fireEvent.load],
+    ["로드에 실패하면", fireEvent.error],
+  ])("미리보기 %s 만들어 둔 URL을 해제한다", async (_, fireImageEvent) => {
     const file = new File(["dummy"], "photo.png", { type: "image/png" });
-    const { container, unmount } = render(<Profile />);
+    const { container } = render(<Profile />);
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
 
     await userEvent.upload(input, file);
-    await screen.findByAltText("프로필 이미지");
-    unmount();
+    const image = await screen.findByAltText("프로필 이미지");
+    expect(mockRevokeObjectURL).not.toHaveBeenCalled();
+    fireImageEvent(image);
 
     expect(mockRevokeObjectURL).toHaveBeenCalledWith("blob:mock-url");
+  });
+
+  it("미리보기 로드가 끝난 뒤 다시 렌더돼도 URL을 새로 만들지 않고 미리보기를 유지한다", async () => {
+    const file = new File(["dummy"], "photo.png", { type: "image/png" });
+    const { container, rerender } = render(<Profile />);
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+
+    await userEvent.upload(input, file);
+    const image = await screen.findByAltText("프로필 이미지");
+    fireEvent.load(image);
+    rerender(<Profile isUploading />);
+
+    expect(screen.getByAltText("프로필 이미지")).toBe(image);
+    expect(image).toHaveAttribute("src", "blob:mock-url");
+    expect(mockCreateObjectURL).toHaveBeenCalledTimes(1);
   });
 });
 

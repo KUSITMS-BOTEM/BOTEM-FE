@@ -23,7 +23,6 @@ type BotemEditSheetProps = {
   onSubmit: (name: string, password: string) => void;
   // 일치하는 보탬이 없을 때처럼 시트를 닫지 않고 재입력을 안내할 문구
   errorMessage?: string;
-  // 확인 요청 중에는 중복 제출을 막는다
   isPending?: boolean;
   className?: string;
 };

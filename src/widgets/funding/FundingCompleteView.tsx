@@ -12,6 +12,7 @@ import PageExitMotion from "@/components/effects/PageExitMotion";
 import ToastMessage from "@/components/ToastMessage";
 import { usePageExit } from "@/hooks/usePageExit";
 import { usePreparedImageSave } from "@/hooks/usePreparedImageSave";
+import { useToast } from "@/hooks/useToast";
 import type { FundingCompleteData } from "@/utils/funding/toFundingCompleteData";
 import FundingBragCard from "@/widgets/funding/FundingBragCard";
 import FundingCompleteTitle from "@/widgets/funding/FundingCompleteTitle";
@@ -51,8 +52,7 @@ export default function FundingCompleteView({
   // 0: 빈 화면, 1: 자랑 카드, 2: 자랑 카드 + 공유 버튼
   const [step, setStep] = useState(0);
   const cardRef = useRef<HTMLDivElement>(null);
-  const [saveFailed, setSaveFailed] = useState(false);
-  const failTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const { toast: saveFailed, showToast: showSaveFailed } = useToast<true>(SAVE_FAIL_TOAST_MS);
   const [isSharing, setIsSharing] = useState(false);
   const scene = reduceMotion ? 2 : step;
   const isShareScene = scene >= 1;
@@ -70,17 +70,13 @@ export default function FundingCompleteView({
     return () => timers.forEach(clearTimeout);
   }, [reduceMotion]);
 
-  useEffect(() => () => clearTimeout(failTimerRef.current), []);
-
   const handleShare = async () => {
     if (isSharing) return;
     setIsSharing(true);
     try {
       await saveImage();
     } catch {
-      setSaveFailed(true);
-      clearTimeout(failTimerRef.current);
-      failTimerRef.current = setTimeout(() => setSaveFailed(false), SAVE_FAIL_TOAST_MS);
+      showSaveFailed(true);
     } finally {
       setIsSharing(false);
     }
@@ -179,7 +175,7 @@ export default function FundingCompleteView({
           </motion.div>
         )}
         <ToastMessage
-          show={saveFailed}
+          show={saveFailed !== null}
           state={false}
           text="이미지를 저장하지 못했어요"
           className="pointer-events-none fixed bottom-32 left-1/2 z-20 -translate-x-1/2"

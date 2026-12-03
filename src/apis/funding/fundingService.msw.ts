@@ -837,8 +837,7 @@ export const fundingHandlers = [
       success: true,
       data: {
         fundingId,
-        // 서프라이즈는 선물 인증 대기로 가지 않아 인증 ID가 없다
-        giftVerificationId: !management || management.type === "SURPRISE" ? null : fundingId,
+        giftVerificationId: fundingId,
         productName: product.name,
         productImageUrl: product.imageUrl,
         productUrl: product.url,

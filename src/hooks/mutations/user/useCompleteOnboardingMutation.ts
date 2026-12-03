@@ -1,16 +1,17 @@
 import { useRouter } from "next/navigation";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { userService } from "@/apis/user/userService";
 import { userMeQueryKey } from "@/hooks/queries/user/useMyProfileQuery";
-import { queryClient, showErrorDialogThen } from "@/lib/queryClient";
+import { showErrorDialogThen } from "@/lib/queryClient";
 import { consumeLoginReturnPath } from "@/utils/auth/loginReturnPathStorage";
 import { clearSignupFlow } from "@/utils/auth/signupFlowStorage";
 import { markWishPromptPending } from "@/utils/wish/wishPromptStorage";
 
 export const useCompleteOnboardingMutation = () => {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: userService.completeOnboarding,

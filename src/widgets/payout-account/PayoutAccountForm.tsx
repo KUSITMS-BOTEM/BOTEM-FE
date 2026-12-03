@@ -1,6 +1,6 @@
 "use client";
 
-import { type ClipboardEvent, useEffect, useState } from "react";
+import { type ClipboardEvent, useState } from "react";
 
 import { motion, MotionConfig } from "framer-motion";
 
@@ -8,6 +8,7 @@ import SelectBox from "@/components/SelectBox";
 import TextField from "@/components/TextField";
 import Title from "@/components/Title";
 import ToastMessage from "@/components/ToastMessage";
+import { useToast } from "@/hooks/useToast";
 import { BANKS, type BankCode } from "@/constants/bank";
 import {
   readClipboardText,
@@ -27,7 +28,6 @@ type PayoutAccountFormProps = {
   bank: BankCode | null;
   onAccountNumberChange: (accountNumber: string) => void;
   onBankChange: (bank: BankCode) => void;
-  // false면 등장 모션 없이 바로 보여준다
   animated?: boolean;
 };
 
@@ -40,21 +40,15 @@ export default function PayoutAccountForm({
   animated = true,
 }: PayoutAccountFormProps) {
   const [bankSheetOpen, setBankSheetOpen] = useState(false);
-  const [toastText, setToastText] = useState<string | null>(null);
+  const { toast: toastText, showToast } = useToast<string>(TOAST_DURATION_MS);
   const bankName = BANKS.find(item => item.code === bank)?.name ?? "";
-
-  useEffect(() => {
-    if (!toastText) return;
-    const timer = setTimeout(() => setToastText(null), TOAST_DURATION_MS);
-    return () => clearTimeout(timer);
-  }, [toastText]);
 
   const handlePasteFromClipboard = async () => {
     const text = await readClipboardText();
     const action = resolveClipboardPasteAction(parseClipboardAccount(text));
     if (action.accountNumber) onAccountNumberChange(action.accountNumber);
     if (action.bankCode) onBankChange(action.bankCode);
-    if (action.toastText) setToastText(action.toastText);
+    if (action.toastText) showToast(action.toastText);
   };
 
   // "은행명 계좌번호" 형식일 때만 가로채 은행까지 채운다. 그 외엔 기본 붙여넣기에 맡겨 숫자만 필터링되게 한다

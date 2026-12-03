@@ -1,8 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ERROR_MESSAGES } from "@/constants/errorMessages";
-import { useErrorDialogStore } from "@/store/errorDialogStore";
 import { useWishToastStore } from "@/store/wishToastStore";
 import { useDeleteWishMutation } from "@/hooks/mutations/wish/useDeleteWishMutation";
 import { useHomeFundingsQuery } from "@/hooks/queries/home/useHomeFundingsQuery";
@@ -26,10 +24,11 @@ vi.mock("@/hooks/mutations/wish/useDeleteWishMutation", () => ({
 const replace = vi.fn();
 const back = vi.fn();
 const push = vi.fn();
+const notFound = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace, back, push }),
   useParams: () => ({ wishId: "1" }),
-  notFound: vi.fn(),
+  notFound: () => notFound(),
 }));
 
 // jsdom은 HTMLDialogElement의 showModal/close를 구현하지 않아 open 속성만 토글하도록 대체한다
@@ -295,21 +294,20 @@ describe("WishDetailContainer", () => {
     expect(screen.queryByText(LIMIT_MESSAGE)).not.toBeInTheDocument();
   });
 
-  it("인증 에러(AUTH_*)면 랜딩('/')으로 replace한다", () => {
-    mockWishQuery({ error: new ApiError("AUTH_001", "인증 실패") as never });
+  it("WISH_002 에러면 notFound를 호출한다", () => {
+    mockWishQuery({ error: new ApiError("WISH_002", "위시 없음") as never });
 
     render(<WishDetailContainer />);
 
-    expect(replace).toHaveBeenCalledWith("/");
+    expect(notFound).toHaveBeenCalled();
   });
 
-  it("그 외 API 에러면 매핑 테이블 메시지로 전역 Dialog를 띄운다", () => {
-    mockWishQuery({ error: new ApiError("WISH_001", "위시 조회 실패") as never });
+  it("인증이 만료돼도 화면에서 직접 이동하지 않고 전역 안내에 맡긴다", () => {
+    mockWishQuery({ error: new ApiError("AUTH_EXPIRED") as never });
 
     render(<WishDetailContainer />);
 
-    expect(useErrorDialogStore.getState().message).toBe(ERROR_MESSAGES.WISH_001.message);
+    expect(screen.getByText("위시 정보를 불러오지 못했어요")).toBeInTheDocument();
     expect(replace).not.toHaveBeenCalled();
-    useErrorDialogStore.getState().closeErrorDialog();
   });
 });

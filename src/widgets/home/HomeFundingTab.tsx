@@ -55,7 +55,7 @@ export default function HomeFundingTab({ onAddWish, onOpenFunding }: HomeFunding
   const profile = profileQuery.data;
   const fundingsQuery = useHomeFundingsQuery();
   const fundingCards = fundingsQuery.data?.fundingCards;
-  // 공개 카드는 실패해도 홈을 막지 않고 카드만 생략한다 (훅에서 전역 에러 토스트도 끈다)
+  // 공개 카드는 실패해도 홈을 막지 않고 카드만 생략한다 (훅에서 전역 에러 다이얼로그도 끈다)
   // 받는 사람에게 공개된 서프라이즈가 여러 개면 공개 시각이 오래된 것(서버 순서상 첫 번째)부터 알린다
   const surpriseRevealsQuery = useHomeSurpriseRevealsQuery();
   const surpriseReveal = surpriseRevealsQuery.data?.cards[0];

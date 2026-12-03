@@ -7,6 +7,8 @@ import { contributionService } from "@/apis/contribution/contributionService";
 import { useUndoContributionDecisionsMutation } from "@/hooks/mutations/contribution/useUndoContributionDecisionsMutation";
 import { pendingContributionsQueryKey } from "@/hooks/queries/contribution/usePendingContributionsQuery";
 import { fundingManagementQueryKey } from "@/hooks/queries/funding/useFundingManagementQuery";
+import { fundingResultQueryKey } from "@/hooks/queries/funding/useFundingResultQuery";
+import { surpriseGiftPreparationQueryKey } from "@/hooks/queries/funding/useSurpriseGiftPreparationQuery";
 import { homeFundingsQueryKey } from "@/hooks/queries/home/useHomeFundingsQuery";
 import type {
   PendingContributionListResponse,
@@ -78,7 +80,7 @@ describe("useUndoContributionDecisionsMutation", () => {
     expect(result.current.data).toEqual(response);
   });
 
-  it("성공하면 해당 펀딩의 pending 목록·관리 상세와 홈 펀딩 목록 쿼리를 무효화한다", async () => {
+  it("성공하면 해당 펀딩의 pending 목록·관리 상세·결과·선물 준비와 홈 펀딩 목록 쿼리를 무효화한다", async () => {
     vi.mocked(contributionService.undoContributionDecisions).mockResolvedValue(response);
     const { wrapper, invalidateQueries } = setup();
     const { result } = renderHook(() => useUndoContributionDecisionsMutation(), { wrapper });
@@ -89,6 +91,10 @@ describe("useUndoContributionDecisionsMutation", () => {
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: pendingContributionsQueryKey(5) });
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: homeFundingsQueryKey });
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: fundingManagementQueryKey(5) });
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: fundingResultQueryKey(5) });
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: surpriseGiftPreparationQueryKey(5),
+    });
   });
 
   it("응답 전에 pending 목록에 항목을 참여 시각·id 오름차순으로 되살리고 건수를 맞춘다", async () => {
@@ -192,5 +198,9 @@ describe("useUndoContributionDecisionsMutation", () => {
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: pendingContributionsQueryKey(5) });
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: homeFundingsQueryKey });
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: fundingManagementQueryKey(5) });
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: fundingResultQueryKey(5) });
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: surpriseGiftPreparationQueryKey(5),
+    });
   });
 });

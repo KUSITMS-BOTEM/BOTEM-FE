@@ -7,7 +7,7 @@ import { contributionService } from "@/apis/contribution/contributionService";
 import { useFundingContributionStore } from "@/store/fundingContributionStore";
 import { useGuestBotemStore } from "@/store/guestBotemStore";
 import { ApiError } from "@/types/api";
-import type { LetterWriteValues } from "@/widgets/letter-paper/LetterWriteSheet";
+import type { LetterWriteValues } from "@/types/contribution/letter";
 import { useContributionFlow } from "@/widgets/funding/useContributionFlow";
 
 const replace = vi.fn();

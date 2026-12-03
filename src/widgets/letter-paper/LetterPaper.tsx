@@ -35,7 +35,6 @@ export type LetterPaperProps = {
   iconSlotsActive?: boolean;
   // 사진 슬롯을 보이지 않게 한다. 선택한 사진은 유지된다
   hidePhotoSlot?: boolean;
-  // 사진 슬롯을 눌러도 파일 선택창이 열리지 않게 한다
   photoSlotDisabled?: boolean;
   // 사진 슬롯을 붙일 자리로 강조한다(편지 작성 화면에서 사진 추가 툴을 골랐을 때)
   photoSlotActive?: boolean;
@@ -128,7 +127,6 @@ export default function LetterPaper({
           TEXT_SIZE_CLASS[size],
           LETTER_PAPER_TEXT_CLASS[style][color],
         )}>
-        {/* 슬롯을 비껴가는 계단형 영역 (좌상단 기준 px, Figma 슬롯 bbox 기준) */}
         <span aria-hidden className={cn("float-right h-[257px]", LETTER_SLOT_SHAPE_CLASS)} />
         {textSlot ?? text}
       </BodyTag>

@@ -313,7 +313,6 @@ export type GiftAnimationVariant = "wiggle" | "open";
 
 type GiftAnimationProps = {
   variant: GiftAnimationVariant;
-  /** false면 애니메이션 없이 정지 상태로 그린다 */
   playing?: boolean;
   className?: string;
 };
@@ -322,7 +321,6 @@ export default function GiftAnimation({ variant, playing = true, className }: Gi
   const reduceMotion = useReducedMotion();
   const isWiggle = variant === "wiggle";
 
-  // 정지 요청이거나 모션 감소 설정이면 initial(정지 상태)만 적용한다
   const shouldAnimate = playing && !reduceMotion;
   const play = (preset: MotionPreset | null) =>
     preset

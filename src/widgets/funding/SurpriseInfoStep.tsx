@@ -43,7 +43,6 @@ type SurpriseInfoStepProps = {
   initialValues?: SurpriseInfoValues;
   // 수정 모드 없이 값만 미리 채운다. 수정 시트에서 바꾼 값을 숨겨 둔 입력 단계에 반영할 때 쓴다
   defaultValues?: SurpriseInfoValues;
-  // 있으면 CTA에 이전 버튼을 둔다
   onPrev?: () => void;
   submitLabel?: string;
 };

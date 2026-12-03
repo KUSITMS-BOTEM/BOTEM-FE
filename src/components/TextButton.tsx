@@ -12,7 +12,6 @@ type TextButtonOwnProps = {
   size?: TextButtonSize;
   disabled?: boolean;
   rightIcon?: boolean;
-  // rightIcon이 true일 때 기본 chevron 대신 보여줄 아이콘 (예: 다시 불러오기)
   icon?: ReactNode;
   label: string;
 };
@@ -25,7 +24,6 @@ type SizeStyle = {
   iconSize: AssetSize;
 };
 
-// Figma 실측: small·medium 아이콘은 동일하게 16px, large만 20px
 const SIZE_STYLE: Record<TextButtonSize, SizeStyle> = {
   small: { font: "[font:var(--semantic-label-x-small)]", iconSize: "xsmall" },
   medium: { font: "[font:var(--semantic-label-small)]", iconSize: "xsmall" },

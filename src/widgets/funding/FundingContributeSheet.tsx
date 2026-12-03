@@ -58,7 +58,6 @@ export default function FundingContributeSheet({
   const isOverMax = amount > maxAmount;
   const isEmpty = touched && amount <= 0;
 
-  // 시트를 닫으면 다음에 열 때 빈 입력으로 시작한다
   const handleClose = () => {
     setAmount(0);
     setTouched(false);

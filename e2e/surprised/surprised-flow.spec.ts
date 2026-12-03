@@ -53,7 +53,7 @@ test.describe("서프라이즈 받는 사람의 공개와 결과", () => {
     await expect(changeGift).toBeHidden();
   });
 
-  test("목표를 달성한 서프라이즈는 결과에서 쿠팡 구매만 보이고 선물 인증 안내가 없다", async ({
+  test("목표를 달성한 서프라이즈는 결과에서 쿠팡 구매와 선물 인증 안내만 보인다", async ({
     page,
   }) => {
     await seedLoginCookies(page);
@@ -65,8 +65,7 @@ test.describe("서프라이즈 받는 사람의 공개와 결과", () => {
     await expect(page.getByRole("heading", { name: /459,000원이\s*모두 모였어요/ })).toBeVisible();
     await expect(page.getByRole("button", { name: "다른 선물 고르기" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "차액으로 구매" })).toHaveCount(0);
-    // 서프라이즈는 선물 인증을 하지 않는다 (docs/decisions/surprise_gift_flow_without_verification.md)
-    await expect(page.getByText("24시간 안에 구매 후 인증해 주세요")).toHaveCount(0);
+    await expect(page.getByText("24시간 안에 구매 후 인증해 주세요")).toBeVisible();
     await expectNoA11yViolations(page, "서프라이즈 결과(목표 달성)");
 
     await expectPurchaseTab(

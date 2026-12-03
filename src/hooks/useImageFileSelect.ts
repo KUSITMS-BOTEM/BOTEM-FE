@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useRef, type ChangeEvent } from "react";
+
+import { useToast } from "@/hooks/useToast";
 
 type UseImageFileSelectOptions = {
   allowedTypes?: string[];
@@ -16,13 +18,11 @@ export function useImageFileSelect({
   onSelect,
 }: UseImageFileSelectOptions) {
   const latestRequestIdRef = useRef(0);
-  const [errorText, setErrorText] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!errorText) return;
-    const timer = setTimeout(() => setErrorText(null), TOAST_DURATION_MS);
-    return () => clearTimeout(timer);
-  }, [errorText]);
+  const {
+    toast: errorText,
+    showToast: showErrorText,
+    hideToast: hideErrorText,
+  } = useToast<string>(TOAST_DURATION_MS);
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -33,13 +33,13 @@ export function useImageFileSelect({
     const requestId = ++latestRequestIdRef.current;
 
     if (allowedTypes && !allowedTypes.includes(file.type)) {
-      setErrorText(
+      showErrorText(
         `${allowedTypes.map(type => type.split("/")[1].replace("jpeg", "jpg")).join(", ")} 파일만 올릴 수 있어요`,
       );
       return;
     }
     if (maxSizeBytes && file.size > maxSizeBytes) {
-      setErrorText(`${Math.floor(maxSizeBytes / (1024 * 1024))}MB 이하의 파일만 올릴 수 있어요`);
+      showErrorText(`${Math.floor(maxSizeBytes / (1024 * 1024))}MB 이하의 파일만 올릴 수 있어요`);
       return;
     }
 
@@ -48,11 +48,11 @@ export function useImageFileSelect({
       const bitmap = await createImageBitmap(file);
       bitmap.close();
       if (requestId !== latestRequestIdRef.current) return;
-      setErrorText(null);
+      hideErrorText();
       onSelect(file);
     } catch {
       if (requestId !== latestRequestIdRef.current) return;
-      setErrorText(DECODE_ERROR_MESSAGE);
+      showErrorText(DECODE_ERROR_MESSAGE);
     }
   };
 

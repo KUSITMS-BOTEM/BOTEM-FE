@@ -111,4 +111,26 @@ describe("useImageFileSelect", () => {
       vi.useRealTimers();
     }
   });
+
+  it("같은 에러가 다시 나면 표시 시간을 처음부터 다시 잰다", async () => {
+    vi.useFakeTimers();
+    try {
+      const { result } = renderHook(() =>
+        useImageFileSelect({ allowedTypes: ["image/png"], onSelect: vi.fn() }),
+      );
+
+      await act(() => result.current.handleFileChange(changeEvent(imageFile("image/gif"))));
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      await act(() => result.current.handleFileChange(changeEvent(imageFile("image/gif"))));
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+
+      expect(result.current.errorText).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

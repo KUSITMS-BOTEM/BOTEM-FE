@@ -19,7 +19,6 @@ type DatePickerPopoverProps = {
   title?: string;
   onSelect: (date: string) => void;
   disabled?: boolean;
-  // 트리거 아이콘 버튼에 전달된다
   triggerProps: {
     id?: string;
     "aria-labelledby"?: string;

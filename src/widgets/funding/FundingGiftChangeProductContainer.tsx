@@ -1,27 +1,19 @@
 "use client";
 
-import { useEffect } from "react";
-
 import { notFound, useParams, useRouter } from "next/navigation";
 
 import { useRecommendedProductQuery } from "@/hooks/queries/recommended-product/useRecommendedProductQuery";
 import ProductDetailFallback from "@/components/ProductDetailFallback";
 import ProductDetailView from "@/components/ProductDetailView";
 import ProductDetailViewSkeleton from "@/components/skeleton/ProductDetailViewSkeleton";
-import { resolveRecommendedProductErrorAction } from "@/utils/recommended-product/resolveRecommendedProductErrorAction";
+import { ApiError } from "@/types/api";
 
 export default function FundingGiftChangeProductContainer() {
   const router = useRouter();
   const { productId } = useParams<{ productId: string }>();
   const { data: product, error, isLoading, refetch } = useRecommendedProductQuery(productId);
-  const errorAction = resolveRecommendedProductErrorAction(error);
 
-  useEffect(() => {
-    if (errorAction === "unauthorized") router.replace("/");
-    else if (errorAction === "alert") alert(error?.message);
-  }, [errorAction, error, router]);
-
-  if (errorAction === "notFound") notFound();
+  if (error instanceof ApiError && error.code === "PRODUCT_001") notFound();
   if (isLoading) return <ProductDetailViewSkeleton />;
 
   if (!product) {
@@ -43,7 +35,7 @@ export default function FundingGiftChangeProductContainer() {
     );
   }
 
-  // 선물 변경 API 스펙이 아직 없어 CTA 동작은 연결하지 않았다
+  // 선물 변경 API가 위시(wishId)만 받아 추천 상품으로 바꾸는 CTA 동작은 연결하지 않았다
   return (
     <ProductDetailView
       productImageUrl={product.imageUrl}

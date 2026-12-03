@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import Image from "next/image";
 
@@ -57,13 +57,13 @@ export default function Profile({
 }: ProfileProps) {
   const Fallback = PROFILE_FALLBACKS[color];
   const inputRef = useRef<HTMLInputElement>(null);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const { errorText, handleFileChange } = useImageFileSelect({
     allowedTypes,
     maxSizeBytes,
     onSelect: file => {
-      setSelectedFile(file);
+      setPreviewUrl(URL.createObjectURL(file));
+      setImageLoadError(false);
       onImageChange?.(file);
     },
   });
@@ -73,29 +73,21 @@ export default function Profile({
   // 업로드 성공으로 서버의 imageUrl이 갱신되면 로컬 미리보기를 내려 서버 URL이 보이게 한다 — effect가 아닌 렌더 중 동기화
   if (imageUrl !== syncedImageUrl) {
     setSyncedImageUrl(imageUrl);
-    setSelectedFile(null);
+    setPreviewUrl(null);
     setImageLoadError(false);
   }
 
   const [syncedResetKey, setSyncedResetKey] = useState(previewResetKey);
   if (previewResetKey !== syncedResetKey) {
     setSyncedResetKey(previewResetKey);
-    setSelectedFile(null);
+    setPreviewUrl(null);
     setImageLoadError(false);
   }
 
-  useEffect(() => {
-    if (!selectedFile) return;
-    const url = URL.createObjectURL(selectedFile);
-    // objectURL 생성이 브라우저 리소스를 할당하는 부수효과라 렌더/useMemo가 아닌 이펙트에서 생성·해제를 같이 묶어야 함
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPreviewUrl(url);
-    setImageLoadError(false);
-    return () => {
-      URL.revokeObjectURL(url);
-      setPreviewUrl(null);
-    };
-  }, [selectedFile]);
+  // 로드가 끝난 img는 URL을 해제해도 화면에 남으므로 로드 시점에 해제한다
+  const revokePreviewUrl = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+  };
 
   const displayUrl = previewUrl ?? imageUrl;
 
@@ -110,7 +102,11 @@ export default function Profile({
             fill
             unoptimized
             className="object-cover"
-            onError={() => setImageLoadError(true)}
+            onLoad={revokePreviewUrl}
+            onError={() => {
+              revokePreviewUrl();
+              setImageLoadError(true);
+            }}
           />
         ) : (
           <Fallback className="size-full" />

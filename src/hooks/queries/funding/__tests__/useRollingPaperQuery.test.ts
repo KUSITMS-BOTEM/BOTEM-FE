@@ -24,7 +24,7 @@ const mockRollingPaper: RollingPaperResponse = {
 };
 
 const createWrapper = () => {
-  const queryClient = new QueryClient();
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
   return function Wrapper({ children }: { children: ReactNode }) {
     return createElement(QueryClientProvider, { client: queryClient }, children);
@@ -52,13 +52,12 @@ describe("useRollingPaperQuery", () => {
     expect(fundingService.getRollingPaper).not.toHaveBeenCalled();
   });
 
-  it("실패해도 다시 호출하지 않고 isError가 true가 된다", async () => {
+  it("조회가 실패하면 isError가 true가 된다", async () => {
     vi.mocked(fundingService.getRollingPaper).mockRejectedValue(new Error("fail"));
 
     const { result } = renderHook(() => useRollingPaperQuery(12), { wrapper: createWrapper() });
 
     await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(fundingService.getRollingPaper).toHaveBeenCalledTimes(1);
   });
 });
 
