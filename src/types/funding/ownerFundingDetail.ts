@@ -46,6 +46,7 @@ export type OwnerFundingDetailResponse = {
   deadline: string;
   revealAt: string | null;
   remainingDays: number | null;
+  confirmedAmount: number;
   confirmedPercentage: number;
   pendingPercentage: number;
   pendingContributionCount: number;

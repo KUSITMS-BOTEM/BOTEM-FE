@@ -2,7 +2,6 @@ import type {
   OwnerFundingDetailResponse,
   OwnerFundingParticipantResponse,
 } from "@/types/funding/ownerFundingDetail";
-import { calcFundingPercent } from "@/utils/funding/fundingProgress";
 import { formatSurpriseTitle, toOwnerFundingView } from "@/utils/funding/toOwnerFundingView";
 
 const participant = (
@@ -101,16 +100,13 @@ describe("toOwnerFundingView", () => {
     expect(formatSurpriseTitle("서연")).toBe("서연의\n서프라이즈 펀딩");
   });
 
-  it.each([0, 1, 33, 45, 99, 100])(
-    "확정 달성률 %i%%를 진행 카드가 다시 계산해도 같은 값이 나오는 금액으로 바꾼다",
-    confirmedPercentage => {
-      const { currentAmount, targetAmount } = toOwnerFundingView(
-        detail({ confirmedPercentage, targetAmount: 123457 }),
-      );
+  it("모인 금액은 달성률로 계산하지 않고 서버 확정 금액을 그대로 옮긴다", () => {
+    const view = toOwnerFundingView(
+      detail({ targetAmount: 123457, confirmedPercentage: 45, confirmedAmount: 56000 }),
+    );
 
-      expect(calcFundingPercent(currentAmount, targetAmount)).toBe(confirmedPercentage);
-    },
-  );
+    expect(view.currentAmount).toBe(56000);
+  });
 
   it("같은 사람이 여러 번 보탠 줄은 한 명으로 묶어 최대 3명만 프로필로 보여주고 나머지는 숫자로 센다", () => {
     const view = toOwnerFundingView(

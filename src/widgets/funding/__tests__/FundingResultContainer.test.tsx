@@ -131,6 +131,7 @@ const makeManagement = (
   deadline: "2026-11-13T23:59:59.999999",
   revealAt: null,
   remainingDays: null,
+  confirmedAmount: 298480,
   confirmedPercentage: 82,
   pendingPercentage: 0,
   pendingContributionCount: 0,
