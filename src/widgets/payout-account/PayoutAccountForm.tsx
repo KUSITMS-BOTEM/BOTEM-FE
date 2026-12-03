@@ -28,7 +28,6 @@ type PayoutAccountFormProps = {
   bank: BankCode | null;
   onAccountNumberChange: (accountNumber: string) => void;
   onBankChange: (bank: BankCode) => void;
-  // false면 등장 모션 없이 바로 보여준다
   animated?: boolean;
 };
 

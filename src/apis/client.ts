@@ -238,7 +238,6 @@ export const clientApi = {
     clientKy
       .delete(getUrl(path), { headers: options?.headers })
       .then(response => parseDeleteResponse<T>(response)),
-  // 쿠키(refreshToken)를 다루는 엔드포인트 전용 — 로컬 개발은 BFF(getAuthUrl)로 우회
   deleteAuth: <T>(path: string) =>
     clientKy.delete(getAuthUrl(path)).then(response => parseDeleteResponse<T>(response)),
 };

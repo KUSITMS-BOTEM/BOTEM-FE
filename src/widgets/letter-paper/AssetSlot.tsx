@@ -104,7 +104,6 @@ function PhotoSlot({
 
   return (
     <>
-      {/* 삭제 버튼이 슬롯 버튼 안에 중첩되지 않도록 둘을 형제로 두고, 위치·회전은 이 래퍼가 가진다 */}
       <div className={cn("relative size-[120px]", className)}>
         <button
           type="button"

@@ -106,7 +106,6 @@ export default function BotemEditFlow({
           onSave={save}
         />
       )}
-      {/* 확인을 누르면 수정 시트를 모두 닫아 처음 진입했던 화면으로 돌아간다 */}
       <Dialog
         kind="alert"
         open={isSavedOpen}

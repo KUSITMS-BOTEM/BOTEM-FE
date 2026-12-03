@@ -6,7 +6,6 @@ import Title from "@/components/Title";
 type SurpriseProfileExposureSheetProps = {
   open: boolean;
   recipientName: string;
-  // 예 = true, 아니오 = false
   onSelect: (showOnRecipientProfile: boolean) => void;
   onClose: () => void;
 };

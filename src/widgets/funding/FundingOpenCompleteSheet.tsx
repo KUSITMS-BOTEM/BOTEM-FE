@@ -27,20 +27,18 @@ type FundingOpenCompleteSheetProps = {
   shareKey: string;
   onClose: () => void;
   className?: string;
-} &
-  // 친구 몰래 연 직후 안내
-  (
-    | { variant: "surprise"; recipientName: string }
-    // 일반 펀딩을 연 직후 안내. 카드 제목은 호출부가 만든다
-    | { variant: "opened"; cardTitle: string }
-    // 펀딩 상세 더보기에서 공유 카드를 다시 받을 때. 카드 제목은 펀딩 제목으로 만든다
-    | {
-        variant: "funding";
-        cardTitle: string;
-        /** 카드에 보여줄 달성률(%) */
-        progress?: number;
-      }
-  );
+} & (
+  | { variant: "surprise"; recipientName: string }
+  // 일반 펀딩을 연 직후 안내. 카드 제목은 호출부가 만든다
+  | { variant: "opened"; cardTitle: string }
+  // 펀딩 상세 더보기에서 공유 카드를 다시 받을 때. 카드 제목은 펀딩 제목으로 만든다
+  | {
+      variant: "funding";
+      cardTitle: string;
+      /** 카드에 보여줄 달성률(%) */
+      progress?: number;
+    }
+);
 
 export default function FundingOpenCompleteSheet({
   open,

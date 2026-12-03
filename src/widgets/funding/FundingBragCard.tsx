@@ -34,7 +34,6 @@ type FundingBragCardProps = BragCardCopy & {
   deadline: string;
   /** 있으면 D-day 배지 자리에 대신 보여준다 */
   badge?: ReactNode;
-  /** 우측 상단 프로필 아이콘 */
   showProfile?: boolean;
   /** 상품 이름 아래 줄을 마감일 문구 대신 바꾼다 */
   productCaption?: string;

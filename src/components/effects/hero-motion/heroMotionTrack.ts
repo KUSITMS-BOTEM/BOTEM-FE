@@ -14,9 +14,7 @@ export type HeroParticle = {
 } & Pick<HeroTrackSet, "x" | "y" | "r" | "s" | "o">;
 
 export type HeroAnimation = {
-  /** style의 animation 값 */
   animation: string;
-  /** animation이 가리키는 @keyframes 선언 */
   keyframes: string;
 };
 

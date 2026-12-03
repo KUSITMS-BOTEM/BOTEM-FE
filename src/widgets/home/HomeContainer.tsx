@@ -127,7 +127,6 @@ export default function HomeContainer({ autoOpenFunding = false }: HomeContainer
         )}
       </main>
       <FloatingButton items={floatingMenuItems} onSelect={handleFloatingMenuSelect} />
-      {/* 우하단 플로팅 버튼과 겹치지 않게 그 위에 띄운다 */}
       <div
         className={cn(
           "pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 mx-auto flex w-full justify-center",

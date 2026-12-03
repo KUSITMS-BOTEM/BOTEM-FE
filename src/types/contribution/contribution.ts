@@ -52,8 +52,6 @@ export type ContributionDecisionsResponse = {
   progress: FundingProgressResponse;
 };
 
-// ---- 최신 Swagger 스펙 ----
-
 export type ContributionLifecycleStatus =
   | "AWAITING_TRANSFER"
   | "PENDING_CONFIRMATION"

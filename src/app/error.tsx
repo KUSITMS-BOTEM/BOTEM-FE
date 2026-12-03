@@ -20,6 +20,6 @@ export default function Error({
     captureException(error);
   }, [error]);
 
-  // isLoggedIn 쿠키는 httpOnly라 읽을 수 없다. "/"로 보내면 proxy.ts가 로그인 사용자를 /home으로 다시 보낸다.
+  // "/"로 보내면 proxy.ts가 로그인 사용자를 /home으로 다시 보낸다.
   return <ErrorView onRetry={reset} onClose={() => router.replace("/")} />;
 }

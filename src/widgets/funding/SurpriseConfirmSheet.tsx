@@ -20,7 +20,6 @@ type SurpriseConfirmSheetProps = {
   info: SurpriseInfoValues;
   account: FundingAccountValues;
   showOnRecipientProfile: boolean;
-  // 개설 요청 중에는 펀딩 열기 버튼을 loading 상태로 잠근다
   submitting?: boolean;
   onClose: () => void;
   onConfirm: () => void;

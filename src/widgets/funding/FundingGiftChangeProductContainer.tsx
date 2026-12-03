@@ -35,7 +35,7 @@ export default function FundingGiftChangeProductContainer() {
     );
   }
 
-  // 선물 변경 API 스펙이 아직 없어 CTA 동작은 연결하지 않았다
+  // 선물 변경 API가 위시(wishId)만 받아 추천 상품으로 바꾸는 CTA 동작은 연결하지 않았다
   return (
     <ProductDetailView
       productImageUrl={product.imageUrl}

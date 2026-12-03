@@ -23,7 +23,6 @@ type SurpriseReadySheetProps = {
   recipientName: string;
   /** 받는 사람에게 공개되는 시각. 예: "10월 13일 0시". 없으면 시각 없이 안내한다 */
   revealDateLabel?: string;
-  /** 함께한 친구 수 */
   contributorCount: number;
   /** 달성률(%) */
   progress: number;
@@ -33,7 +32,6 @@ type SurpriseReadySheetProps = {
   startDate: string;
   /** "YYYY-MM-DD" */
   endDate: string;
-  /** 우측 상단 X */
   onClose: () => void;
 };
 

@@ -25,7 +25,6 @@ type FundingPasswordSheetProps = {
   onComplete: (password: string) => void;
   /** true면 송금이 없는 메시지 보태기라 버튼이 '완료하기'다. 아니면 '보태러 가기' */
   messageOnly?: boolean;
-  // 보탬 제출 중이면 버튼을 잠그고 로딩을 보여준다
   isPending?: boolean;
   className?: string;
 };

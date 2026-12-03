@@ -12,7 +12,6 @@ import svgr from "vite-plugin-svgr";
 const dirname =
   typeof __dirname !== "undefined" ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 
-// More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
   test: {
     // `--coverage`를 줄 때만 측정한다. 대상은 단위 테스트 대상 계층으로 한정
@@ -52,8 +51,6 @@ export default defineConfig({
         extends: true,
         plugins: [
           svgr({ svgrOptions: { replaceAttrValues: { "#222222": "currentColor" } } }),
-          // The plugin will run tests for the stories defined in your Storybook config
-          // See options at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon#storybooktest
           storybookTest({ configDir: path.join(dirname, ".storybook") }),
         ],
         test: {

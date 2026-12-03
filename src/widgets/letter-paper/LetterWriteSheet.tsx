@@ -78,7 +78,6 @@ type LetterWriteSheetProps = {
   // 값은 처음 마운트될 때만 읽으므로 서버 데이터가 도착한 뒤에 마운트하거나 key로 다시 마운트한다
   initialValues?: LetterWriteValues;
   onSave?: (values: LetterWriteValues) => void;
-  // 저장 요청 중에는 저장 버튼을 잠그고 로딩을 보여준다
   isSavePending?: boolean;
 };
 
@@ -220,7 +219,6 @@ export default function LetterWriteSheet({
     setNameReopened(true);
   };
 
-  // 편지를 values(없으면 빈 편지)로 되돌린다
   const restore = (values?: LetterWriteValues) => {
     setText(values?.text ?? "");
     setShrunk(false);
@@ -247,13 +245,11 @@ export default function LetterWriteSheet({
     onClose();
   };
 
-  // 바뀐 게 있으면 확인을 받고, 없으면 되돌릴 것이 없다고 알린다
   const handleReset = () => {
     if (isDirty) setConfirm("reset");
     else showToast(true);
   };
 
-  // 바뀐 게 있으면 저장되지 않는다고 확인을 받고 나간다
   const handleBack = () => {
     if (isDirty) setConfirm("exit");
     else handleClose();
@@ -409,7 +405,6 @@ export default function LetterWriteSheet({
                 iconSlotsActive={stickerOpen}
                 hidePhotoSlot={stickerOpen && !photo}
                 photoSrc={photoUrl}
-                // 사진 툴을 골랐을 때만 슬롯이 눌린다
                 photoSlotDisabled={!photoOpen}
                 photoSlotActive={photoOpen}
                 hideEmptyIconSlots={photoOpen && !photo}

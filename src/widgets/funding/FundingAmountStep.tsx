@@ -28,7 +28,6 @@ export type FundingAmountValues = {
 };
 
 type FundingAmountStepProps = {
-  // 목표 금액 칩과 안내 문구에 보여줄 상품 가격
   basePrice: number;
   onNext: (values: FundingAmountValues) => void;
   // 있으면 수정 모드: 모든 필드를 채워 보여주고, 값이 바뀌어야 CTA가 활성화된다

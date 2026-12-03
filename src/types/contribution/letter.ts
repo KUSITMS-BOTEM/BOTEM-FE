@@ -21,11 +21,8 @@ export type LetterWriteValues = {
   name: string;
   color: Color;
   paperStyle: LetterPaperStyle;
-  // 녹음을 완료했을 때만 있다
   voice?: LetterVoice;
-  // 스티커를 붙였을 때만 있다
   largeSticker?: Sticker;
   smallSticker?: Sticker;
-  // 사진을 추가했을 때만 있다
   photo?: File;
 };

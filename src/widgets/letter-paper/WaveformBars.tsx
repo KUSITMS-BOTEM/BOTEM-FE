@@ -5,9 +5,7 @@ const BAR_HEIGHTS = ["h-2", "h-3.5", "h-[22px]", "h-[18px]", "h-2"];
 const BAR_DELAYS_MS = [0, 150, 300, 100, 250];
 
 type WaveformBarsProps = {
-  // true면 막대 길이가 반복해서 늘었다 줄어든다
   active?: boolean;
-  // 막대 색 클래스
   barClassName: string;
   className?: string;
 };
