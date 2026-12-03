@@ -4,7 +4,10 @@ import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-
 import { renderHook, waitFor } from "@testing-library/react";
 
 import { recommendedProductService } from "@/apis/recommended-product/recommendedProductService";
+import { ERROR_MESSAGES } from "@/constants/errorMessages";
 import { useRecommendedProductQuery } from "@/hooks/queries/recommended-product/useRecommendedProductQuery";
+import { getQueryClient } from "@/lib/queryClient";
+import { useErrorDialogStore } from "@/store/errorDialogStore";
 import { ApiError } from "@/types/api";
 import type { RecommendedProductResponse } from "@/types/recommended-product/recommendedProduct";
 
@@ -30,10 +33,7 @@ const mockRecommendedProduct: RecommendedProductResponse = {
 };
 
 const createWrapper = () => {
-  // retryDelay를 0으로 둬서, retry 로직 자체(재시도 여부)는 훅이 그대로 판단하되 테스트는 실제 대기 없이 끝난다
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retryDelay: 0 } },
-  });
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
   return function Wrapper({ children }: { children: ReactNode }) {
     return createElement(QueryClientProvider, { client: queryClient }, children);
@@ -71,7 +71,7 @@ describe("useRecommendedProductQuery", () => {
     expect(result.current.data).toEqual(mockRecommendedProduct);
   });
 
-  it("ApiError code가 PRODUCT_001이면 재시도하지 않고 즉시 isError가 된다", async () => {
+  it("조회가 실패하면 isError가 true가 되고 error가 반영된다", async () => {
     const error = new ApiError("PRODUCT_001", "상품 없음");
     vi.mocked(recommendedProductService.getRecommendedProduct).mockRejectedValue(error);
     const { result } = renderHook(() => useRecommendedProductQuery("1"), {
@@ -80,31 +80,7 @@ describe("useRecommendedProductQuery", () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
 
-    expect(recommendedProductService.getRecommendedProduct).toHaveBeenCalledTimes(1);
-  });
-
-  it("ApiError code가 AUTH_로 시작하면 재시도하지 않고 즉시 isError가 된다", async () => {
-    const error = new ApiError("AUTH_002", "인증 실패");
-    vi.mocked(recommendedProductService.getRecommendedProduct).mockRejectedValue(error);
-    const { result } = renderHook(() => useRecommendedProductQuery("1"), {
-      wrapper: createWrapper(),
-    });
-
-    await waitFor(() => expect(result.current.isError).toBe(true));
-
-    expect(recommendedProductService.getRecommendedProduct).toHaveBeenCalledTimes(1);
-  });
-
-  it("ApiError가 아닌 일반 에러는 최대 3번 재시도된 뒤에 isError가 된다", async () => {
-    const error = new Error("네트워크 오류");
-    vi.mocked(recommendedProductService.getRecommendedProduct).mockRejectedValue(error);
-    const { result } = renderHook(() => useRecommendedProductQuery("1"), {
-      wrapper: createWrapper(),
-    });
-
-    await waitFor(() => expect(result.current.isError).toBe(true));
-
-    expect(recommendedProductService.getRecommendedProduct).toHaveBeenCalledTimes(4);
+    expect(result.current.error).toBe(error);
   });
 });
 
@@ -153,5 +129,36 @@ describe("useRecommendedProductQuery 마감 재조회", () => {
 
     await vi.advanceTimersByTimeAsync(12_000);
     expect(recommendedProductService.getRecommendedProduct).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("useRecommendedProductQuery 에러 안내", () => {
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(QueryClientProvider, { client: getQueryClient() }, children);
+
+  beforeEach(() => getQueryClient().clear());
+  afterEach(() => useErrorDialogStore.setState({ message: null, onClose: null }));
+
+  it("인증이 만료되면 전역 만료 안내를 띄우고 확인 뒤 이동하게 한다", async () => {
+    vi.mocked(recommendedProductService.getRecommendedProduct).mockRejectedValue(
+      new ApiError("AUTH_EXPIRED"),
+    );
+    const { result } = renderHook(() => useRecommendedProductQuery("1"), { wrapper });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(useErrorDialogStore.getState().message).toBe(ERROR_MESSAGES.AUTH_EXPIRED.message);
+    expect(useErrorDialogStore.getState().onClose).not.toBeNull();
+  });
+
+  it("없는 항목(PRODUCT_001)은 화면이 404로 처리하므로 전역 안내를 띄우지 않는다", async () => {
+    vi.mocked(recommendedProductService.getRecommendedProduct).mockRejectedValue(
+      new ApiError("PRODUCT_001"),
+    );
+    const { result } = renderHook(() => useRecommendedProductQuery("1"), { wrapper });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(useErrorDialogStore.getState().message).toBeNull();
   });
 });

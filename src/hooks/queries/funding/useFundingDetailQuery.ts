@@ -48,8 +48,6 @@ export const fundingDetailQueryOptions = (
         : fundingService.getFundingDetail(shareKey),
     // 비회원은 서버가 받아 둔 값을 믿고, 회원은 토큰 조회로 ownerPreview를 확인하도록 마운트 때 다시 받는다
     staleTime: asMember ? 0 : 60_000,
-    // 404(없는/취소된 펀딩)·403(공개 전 서프라이즈)은 재시도해도 같다
-    retry: false,
   });
 
 export const useFundingDetailQuery = (

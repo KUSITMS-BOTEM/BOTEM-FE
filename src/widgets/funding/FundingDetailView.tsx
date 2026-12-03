@@ -84,7 +84,6 @@ type FundingDetailViewBaseProps = {
   fundingId: string;
   // guest: 비회원 공유 링크 / surprise: 친구 몰래 연 개설자 화면 / owner: 내 펀딩을 연 주인 화면
   variant?: "guest" | "surprise" | "owner";
-  // 있으면 헤더 왼쪽에 뒤로가기 버튼을 보여준다
   onBack?: () => void;
   // 공유 화면에서 로그인해 돌아온 회원이 어느 버튼에서 출발했는지
   memberIntent?: ShareMemberIntent;
@@ -103,7 +102,6 @@ type FundingDetailViewProps = FundingDetailViewBaseProps &
     | { detail?: undefined; ownerDetail: OwnerFundingDetailResponse }
   );
 
-// 프로필 묶음에 보여줄 최대 인원. 나머지는 +N으로 묶는다
 const MAX_PROFILES = 3;
 const PROFILE_COLORS = ["orange", "blue", "pink", "lime"] as const;
 

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { AnimatePresence, motion, MotionConfig, type Transition } from "framer-motion";
 import { cn } from "@/utils/cn";
+import { useSheetDialog } from "@/hooks/useSheetDialog";
 import Button from "@/components/Button";
 import SheetHeader from "@/components/SheetHeader";
 
@@ -69,44 +70,8 @@ export default function BottomSheet({
   className,
 }: BottomSheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [visible, setVisible] = useState(false);
+  const visible = useSheetDialog(dialogRef, { open, onClose });
   const titleId = useId();
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      // showModal()은 내부적으로 다이얼로그에 포커스를 주며 스크롤을 동기적으로 발생시켜,
-      // 그 뒤의 focus({ preventScroll: true })로는 이미 일어난 스크롤을 되돌릴 수 없다.
-      // 호출 전 스크롤 위치를 저장해두고 그대로 복원한다(시트는 fixed라 스크롤 위치와 무관하게 항상 화면에 붙어 있다).
-      const scrollX = window.scrollX;
-      const scrollY = window.scrollY;
-      dialog.showModal();
-      window.scrollTo(scrollX, scrollY);
-      dialog.focus({ preventScroll: true });
-    }
-    setVisible(open);
-  }, [open]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const handleCancel = (event: Event) => {
-      event.preventDefault();
-      onClose();
-    };
-    // 브라우저가 ESC 남용 방지 규칙 등으로 cancel을 막지 못하고 dialog를 강제로 닫는 경우,
-    // open prop과 실제 DOM 상태가 어긋나지 않도록 동기화한다.
-    const handleClose = () => {
-      if (open) onClose();
-    };
-    dialog.addEventListener("cancel", handleCancel);
-    dialog.addEventListener("close", handleClose);
-    return () => {
-      dialog.removeEventListener("cancel", handleCancel);
-      dialog.removeEventListener("close", handleClose);
-    };
-  }, [open, onClose]);
 
   return (
     <dialog

@@ -7,7 +7,6 @@ import Dialog from "@/components/Dialog";
 import { useCloseFundingMutation } from "@/hooks/mutations/funding/useCloseFundingMutation";
 
 type SurpriseSendNowDialogProps = {
-  // null이면 닫힌 상태다
   fundingId: number | null;
   onClose: () => void;
 };

@@ -140,7 +140,6 @@ const SIZE_STYLE: Record<ButtonSize, SizeStyle> = {
   },
 };
 
-// Figma 기준 small은 size-4(xsmall), medium 이상은 size-5(small)
 const ICON_SIZE_BY_BUTTON_SIZE: Record<ButtonSize, AssetSize> = {
   small: "xsmall",
   medium: "small",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { useRouter } from "next/navigation";
 
@@ -16,6 +16,7 @@ import IconLeft from "@/assets/icons/icon-left.svg?react";
 import { ERROR_MESSAGES } from "@/constants/errorMessages";
 import { usePageExit } from "@/hooks/usePageExit";
 import { useRequestProductMutation } from "@/hooks/mutations/product-request/useRequestProductMutation";
+import { useToast } from "@/hooks/useToast";
 import { ApiError } from "@/types/api";
 import { canSubmitWishRequest } from "@/utils/product-request/canSubmitWishRequest";
 import { isCoupangProductUrl } from "@/utils/product-request/isCoupangProductUrl";
@@ -32,18 +33,12 @@ export default function WishRequestContainer() {
   const { mutate: requestProduct, isPending } = useRequestProductMutation();
   const [productUrl, setProductUrl] = useState("");
   const [productName, setProductName] = useState("");
-  const [toastText, setToastText] = useState<string | null>(null);
+  const { toast: toastText, showToast } = useToast<string>(TOAST_DURATION_MS);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   // 제출 이후에는 값에서 에러를 계산해, 링크를 고치면 자동으로 풀린다
   const isUrlInvalid = hasSubmitted && productUrl.trim() !== "" && !isCoupangProductUrl(productUrl);
   // 클릭 즉시 버튼을 잠가 더블클릭을 막고, 실패했을 때만 푼다(성공 시엔 화면을 떠난다)
   const [isLocked, setIsLocked] = useState(false);
-
-  useEffect(() => {
-    if (!toastText) return;
-    const timer = setTimeout(() => setToastText(null), TOAST_DURATION_MS);
-    return () => clearTimeout(timer);
-  }, [toastText]);
 
   const handleSubmit = () => {
     setHasSubmitted(true);
@@ -61,7 +56,7 @@ export default function WishRequestContainer() {
         onError: error => {
           setIsLocked(false);
           if (error instanceof ApiError && ERROR_MESSAGES[error.code]?.action === "inline") {
-            setToastText(ERROR_MESSAGES[error.code].message);
+            showToast(ERROR_MESSAGES[error.code].message);
           }
         },
       },

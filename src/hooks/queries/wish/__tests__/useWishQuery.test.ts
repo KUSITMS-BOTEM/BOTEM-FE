@@ -4,7 +4,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 
 import { wishService } from "@/apis/wish/wishService";
+import { ERROR_MESSAGES } from "@/constants/errorMessages";
 import { useWishQuery } from "@/hooks/queries/wish/useWishQuery";
+import { getQueryClient } from "@/lib/queryClient";
+import { useErrorDialogStore } from "@/store/errorDialogStore";
+import { ApiError } from "@/types/api";
 import type { WishResponse } from "@/types/wish/wish";
 
 vi.mock("@/apis/wish/wishService", () => ({
@@ -25,11 +29,7 @@ const mockWish: WishResponse = {
 };
 
 const createWrapper = () => {
-  const queryClient = new QueryClient({
-    // useWishQuery가 오류 코드별 retry 함수를 자체 지정해 QueryClient의 retry:false를 덮어쓰므로,
-    // 재시도 지연(retryDelay)만 0으로 둬 일반 오류의 재시도 대기 때문에 테스트가 타임아웃되지 않게 한다
-    defaultOptions: { queries: { retry: false, retryDelay: 0 } },
-  });
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
   return function Wrapper({ children }: { children: ReactNode }) {
     return createElement(QueryClientProvider, { client: queryClient }, children);
@@ -63,5 +63,32 @@ describe("useWishQuery", () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
 
     expect(result.current.error).toBe(error);
+  });
+});
+
+describe("useWishQuery 에러 안내", () => {
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(QueryClientProvider, { client: getQueryClient() }, children);
+
+  beforeEach(() => getQueryClient().clear());
+  afterEach(() => useErrorDialogStore.setState({ message: null, onClose: null }));
+
+  it("인증이 만료되면 전역 만료 안내를 띄우고 확인 뒤 이동하게 한다", async () => {
+    vi.mocked(wishService.getWish).mockRejectedValue(new ApiError("AUTH_EXPIRED"));
+    const { result } = renderHook(() => useWishQuery("1"), { wrapper });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(useErrorDialogStore.getState().message).toBe(ERROR_MESSAGES.AUTH_EXPIRED.message);
+    expect(useErrorDialogStore.getState().onClose).not.toBeNull();
+  });
+
+  it("없는 항목(WISH_002)은 화면이 404로 처리하므로 전역 안내를 띄우지 않는다", async () => {
+    vi.mocked(wishService.getWish).mockRejectedValue(new ApiError("WISH_002"));
+    const { result } = renderHook(() => useWishQuery("1"), { wrapper });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(useErrorDialogStore.getState().message).toBeNull();
   });
 });

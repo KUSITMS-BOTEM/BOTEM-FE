@@ -3,6 +3,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { contributionService } from "@/apis/contribution/contributionService";
 import { pendingContributionsQueryKey } from "@/hooks/queries/contribution/usePendingContributionsQuery";
 import { fundingManagementQueryKey } from "@/hooks/queries/funding/useFundingManagementQuery";
+import { fundingResultQueryKey } from "@/hooks/queries/funding/useFundingResultQuery";
+import { surpriseGiftPreparationQueryKey } from "@/hooks/queries/funding/useSurpriseGiftPreparationQuery";
 import { homeFundingsQueryKey } from "@/hooks/queries/home/useHomeFundingsQuery";
 import type {
   PendingContributionListResponse,
@@ -68,6 +70,9 @@ export const useUndoContributionDecisionsMutation = () => {
     onSettled: (_data, _error, { fundingId }) => {
       queryClient.invalidateQueries({ queryKey: homeFundingsQueryKey });
       queryClient.invalidateQueries({ queryKey: fundingManagementQueryKey(fundingId) });
+      // 결과의 확인 금액과 선물 준비의 확인 대기 여부도 입금 처리로 바뀐다
+      queryClient.invalidateQueries({ queryKey: fundingResultQueryKey(fundingId) });
+      queryClient.invalidateQueries({ queryKey: surpriseGiftPreparationQueryKey(fundingId) });
       queryClient.invalidateQueries({ queryKey: pendingContributionsQueryKey(fundingId) });
     },
   });

@@ -27,7 +27,7 @@ const COLOR_CLASS: Record<LoadingAnimationColor, string> = {
   danger: "bg-semantic-fill-danger",
 };
 
-// ponytail: Figma는 dot마다 다른 width/opacity keyframe을 썼지만, 동일 keyframe + stagger로 근사(시각적 동일, 유지보수 비용 낮음)
+// shortcut: Figma는 dot마다 다른 width/opacity keyframe을 썼지만, 동일 keyframe + stagger로 근사(시각적 동일, 유지보수 비용 낮음)
 const DOT_DELAY_CLASS = ["", "[animation-delay:0.2s]", "[animation-delay:0.4s]"];
 
 export default function LoadingAnimation({

@@ -33,13 +33,13 @@ type SelectBoxOwnProps = {
   value?: string;
   placeholder?: string;
   helperText?: ReactNode;
-  // variant="birth"에서만 쓰인다. 기기 기본 캘린더로 고른 날짜의 연도를 뺀 월·일만 전달한다. 날짜를 지우면 둘 다 null로 전달된다.
+  // variant="birth"에서만 쓰인다. 고른 날짜의 연도를 뺀 월·일만 전달한다. 날짜를 지우면 둘 다 null로 전달된다.
   onDateChange?: (month: number | null, day: number | null) => void;
   // variant="deadline"에서만 쓰인다. 연도를 포함한 날짜를 "YYYY-MM-DD"로 전달하고, 날짜를 지우면 빈 문자열이다.
   onDeadlineChange?: (date: string) => void;
-  // 날짜 선택 variant에서 고를 수 있는 가장 이른 날짜("YYYY-MM-DD"). 이전 날짜는 캘린더에서 선택할 수 없다.
+  // variant="deadline"에서 고를 수 있는 가장 이른 날짜("YYYY-MM-DD"). 없으면 오늘
   minDate?: string;
-  // 날짜 선택 variant에서 고를 수 있는 가장 늦은 날짜("YYYY-MM-DD"). 이후 날짜는 캘린더에서 선택할 수 없다.
+  // variant="deadline"에서 고를 수 있는 가장 늦은 날짜("YYYY-MM-DD"). 없으면 제한 없음
   maxDate?: string;
   // 날짜 선택 시트(터치)·달력(마우스)의 제목. 없으면 variant에 맞는 기본 제목
   pickerTitle?: string;

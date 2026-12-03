@@ -5,6 +5,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 
 import { fundingService } from "@/apis/funding/fundingService";
 import { useExtendFundingMutation } from "@/hooks/mutations/funding/useExtendFundingMutation";
+import { closedFundingsQueryKey } from "@/hooks/queries/funding/useClosedFundingsQuery";
 import { fundingManagementQueryKey } from "@/hooks/queries/funding/useFundingManagementQuery";
 import { fundingResultQueryKey } from "@/hooks/queries/funding/useFundingResultQuery";
 import { homeQueryKey } from "@/hooks/queries/home/useHomeFundingsQuery";
@@ -44,7 +45,7 @@ describe("useExtendFundingMutation", () => {
     expect(fundingService.extendFunding).toHaveBeenCalledWith(7, { newDeadline: "2026-11-30" });
   });
 
-  it("성공하면 관리 상세·홈·추천 상품은 무효화하고, 새 마감일 전엔 조회가 막히는 결과는 무효화하지 않는다", async () => {
+  it("성공하면 관리 상세·마감 목록·홈·추천 상품은 무효화하고, 새 마감일 전엔 조회가 막히는 결과는 무효화하지 않는다", async () => {
     vi.mocked(fundingService.extendFunding).mockResolvedValue(response);
     const invalidate = vi.spyOn(queryClient, "invalidateQueries");
     const { result } = renderHook(() => useExtendFundingMutation(7), { wrapper: createWrapper() });
@@ -54,6 +55,7 @@ describe("useExtendFundingMutation", () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(invalidate).toHaveBeenCalledWith({ queryKey: fundingManagementQueryKey(7) });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: homeQueryKey });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: closedFundingsQueryKey });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: recommendedProductsQueryKey });
     expect(invalidate).not.toHaveBeenCalledWith({ queryKey: fundingResultQueryKey(7) });
   });

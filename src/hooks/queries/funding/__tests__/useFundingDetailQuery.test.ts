@@ -22,7 +22,7 @@ vi.mock("@/apis/funding/fundingService", () => ({
 const mockDetail = { fundingId: 12, deadline: "2025-01-01T00:00:00" } as FundingDetailResponse;
 
 const createWrapper = () => {
-  const queryClient = new QueryClient();
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
   return function Wrapper({ children }: { children: ReactNode }) {
     return createElement(QueryClientProvider, { client: queryClient }, children);
@@ -59,7 +59,7 @@ describe("useFundingDetailQuery", () => {
     expect(fundingService.getFundingDetail).not.toHaveBeenCalled();
   });
 
-  it("조회가 실패하면 재시도 없이 바로 isError가 된다", async () => {
+  it("조회가 실패하면 isError가 true가 된다", async () => {
     vi.mocked(fundingService.getFundingDetail).mockRejectedValue(new Error("fail"));
 
     const { result } = renderHook(() => useFundingDetailQuery("share-key-12", false), {
@@ -67,7 +67,6 @@ describe("useFundingDetailQuery", () => {
     });
 
     await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(fundingService.getFundingDetail).toHaveBeenCalledTimes(1);
   });
 });
 

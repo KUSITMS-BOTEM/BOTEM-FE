@@ -38,7 +38,6 @@ const [product1, product2, product3, product4] = MOCK_RECOMMENDED_PRODUCTS;
 
 export const MOCK_SURPRISE_REVEAL_ID = 96;
 
-// 진행 중인 펀딩 개설 한도
 const MOCK_FUNDING_LIMIT = 5;
 
 // 프로필 이미지가 있는 회원과 없는 회원·비회원(null)이 섞이도록 둔다

@@ -22,7 +22,6 @@ export default function Home() {
             <HeroMotionLazy />
           </div>
         </main>
-        {/* 첫 화면에서는 하단에 붙어 있고, 스크롤하면 아래 푸터와 함께 올라간다 */}
         <KakaoLoginCTA />
       </div>
       <div className="px-5 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">

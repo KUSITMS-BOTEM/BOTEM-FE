@@ -79,11 +79,9 @@ describe("useFundingResultQuery", () => {
 });
 
 describe("useFundingResultQuery quietCodes", () => {
-  it("quietCodes를 넘기면 실패해도 재시도하지 않고 그 코드만 전역 에러 안내를 건너뛰도록 표시한다", async () => {
+  it("quietCodes를 넘기면 그 코드만 전역 에러 안내를 건너뛰도록 표시한다", async () => {
     vi.mocked(fundingService.getResult).mockRejectedValue(new Error("FUNDING_005"));
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: 3, retryDelay: 0 } },
-    });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const wrapper = ({ children }: { children: ReactNode }) =>
       createElement(QueryClientProvider, { client: queryClient }, children);
 
@@ -92,7 +90,6 @@ describe("useFundingResultQuery quietCodes", () => {
     });
 
     await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(fundingService.getResult).toHaveBeenCalledTimes(1);
     expect(queryClient.getQueryCache().find({ queryKey: fundingResultQueryKey(12) })?.meta).toEqual(
       { quietCodes: ["FUNDING_005"] },
     );

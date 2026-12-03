@@ -1,8 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ERROR_MESSAGES } from "@/constants/errorMessages";
-import { useErrorDialogStore } from "@/store/errorDialogStore";
 import { useWishToastStore } from "@/store/wishToastStore";
 import { useAddWishMutation } from "@/hooks/mutations/wish/useAddWishMutation";
 import { useRecommendedProductQuery } from "@/hooks/queries/recommended-product/useRecommendedProductQuery";
@@ -214,20 +212,12 @@ describe("RecommendedProductDetailContainer", () => {
     expect(notFound).toHaveBeenCalled();
   });
 
-  it("인증 에러(AUTH_*)면 랜딩('/')으로 replace한다", () => {
-    mockProductQuery({ error: new ApiError("AUTH_001", "인증 실패") as never });
+  it("인증이 만료돼도 화면에서 직접 이동하지 않고 전역 안내에 맡긴다", () => {
+    mockProductQuery({ error: new ApiError("AUTH_EXPIRED") as never });
 
     render(<RecommendedProductDetailContainer />);
 
-    expect(replace).toHaveBeenCalledWith("/");
-  });
-
-  it("그 외 API 에러면 매핑 테이블 메시지로 전역 Dialog를 띄운다", () => {
-    mockProductQuery({ error: new ApiError("PRODUCT_002", "상품 조회 실패") as never });
-
-    render(<RecommendedProductDetailContainer />);
-
-    expect(useErrorDialogStore.getState().message).toBe(ERROR_MESSAGES.PRODUCT_002.message);
-    useErrorDialogStore.getState().closeErrorDialog();
+    expect(screen.getByText("상품 정보를 불러오지 못했어요")).toBeInTheDocument();
+    expect(replace).not.toHaveBeenCalled();
   });
 });

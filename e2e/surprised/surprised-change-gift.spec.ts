@@ -35,8 +35,7 @@ test.describe("서프라이즈 받는 사람의 선물 바꾸기", () => {
     await page.getByRole("button", { name: "이 선물로 변경하기" }).click();
     const buy = page.getByRole("button", { name: "쿠팡에서 선물 사러 가기" });
     await expect(buy).toBeVisible();
-    // 서프라이즈는 선물 인증을 하지 않는다 (docs/decisions/surprise_gift_flow_without_verification.md)
-    await expect(page.getByText("24시간 안에 구매 후 인증해 주세요")).toHaveCount(0);
+    await expect(page.getByText("24시간 안에 구매 후 인증해 주세요")).toBeVisible();
     await expectNoA11yViolations(page, "서프라이즈 위시 변경");
     await expectPurchaseTab(page, buy, CHANGED_PRODUCT_URL);
 

@@ -1,21 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useToast } from "@/hooks/useToast";
 
 const TOAST_DURATION_MS = 2000;
 
-type ShareToast = "success" | "fail" | null;
-
 // 기기 공유창이 있으면 열고, 없거나 실패하면 링크를 복사한 뒤 토스트 결과를 알려준다
 export function useShareLink() {
-  const [toast, setToast] = useState<ShareToast>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  useEffect(() => () => clearTimeout(timerRef.current), []);
-
-  const showToast = (result: "success" | "fail") => {
-    setToast(result);
-    clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => setToast(null), TOAST_DURATION_MS);
-  };
+  const { toast, showToast } = useToast<"success" | "fail">(TOAST_DURATION_MS);
 
   const copyLink = async (url: string) => {
     try {

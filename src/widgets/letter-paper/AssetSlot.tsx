@@ -15,22 +15,16 @@ type AssetSlotProps =
       type: "icon";
       asset?: ReactNode;
       onClick?: () => void;
-      // asset이 있을 때만 우측 상단에 삭제 버튼이 생긴다
       onRemove?: () => void;
-      // 스티커를 붙일 자리로 안내할 때 비어 있는 슬롯을 실선 테두리로 강조한다
       active?: boolean;
-      // 슬롯이 둘 이상일 때 스크린리더가 구분하도록 접근 가능한 이름 앞에 붙인다
       label?: string;
       className?: string;
     }
   | {
       type: "photo";
       src?: string | StaticImageData;
-      // 사진을 고를 수 있는 상태일 때만 눌리게 한다
       disabled?: boolean;
-      // 사진을 붙일 자리로 안내할 때 비어 있는 슬롯을 실선 테두리로 강조한다
       active?: boolean;
-      // 사진이 있을 때만 좌측 상단에 삭제 버튼이 생긴다(우측 상단의 작은 아이콘 슬롯과 겹치지 않게)
       onRemove?: () => void;
       onImageChange?: (file: File) => void;
       allowedTypes?: string[];
@@ -55,7 +49,6 @@ function IconSlot({
   className,
 }: Extract<AssetSlotProps, { type: "icon" }>) {
   return (
-    // 삭제 버튼이 슬롯 버튼 안에 중첩되지 않도록 둘을 형제로 두고, 위치·회전·크기는 이 래퍼가 가진다
     <div className={cn("relative size-[50px]", className)}>
       <button
         type="button"
@@ -104,12 +97,10 @@ function PhotoSlot({
 
   return (
     <>
-      {/* 삭제 버튼이 슬롯 버튼 안에 중첩되지 않도록 둘을 형제로 두고, 위치·회전은 이 래퍼가 가진다 */}
       <div className={cn("relative size-[120px]", className)}>
         <button
           type="button"
           aria-label="사진 선택"
-          // 사진이 있으면 다시 눌러도 선택창이 열리지 않는다(바꾸려면 삭제 후 다시 추가)
           disabled={disabled || !!imageSrc}
           onClick={() => inputRef.current?.click()}
           className={cn(
@@ -147,7 +138,6 @@ function PhotoSlot({
         aria-label="사진 파일"
         className="sr-only"
         tabIndex={-1}
-        // 숨긴 입력도 스크린리더 가상 커서로는 열 수 있어 선택 버튼과 같은 조건으로 막는다
         disabled={disabled || !!imageSrc}
         onChange={handleFileChange}
       />

@@ -14,10 +14,10 @@ export const fundingResultQueryOptions = (fundingId: number) =>
     ...QUERY_CACHE.DYNAMIC,
   });
 
-// quietCodes: 화면이 직접 처리하는 에러 코드. 이 코드만 전역 안내를 건너뛰고, 재시도는 끈다
+// quietCodes: 화면이 직접 처리하는 에러 코드. 이 코드만 전역 안내를 건너뛴다
 export const useFundingResultQuery = (fundingId: number, enabled = true, quietCodes?: string[]) =>
   useQuery({
     ...fundingResultQueryOptions(fundingId),
     enabled,
-    ...(quietCodes && { meta: { quietCodes }, retry: false }),
+    ...(quietCodes && { meta: { quietCodes } }),
   });

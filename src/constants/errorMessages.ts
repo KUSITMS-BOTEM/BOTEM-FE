@@ -67,7 +67,7 @@ export const ERROR_MESSAGES: Record<string, ErrorMessageEntry> = {
   PAYOUT_ACCOUNT_004: { message: "계좌번호 형식이 올바르지 않습니다.", action: "inline" },
 
   // --- 추천 상품 ---
-  PRODUCT_001: { message: "추천 상품을 찾을 수 없습니다.", action: "none" }, // resolveRecommendedProductErrorAction에서 notFound로 전용 처리
+  PRODUCT_001: { message: "추천 상품을 찾을 수 없습니다.", action: "none" }, // 상품 상세 화면들이 notFound로 전용 처리
   PRODUCT_002: { message: "판매가 종료된 상품입니다.", action: "dialog" }, // Toast 전환 검토 대상
   PRODUCT_003: { message: "https://로 시작하는 링크를 붙여넣어 주세요.", action: "inline" },
   PRODUCT_004: { message: "쿠팡 상품 링크만 보낼 수 있어요.", action: "inline" },
@@ -80,7 +80,7 @@ export const ERROR_MESSAGES: Record<string, ErrorMessageEntry> = {
 
   // --- 위시 ---
   WISH_001: { message: "이미 위시에 담은 상품입니다.", action: "dialog" }, // Toast 전환 검토 대상
-  WISH_002: { message: "위시를 찾을 수 없습니다.", action: "none" }, // resolveWishErrorAction에서 notFound로 전용 처리
+  WISH_002: { message: "위시를 찾을 수 없습니다.", action: "none" }, // WishDetailContainer가 notFound로 전용 처리
   WISH_003: { message: "펀딩 중인 위시는 삭제할 수 없습니다.", action: "dialog" },
 
   // --- FE 자체 생성 코드 ---

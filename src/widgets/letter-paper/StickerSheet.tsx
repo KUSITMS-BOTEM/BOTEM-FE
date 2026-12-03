@@ -5,7 +5,7 @@ import { useDragScroll } from "@/hooks/useDragScroll";
 import { cn } from "@/utils/cn";
 import IconClose from "@/assets/icons/icon-close.svg?react";
 import StickerGuide from "@/assets/icons/multicolor/sticker-guide.svg?react";
-import type { Sticker } from "@/widgets/letter-paper/stickers";
+import type { Sticker } from "@/types/contribution/letter";
 
 type StickerSheetProps = {
   stickers: Sticker[];

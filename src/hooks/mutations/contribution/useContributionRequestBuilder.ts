@@ -23,7 +23,6 @@ export type ContributionRequestVariables = {
 // fileUrl은 발급받은 펀딩에서만 유효할 수 있어 shareKey도 함께 기억한다
 const uploadedUrls = new WeakMap<Blob, { shareKey: string; fileUrl: string }>();
 
-// 첨부 업로드는 보탬 생성·수정이 함께 쓴다
 export const useAttachmentUploader = (shareKey: string) => {
   // 발급 → S3 PUT까지 묶어 올리고 보탬 요청에 넣을 fileUrl을 돌려준다
   const upload = async (attachmentType: RollingPaperAttachmentType, file: Blob) => {
