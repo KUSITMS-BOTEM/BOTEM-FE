@@ -6,15 +6,29 @@ const SHARE_KEY = toMockShareKey(12);
 
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
-// 마우스 없이 Tab·Enter·글자 입력만으로 비회원 공유 링크 참여를 끝까지 마칠 수 있는지 본다.
-// 마우스 경로는 e2e/share/participation.spec.ts가 검증한다
+// 마우스 없이 Tab·Enter·Space·글자 입력만으로 비회원 공유 링크 참여를 끝까지 마칠 수 있는지 본다.
+// 마우스 경로는 e2e/share/participation.spec.ts가 검증한다.
+// focus()를 코드로 부르지 않고 Tab을 눌러 대상에 닿는지까지 확인해, 포커스 순서에서 빠진 컨트롤을 잡는다
+const MAX_TABS = 40;
+
+const isFocused = (target: Locator) =>
+  target.evaluate(element => element === document.activeElement);
+
+const tabTo = async (page: Page, target: Locator) => {
+  await expect(target).toBeVisible();
+  for (let presses = 0; presses < MAX_TABS && !(await isFocused(target)); presses += 1) {
+    await page.keyboard.press("Tab");
+  }
+  await expect(target, `Tab만으로 도달한다 (Tab ${MAX_TABS}번 안에)`).toBeFocused();
+};
+
 const activate = async (page: Page, target: Locator) => {
-  await target.focus();
+  await tabTo(page, target);
   await page.keyboard.press("Enter");
 };
 
 const typeInto = async (page: Page, field: Locator, text: string) => {
-  await field.focus();
+  await tabTo(page, field);
   await page.keyboard.type(text);
 };
 
@@ -25,15 +39,7 @@ test("비회원은 키보드만으로 공유 링크에서 금액·편지·비밀
   page,
 }) => {
   await page.goto(`/share/${SHARE_KEY}`);
-  const joinButton = page.getByRole("button", { name: "보태러 가기" });
-  await expect(joinButton).toBeVisible();
-
-  // 페이지 처음부터 Tab만으로 주요 버튼에 닿는다
-  for (let presses = 0; presses < 30 && !(await joinButton.evaluate(isFocused)); presses += 1) {
-    await page.keyboard.press("Tab");
-  }
-  await expect(joinButton, "Tab만으로 '보태러 가기'에 도달한다").toBeFocused();
-  await page.keyboard.press("Enter");
+  await activate(page, page.getByRole("button", { name: "보태러 가기" }));
 
   const memberCheck = page.getByRole("dialog", { name: "이미 보탬 회원이신가요?" });
   await expect
@@ -59,13 +65,12 @@ test("비회원은 키보드만으로 공유 링크에서 금액·편지·비밀
   await activate(page, sheetWith(letter).getByRole("button", { name: "다음" }));
 
   const passwordField = page.getByLabel("비밀번호 4자리");
-  await passwordField.focus();
-  await page.keyboard.type("1234");
+  await typeInto(page, passwordField, "1234");
   await activate(page, sheetWith(passwordField).getByRole("button", { name: "보태러 가기" }));
 
   // 체크박스는 Enter가 아니라 Space로 토글한다
   const sentCheckbox = page.getByRole("checkbox", { name: "송금했어요" });
-  await sentCheckbox.focus();
+  await tabTo(page, sentCheckbox);
   await page.keyboard.press("Space");
   await expect(sentCheckbox).toBeChecked();
   await activate(page, page.getByRole("button", { name: "완료하기" }));
@@ -79,7 +84,3 @@ test("비회원은 키보드만으로 공유 링크에서 금액·편지·비밀
   await expect(page.getByText(/민수가 민재에게\s*보탰어요!/)).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 }), "완료 화면에 h1이 있다").toHaveCount(1);
 });
-
-function isFocused(element: Element) {
-  return element === document.activeElement;
-}
