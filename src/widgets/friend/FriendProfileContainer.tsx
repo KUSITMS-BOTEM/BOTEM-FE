@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { useRouter } from "next/navigation";
+import { notFound, useRouter } from "next/navigation";
 
 import Button from "@/components/Button";
 import Dialog from "@/components/Dialog";
@@ -11,6 +11,7 @@ import PageExitMotion from "@/components/effects/PageExitMotion";
 import { usePageExit } from "@/hooks/usePageExit";
 import { useFriendProfileQuery } from "@/hooks/queries/friend/useFriendProfileQuery";
 import { useHomeFundingsQuery } from "@/hooks/queries/home/useHomeFundingsQuery";
+import { ApiError } from "@/types/api";
 import type { FriendWishResponse } from "@/types/friend/friend";
 import { toFundingWish } from "@/utils/friend/toFundingWish";
 import FriendProfileSummary from "@/widgets/friend/FriendProfileSummary";
@@ -27,7 +28,7 @@ type FriendProfileContainerProps = {
 export default function FriendProfileContainer({ friendId }: FriendProfileContainerProps) {
   const router = useRouter();
   const { pageExit, exitPage } = usePageExit();
-  const { data, isPending, refetch } = useFriendProfileQuery(friendId);
+  const { data, error, isPending, refetch } = useFriendProfileQuery(friendId);
   const [wishSheetOpen, setWishSheetOpen] = useState(false);
   const [surpriseWish, setSurpriseWish] = useState<FriendWishResponse | null>(null);
   const [fundingSheetOpen, setFundingSheetOpen] = useState(false);
@@ -49,6 +50,9 @@ export default function FriendProfileContainer({ friendId }: FriendProfileContai
     setSurpriseWish(wish);
     setFundingSheetOpen(true);
   };
+
+  // 친구가 아니거나 탈퇴한 사용자는 다시 조회해도 같다
+  if (error instanceof ApiError && error.code === "FRIEND_002") notFound();
 
   return (
     <PageExitMotion exit={pageExit}>
