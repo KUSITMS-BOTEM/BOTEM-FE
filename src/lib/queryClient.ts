@@ -73,6 +73,9 @@ export function showErrorDialogThen(error: Error, onClose: () => void) {
   useErrorDialogStore.getState().openErrorDialog(getErrorEntry(error).message, onClose);
 }
 
+// 인증 만료는 화면이 안내를 직접 맡아도(skipGlobalError) 전역에서 랜딩으로 보낸다. 화면의 "다시 시도"로는 복구되지 않는다
+const isAuthExpired = (error: Error) => error instanceof ApiError && error.code === AUTH_EXPIRED;
+
 // 403·404 같은 비즈니스 에러는 다시 호출해도 같고 인증 에러는 reissue가 이미 재시도를 마친 결과라, 지연(3회 ≈ 7초)만 늘리지 않게 일시 장애만 다시 시도한다
 const RETRYABLE_CODES = ["NETWORK_ERROR", "INVALID_RESPONSE", "COMMON_500"];
 
@@ -91,7 +94,7 @@ const createQueryClient = () =>
     queryCache: new QueryCache({
       onError: (error, query) => {
         reportUnexpectedError(error);
-        if (query.meta?.skipGlobalError) return;
+        if (query.meta?.skipGlobalError && !isAuthExpired(error)) return;
         if (
           query.meta?.quietRefetch &&
           query.state.data !== undefined &&
@@ -106,7 +109,7 @@ const createQueryClient = () =>
     mutationCache: new MutationCache({
       onError: (error, _variables, _context, mutation) => {
         reportUnexpectedError(error);
-        if (mutation.meta?.skipGlobalError) return;
+        if (mutation.meta?.skipGlobalError && !isAuthExpired(error)) return;
         showGlobalErrorDialog(error);
       },
     }),

@@ -12,8 +12,10 @@ const replace = vi.fn();
 const push = vi.fn();
 const refetch = vi.fn();
 const chooseGift = vi.fn();
+const notFound = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace, push }),
+  notFound: () => notFound(),
 }));
 vi.mock("@/hooks/mutations/funding/useChooseGiftMutation", () => ({
   useChooseGiftMutation: vi.fn(),
@@ -22,7 +24,8 @@ vi.mock("framer-motion", async importOriginal => ({
   ...(await importOriginal<typeof import("framer-motion")>()),
   useReducedMotion: vi.fn(),
 }));
-vi.mock("@/hooks/queries/funding/useSurpriseRevealQuery", () => ({
+vi.mock("@/hooks/queries/funding/useSurpriseRevealQuery", async importOriginal => ({
+  ...(await importOriginal<typeof import("@/hooks/queries/funding/useSurpriseRevealQuery")>()),
   useSurpriseRevealQuery: vi.fn(),
 }));
 vi.mock("@/widgets/funding/SurpriseResultView", () => ({
@@ -112,7 +115,18 @@ describe("SurpriseResultContainer", () => {
     await userEvent.click(screen.getByRole("button", { name: "다시 시도" }));
 
     expect(refetch).toHaveBeenCalledTimes(1);
+    expect(notFound).not.toHaveBeenCalled();
   });
+
+  it.each(["FUNDING_002", "FUNDING_014", "FUNDING_017"])(
+    "다시 조회해도 같은 %s면 재시도 대신 notFound를 호출한다",
+    code => {
+      mockQuery({ isError: true, error: new ApiError(code) });
+      render(<SurpriseResultContainer fundingId="9" />);
+
+      expect(notFound).toHaveBeenCalled();
+    },
+  );
 
   it("성공했는데 데이터가 없으면 에러 화면을 보인다", () => {
     mockQuery({ isSuccess: true });

@@ -1,4 +1,5 @@
 import { captureException } from "@/lib/sentryClient";
+import { MutationObserver } from "@tanstack/react-query";
 
 import { getQueryClient } from "../queryClient";
 import { useAuthStore } from "@/store/authStore";
@@ -207,6 +208,30 @@ describe("queryClient 인증 에러 처리", () => {
     expect(useAuthStore.getState().accessToken).toBeNull();
     expect(clearLoggedInCookie).toHaveBeenCalledTimes(1);
     expect(replace).toHaveBeenCalledWith("/");
+  });
+
+  // 화면이 직접 안내하는 조회·변경이어도 "다시 시도"로는 복구되지 않아 랜딩으로 보내야 한다
+  it("skipGlobalError 조회여도 AUTH_EXPIRED면 Dialog를 띄우고 확인 시 '/'로 이동한다", async () => {
+    await failQuery(new ApiError("AUTH_EXPIRED"), { skipGlobalError: true });
+
+    expect(useErrorDialogStore.getState().message).toBe(
+      "인증이 만료되었습니다. 다시 로그인해주세요.",
+    );
+    useErrorDialogStore.getState().closeErrorDialog();
+    expect(replace).toHaveBeenCalledWith("/");
+  });
+
+  it("skipGlobalError 변경 요청이어도 AUTH_EXPIRED면 Dialog를 띄운다", async () => {
+    await new MutationObserver(queryClient, {
+      mutationFn: () => Promise.reject(new ApiError("AUTH_EXPIRED")),
+      meta: { skipGlobalError: true },
+    })
+      .mutate()
+      .catch(() => undefined);
+
+    expect(useErrorDialogStore.getState().message).toBe(
+      "인증이 만료되었습니다. 다시 로그인해주세요.",
+    );
   });
 
   it("공유 링크에서 AUTH_EXPIRED가 나면 Dialog 확인 시 그 경로를 로그인 복귀 경로로 남긴다", async () => {

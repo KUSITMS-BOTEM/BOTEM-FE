@@ -2,6 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 
 import { fundingService } from "@/apis/funding/fundingService";
 
+// 다시 조회해도 같은 응답이라 화면이 재시도 대신 notFound로 보낸다
+// FUNDING_002: 없는 펀딩이거나 받는 사람이 아님, FUNDING_014: 서프라이즈가 아님, FUNDING_017: 조회할 수 없는 상태
+export const SURPRISE_UNAVAILABLE_CODES = ["FUNDING_002", "FUNDING_014", "FUNDING_017"];
+
 export const surpriseRevealQueryKey = (fundingId: number) =>
   ["fundings", fundingId, "surprise"] as const;
 

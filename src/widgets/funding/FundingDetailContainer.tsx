@@ -1,15 +1,19 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { notFound, useRouter } from "next/navigation";
 
 import IconLeft from "@/assets/icons/icon-left.svg?react";
 import Header from "@/components/Header";
 import { useFundingResultQuery } from "@/hooks/queries/funding/useFundingResultQuery";
 import { useFundingManagementQuery } from "@/hooks/queries/funding/useFundingManagementQuery";
 import { useHasPassed } from "@/hooks/useHasPassed";
+import { ApiError } from "@/types/api";
 import FundingDetailView from "@/widgets/funding/FundingDetailView";
 import FundingDetailViewSkeleton from "@/widgets/funding/skeleton/FundingDetailViewSkeleton";
 import HomeLoadError from "@/widgets/home/HomeLoadError";
+
+// FUNDING_002: 없거나 취소된 펀딩, FUNDING_003: 개설자가 아님
+const UNAVAILABLE_FUNDING_CODES = ["FUNDING_002", "FUNDING_003"];
 
 type FundingDetailContainerProps = {
   fundingId: string;
@@ -58,6 +62,12 @@ export default function FundingDetailContainer({
       />
     );
   }
+  // 없는 펀딩·남의 펀딩은 다시 시도해도 같다. 안내는 전역 Dialog가 맡고 화면은 홈으로 보낸다
+  if (
+    ownerQuery.error instanceof ApiError &&
+    UNAVAILABLE_FUNDING_CODES.includes(ownerQuery.error.code)
+  )
+    notFound();
   // 성공했는데 data가 비어 온 경우도 보여줄 값이 없으니 실패와 같이 재시도를 안내한다
   if (ownerQuery.isError || ownerQuery.isSuccess) {
     return (
