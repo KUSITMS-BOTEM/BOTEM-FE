@@ -7,7 +7,7 @@ import KakaoLoginCTA from "@/widgets/auth/KakaoLoginCTA";
 export default function Home() {
   return (
     <>
-      {/* body 상단 패딩을 빼야 CTA가 iOS 하단 툴바와 겹치지 않고, dvh는 스크롤 중 툴바 접힘에 따라 변해 CTA~푸터 간격이 흔들리므로 svh로 고정한다 */}
+      {/* layout.tsx body의 상단 패딩과 짝: 빼지 않으면 CTA가 iOS 하단 툴바와 겹치고, dvh는 툴바 접힘에 따라 변해 svh로 고정한다 */}
       <div className="flex min-h-[calc(100svh_-_env(safe-area-inset-top)_-_var(--app-top-offset,0px))] flex-col">
         <header className="flex h-16 w-full items-center px-5 py-2.5">
           <Logo />

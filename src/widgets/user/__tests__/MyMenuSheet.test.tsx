@@ -265,6 +265,21 @@ describe("MyMenuSheet", () => {
     expect(push).toHaveBeenCalledWith("/friends");
   });
 
+  it("이용약관 행을 누르면 /privacy로 이동한다", async () => {
+    renderSheet();
+
+    await userEvent.click(screen.getByRole("button", { name: "이용약관" }));
+
+    expect(push).toHaveBeenCalledWith("/privacy");
+  });
+
+  it("아직 기능이 없는 알림 설정·FAQ 행은 보이지 않는다", () => {
+    renderSheet();
+
+    expect(screen.queryByText("알림 설정")).not.toBeInTheDocument();
+    expect(screen.queryByText(/FAQ/)).not.toBeInTheDocument();
+  });
+
   // 성공 뒤 랜딩 새로고침은 useLogoutMutation 테스트에서 검증한다
   it("로그아웃을 누르면 로그아웃을 요청한다", async () => {
     renderSheet();

@@ -12,7 +12,9 @@ const MOCK_ORIGIN =
   typeof window === "undefined" ? "http://localhost:3000" : window.location.origin;
 
 // 외부 사진 서버 응답 시간(장당 2~3초)이 Lighthouse LCP를 좌우하지 않게 번들된 정적 파일을 쓴다
-const mockStaticImageUrl = (image: StaticImageData) => `${MOCK_ORIGIN}${image.src}`;
+// Next·Storybook은 정적 import가 { src } 객체지만 unit 프로젝트(Vite 기본)는 URL 문자열이라 둘 다 받는다
+const mockStaticImageUrl = (image: StaticImageData | string) =>
+  `${MOCK_ORIGIN}${typeof image === "string" ? image : image.src}`;
 
 export const MOCK_PRODUCT_IMAGE_URL = mockStaticImageUrl(productImage);
 export const MOCK_PROFILE_IMAGE_URL = mockStaticImageUrl(catImage);
