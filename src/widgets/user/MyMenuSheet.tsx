@@ -126,7 +126,7 @@ export default function MyMenuSheet({ open, onClose, slideInOnOpen }: MyMenuShee
               */}
               <List
                 leading={<IconTerms />}
-                title="이용약관"
+                title="개인정보처리방침"
                 onClick={() => router.push("/privacy")}
               />
             </div>

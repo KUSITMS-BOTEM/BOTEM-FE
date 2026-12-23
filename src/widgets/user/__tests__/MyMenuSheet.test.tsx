@@ -265,10 +265,10 @@ describe("MyMenuSheet", () => {
     expect(push).toHaveBeenCalledWith("/friends");
   });
 
-  it("이용약관 행을 누르면 /privacy로 이동한다", async () => {
+  it("개인정보처리방침 행을 누르면 /privacy로 이동한다", async () => {
     renderSheet();
 
-    await userEvent.click(screen.getByRole("button", { name: "이용약관" }));
+    await userEvent.click(screen.getByRole("button", { name: "개인정보처리방침" }));
 
     expect(push).toHaveBeenCalledWith("/privacy");
   });
