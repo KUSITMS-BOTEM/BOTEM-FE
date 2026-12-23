@@ -25,10 +25,10 @@ import MenuTrailing from "@/widgets/user/MenuTrailing";
 import MyMenuProfileRow from "@/widgets/user/MyMenuProfileRow";
 import MyMenuSkeleton from "@/widgets/user/skeleton/MyMenuSkeleton";
 import IconAccount from "@/assets/icons/multicolor/icon-account.svg?react";
-import IconFaqGuide from "@/assets/icons/multicolor/icon-faq-guide.svg?react";
+// import IconFaqGuide from "@/assets/icons/multicolor/icon-faq-guide.svg?react";
 import IconFriend from "@/assets/icons/multicolor/icon-friend.svg?react";
 import IconFundingOpen from "@/assets/icons/multicolor/icon-funding-open.svg?react";
-import IconNotification from "@/assets/icons/multicolor/icon-notification.svg?react";
+// import IconNotification from "@/assets/icons/multicolor/icon-notification.svg?react";
 import IconTerms from "@/assets/icons/multicolor/icon-terms.svg?react";
 
 const MENU_TEXT_BUTTON_CLASS = "text-semantic-text-secondary";
@@ -120,9 +120,15 @@ export default function MyMenuSheet({ open, onClose, slideInOnOpen }: MyMenuShee
                 onClick={() => setAccountSheetOpen(true)}
                 right={<MenuTrailing label={defaultAccount?.bankName ?? ""} />}
               />
+              {/* 기능 구현 전이라 숨김 — 추가할 때 위 import 주석도 함께 해제
               <List leading={<IconNotification />} title="알림 설정" />
               <List leading={<IconFaqGuide />} title="FAQ · 금액 가이드" />
-              <List leading={<IconTerms />} title="이용약관" />
+              */}
+              <List
+                leading={<IconTerms />}
+                title="이용약관"
+                onClick={() => router.push("/privacy")}
+              />
             </div>
           </div>
         )}
