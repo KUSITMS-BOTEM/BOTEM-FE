@@ -15,12 +15,17 @@ export function cookieHeaderFrom(request: NextRequest): string | undefined {
 }
 
 // 백엔드 Set-Cookie를 그대로 전달하지 않고 localhost 자신의 명의로 재발급한다 (SameSite=Lax가 다른 site로는 전송되지 않기 때문).
-function syncCookieFromBackend(response: NextResponse, backendRes: Response, name: string) {
+function syncCookieFromBackend(
+  response: NextResponse,
+  backendRes: Response,
+  name: string,
+  httpOnly: boolean,
+) {
   const parsed = parseSetCookieValue(backendRes.headers.getSetCookie(), name);
   if (!parsed) return;
 
   response.cookies.set(name, parsed.value, {
-    httpOnly: true,
+    httpOnly,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
@@ -29,12 +34,13 @@ function syncCookieFromBackend(response: NextResponse, backendRes: Response, nam
 }
 
 export function forwardRefreshCookie(response: NextResponse, backendRes: Response) {
-  syncCookieFromBackend(response, backendRes, REFRESH_TOKEN_COOKIE);
+  syncCookieFromBackend(response, backendRes, REFRESH_TOKEN_COOKIE, true);
 }
 
 // proxy.ts의 로그인 가드가 isLoggedIn 쿠키를 보므로, 로컬 BFF도 refreshToken과 동일하게 재발급해야 한다.
+// 백엔드처럼 HttpOnly를 빼야 인증 만료 시 clearLoggedInCookie가 document.cookie로 지울 수 있다.
 export function forwardIsLoggedInCookie(response: NextResponse, backendRes: Response) {
-  syncCookieFromBackend(response, backendRes, IS_LOGGED_IN_COOKIE);
+  syncCookieFromBackend(response, backendRes, IS_LOGGED_IN_COOKIE, false);
 }
 
 export function clearRefreshCookie(response: NextResponse) {

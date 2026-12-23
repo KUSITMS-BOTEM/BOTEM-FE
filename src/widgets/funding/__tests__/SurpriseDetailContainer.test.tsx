@@ -1,7 +1,7 @@
 import { createElement, type ReactElement, type ReactNode } from "react";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render as rtlRender, screen } from "@testing-library/react";
+import { render as rtlRender, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 
@@ -9,7 +9,11 @@ import type { SurpriseRevealResponse } from "@/types/funding/surprise";
 import SurpriseDetailContainer from "@/widgets/funding/SurpriseDetailContainer";
 
 const back = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ back, push: vi.fn() }) }));
+const notFound = vi.fn();
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ back, push: vi.fn() }),
+  notFound: () => notFound(),
+}));
 
 vi.mock("next/image", () => ({
   default: ({ alt, ...props }: { alt: string } & Record<string, unknown>) => (
@@ -100,6 +104,21 @@ describe("SurpriseDetailContainer", () => {
     expect(await screen.findByText("아직 비밀이에요")).toBeInTheDocument();
   });
 
+  it.each([
+    [404, "FUNDING_002"],
+    [400, "FUNDING_014"],
+    [409, "FUNDING_017"],
+  ])("다시 조회해도 같은 %s %s면 재시도 대신 notFound를 호출한다", async (status, code) => {
+    server.use(
+      http.get("*/api/fundings/:fundingId/surprise", () =>
+        HttpResponse.json({ success: false, data: null, error: { code, message: "" } }, { status }),
+      ),
+    );
+    render(<SurpriseDetailContainer fundingId="22" />);
+
+    await waitFor(() => expect(notFound).toHaveBeenCalled());
+  });
+
   it("그 밖의 조회 실패는 재시도를 안내한다", async () => {
     server.use(
       http.get("*/api/fundings/:fundingId/surprise", () =>
@@ -107,14 +126,15 @@ describe("SurpriseDetailContainer", () => {
           {
             success: false,
             data: null,
-            error: { code: "FUNDING_002", message: "펀딩을 찾을 수 없습니다." },
+            error: { code: "COMMON_500", message: "서버 오류가 발생했습니다." },
           },
-          { status: 404 },
+          { status: 500 },
         ),
       ),
     );
     render(<SurpriseDetailContainer fundingId="22" />);
 
     expect(await screen.findByRole("button", { name: /다시 시도/ })).toBeInTheDocument();
+    expect(notFound).not.toHaveBeenCalled();
   });
 });

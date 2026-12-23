@@ -50,6 +50,17 @@ describe("forwardRefreshCookie", () => {
     expect(response.headers.get("set-cookie")).toContain("Max-Age=604800");
   });
 
+  it("refreshToken은 HttpOnly로 재발급한다", () => {
+    const backendRes = new Response(null, {
+      headers: { "set-cookie": "refreshToken=abc123; Max-Age=604800; Path=/; HttpOnly" },
+    });
+    const response = NextResponse.json({});
+
+    helpers.forwardRefreshCookie(response, backendRes);
+
+    expect(response.headers.get("set-cookie")).toContain("HttpOnly");
+  });
+
   it("대상 Set-Cookie가 없으면 쿠키를 설정하지 않는다", () => {
     const backendRes = new Response(null);
     const response = NextResponse.json({});
@@ -81,6 +92,18 @@ describe("forwardIsLoggedInCookie", () => {
     helpers.forwardIsLoggedInCookie(response, backendRes);
 
     expect(response.cookies.get("isLoggedIn")?.value).toBe("true");
+  });
+
+  // HttpOnly면 인증 만료 시 clearLoggedInCookie가 지우지 못해 proxy가 /home으로 되돌린다
+  it("isLoggedIn은 백엔드처럼 HttpOnly 없이 재발급한다", () => {
+    const backendRes = new Response(null, {
+      headers: { "set-cookie": "isLoggedIn=true; Max-Age=604800; Path=/" },
+    });
+    const response = NextResponse.json({});
+
+    helpers.forwardIsLoggedInCookie(response, backendRes);
+
+    expect(response.headers.get("set-cookie")).not.toContain("HttpOnly");
   });
 
   it("대상 Set-Cookie가 없으면 쿠키를 설정하지 않는다", () => {

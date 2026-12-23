@@ -1,4 +1,4 @@
-import { mockStaticImageUrl } from "@/mocks/mockImageUrl";
+import { MOCK_PRODUCT_IMAGE_URL } from "@/mocks/mockImageUrl";
 import { addDays } from "@/utils/funding/addDays";
 import { getTodayDate } from "@/utils/funding/formatDeadline";
 
@@ -6,7 +6,7 @@ export const MOCK_RECOMMENDED_PRODUCTS = [
   {
     id: 1,
     name: "에어팟 프로 3",
-    imageUrl: mockStaticImageUrl("/mocks/products/product-1.jpg"),
+    imageUrl: MOCK_PRODUCT_IMAGE_URL,
     price: 359000,
     sellerName: "Apple 공식 브랜드관",
     productUrl: "https://link.coupang.com/a/example",
@@ -20,7 +20,7 @@ export const MOCK_RECOMMENDED_PRODUCTS = [
   {
     id: 2,
     name: "다이슨 에어랩 i.d.",
-    imageUrl: mockStaticImageUrl("/mocks/products/product-2.jpg"),
+    imageUrl: MOCK_PRODUCT_IMAGE_URL,
     price: 659000,
     sellerName: "다이슨 공식 스토어",
     productUrl: "https://link.coupang.com/a/example",
@@ -34,7 +34,7 @@ export const MOCK_RECOMMENDED_PRODUCTS = [
   {
     id: 3,
     name: "닌텐도 스위치 2",
-    imageUrl: mockStaticImageUrl("/mocks/products/product-3.jpg"),
+    imageUrl: MOCK_PRODUCT_IMAGE_URL,
     price: 492000,
     sellerName: "닌텐도 공식 스토어",
     productUrl: "https://link.coupang.com/a/example",
@@ -44,7 +44,7 @@ export const MOCK_RECOMMENDED_PRODUCTS = [
   {
     id: 4,
     name: "조 말론 라임 바질 앤 만다린",
-    imageUrl: mockStaticImageUrl("/mocks/products/product-4.jpg"),
+    imageUrl: MOCK_PRODUCT_IMAGE_URL,
     price: 128000,
     sellerName: "조 말론 런던",
     productUrl: "https://link.coupang.com/a/example",
@@ -54,7 +54,7 @@ export const MOCK_RECOMMENDED_PRODUCTS = [
   {
     id: 5,
     name: "스탠리 터블러 1.18L",
-    imageUrl: mockStaticImageUrl("/mocks/products/product-5.jpg"),
+    imageUrl: MOCK_PRODUCT_IMAGE_URL,
     price: 59000,
     sellerName: "스탠리 공식 스토어",
     productUrl: "https://link.coupang.com/a/example",
@@ -64,7 +64,7 @@ export const MOCK_RECOMMENDED_PRODUCTS = [
   {
     id: 6,
     name: "라네즈 크림 스킨 세트",
-    imageUrl: mockStaticImageUrl("/mocks/products/product-6.jpg"),
+    imageUrl: MOCK_PRODUCT_IMAGE_URL,
     price: 45000,
     sellerName: "라네즈 공식 스토어",
     productUrl: "https://link.coupang.com/a/example",
@@ -74,7 +74,7 @@ export const MOCK_RECOMMENDED_PRODUCTS = [
   {
     id: 7,
     name: "소니 WH-1000XM6",
-    imageUrl: mockStaticImageUrl("/mocks/products/product-1.jpg"),
+    imageUrl: MOCK_PRODUCT_IMAGE_URL,
     price: 519000,
     sellerName: "소니 공식 스토어",
     productUrl: "https://link.coupang.com/a/example",
@@ -84,7 +84,7 @@ export const MOCK_RECOMMENDED_PRODUCTS = [
   {
     id: 8,
     name: "다이슨 슈퍼소닉 드라이어",
-    imageUrl: mockStaticImageUrl("/mocks/products/product-2.jpg"),
+    imageUrl: MOCK_PRODUCT_IMAGE_URL,
     price: 499000,
     sellerName: "다이슨 공식 스토어",
     productUrl: "https://link.coupang.com/a/example",
@@ -94,7 +94,7 @@ export const MOCK_RECOMMENDED_PRODUCTS = [
   {
     id: 9,
     name: "플레이스테이션 5 슬림",
-    imageUrl: mockStaticImageUrl("/mocks/products/product-3.jpg"),
+    imageUrl: MOCK_PRODUCT_IMAGE_URL,
     price: 628000,
     sellerName: "소니 공식 스토어",
     productUrl: "https://link.coupang.com/a/example",
@@ -104,7 +104,7 @@ export const MOCK_RECOMMENDED_PRODUCTS = [
   {
     id: 10,
     name: "딥티크 도손 오 드 뚜왈렛",
-    imageUrl: mockStaticImageUrl("/mocks/products/product-4.jpg"),
+    imageUrl: MOCK_PRODUCT_IMAGE_URL,
     price: 198000,
     sellerName: "딥티크 공식 스토어",
     productUrl: "https://link.coupang.com/a/example",
@@ -114,7 +114,7 @@ export const MOCK_RECOMMENDED_PRODUCTS = [
   {
     id: 11,
     name: "발뮤다 더 토스터",
-    imageUrl: mockStaticImageUrl("/mocks/products/product-5.jpg"),
+    imageUrl: MOCK_PRODUCT_IMAGE_URL,
     price: 329000,
     sellerName: "발뮤다 공식 스토어",
     productUrl: "https://link.coupang.com/a/example",
@@ -124,7 +124,7 @@ export const MOCK_RECOMMENDED_PRODUCTS = [
   {
     id: 12,
     name: "설화수 자음 2종 세트",
-    imageUrl: mockStaticImageUrl("/mocks/products/product-6.jpg"),
+    imageUrl: MOCK_PRODUCT_IMAGE_URL,
     price: 135000,
     sellerName: "설화수 공식 스토어",
     productUrl: "https://link.coupang.com/a/example",

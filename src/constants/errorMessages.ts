@@ -21,6 +21,9 @@ export const ERROR_MESSAGES: Record<string, ErrorMessageEntry> = {
   COMMON_001: { message: "입력값을 다시 확인해주세요.", action: "dialog" }, // Toast 전환 검토 대상
 
   // --- 펀딩 ---
+  // 조회·동작 API 다수가 공통으로 주는 코드라 화면을 가리지 않는 문구로 둔다
+  FUNDING_002: { message: "펀딩을 찾을 수 없어요.", action: "dialog" },
+  FUNDING_003: { message: "펀딩을 연 사람만 이용할 수 있어요.", action: "dialog" },
   FUNDING_019: { message: "진행 중인 펀딩은 최대 5개까지 열 수 있어요.", action: "dialog" },
   // 이름 없음과 비밀번호 불일치를 서버가 같은 코드로 합쳐 줘서 이름의 존재 여부가 드러나지 않는다
   FUNDING_025: {

@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { ApiError } from "@/types/api";
 import type { FriendFundingResponse, FriendProfileResponse } from "@/types/friend/friend";
 import FriendProfileContainer from "@/widgets/friend/FriendProfileContainer";
 
@@ -12,8 +13,10 @@ const useFriendProfileQuery = vi.fn();
 vi.mock("@/hooks/mutations/funding/useCreateSurpriseFundingMutation", () => ({
   useCreateSurpriseFundingMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
+const notFound = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ back, replace }),
+  notFound: () => notFound(),
 }));
 vi.mock("@/hooks/queries/friend/useFriendProfileQuery", () => ({
   useFriendProfileQuery: (friendId: string) => useFriendProfileQuery(friendId),
@@ -56,14 +59,25 @@ const profile = (overrides: Partial<FriendProfileResponse> = {}): FriendProfileR
   ...overrides,
 });
 
-const mockQuery = (state: { data?: FriendProfileResponse | null; isPending?: boolean }) =>
-  useFriendProfileQuery.mockReturnValue({ data: undefined, isPending: false, refetch, ...state });
+const mockQuery = (state: {
+  data?: FriendProfileResponse | null;
+  error?: Error | null;
+  isPending?: boolean;
+}) =>
+  useFriendProfileQuery.mockReturnValue({
+    data: undefined,
+    error: null,
+    isPending: false,
+    refetch,
+    ...state,
+  });
 
 describe("FriendProfileContainer", () => {
   beforeEach(() => {
     back.mockClear();
     replace.mockClear();
     refetch.mockClear();
+    notFound.mockClear();
     useHomeFundingsQuery.mockReturnValue({ data: { canOpenFunding: true }, isPending: false });
   });
 
@@ -147,6 +161,14 @@ describe("FriendProfileContainer", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: "다시 시도" }));
 
     expect(refetch).toHaveBeenCalledTimes(1);
+    expect(notFound).not.toHaveBeenCalled();
+  });
+
+  it("친구가 아니거나 탈퇴한 사용자(FRIEND_002)면 재시도 대신 notFound를 호출한다", () => {
+    mockQuery({ error: new ApiError("FRIEND_002") });
+    render(<FriendProfileContainer friendId="5" />);
+
+    expect(notFound).toHaveBeenCalled();
   });
 
   it("헤더에 '{이름} 프로필'을, 본문에 이름·생일·D-day를 보여준다", () => {

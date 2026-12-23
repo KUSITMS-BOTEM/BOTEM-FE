@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { notFound, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import Button from "@/components/Button";
@@ -8,7 +8,10 @@ import ErrorView from "@/components/ErrorView";
 import Header from "@/components/Header";
 import LoadingAnimation from "@/components/LoadingAnimation";
 import { useOpenSurpriseMutation } from "@/hooks/mutations/funding/useOpenSurpriseMutation";
-import { useSurpriseRevealQuery } from "@/hooks/queries/funding/useSurpriseRevealQuery";
+import {
+  SURPRISE_UNAVAILABLE_CODES,
+  useSurpriseRevealQuery,
+} from "@/hooks/queries/funding/useSurpriseRevealQuery";
 import { useSurpriseThankCardFriendsQuery } from "@/hooks/queries/funding/useSurpriseThankCardFriendsQuery";
 import { ApiError } from "@/types/api";
 import type { SurpriseThankCardFriend } from "@/types/funding/surprise";
@@ -64,6 +67,7 @@ export default function SurpriseRevealContainer({ fundingId }: SurpriseRevealCon
     if (isError && error instanceof ApiError && error.code === SURPRISE_LOCKED) {
       return <FundingLockedView />;
     }
+    if (error instanceof ApiError && SURPRISE_UNAVAILABLE_CODES.includes(error.code)) notFound();
     if (isError || isSuccess) {
       return <ErrorView onRetry={() => void refetch()} onClose={goHome} />;
     }

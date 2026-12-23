@@ -6,7 +6,7 @@ import { cn } from "@/utils/cn";
 import Asset from "@/components/Asset";
 import ListText from "@/components/ListText";
 import IconLock from "@/assets/icons/icon-lock.svg?react";
-import LockedThumbnail from "@/assets/images/locked-thumbnail.png";
+import LockedThumbnail from "@/assets/images/products/GIFT-1(lime).webp";
 
 type ListType = "product" | "default";
 

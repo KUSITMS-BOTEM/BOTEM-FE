@@ -1,12 +1,15 @@
 "use client";
 
 import { useReducedMotion } from "framer-motion";
-import { useRouter } from "next/navigation";
+import { notFound, useRouter } from "next/navigation";
 import { useState } from "react";
 
 import ErrorView from "@/components/ErrorView";
 import { useChooseGiftMutation } from "@/hooks/mutations/funding/useChooseGiftMutation";
-import { useSurpriseRevealQuery } from "@/hooks/queries/funding/useSurpriseRevealQuery";
+import {
+  SURPRISE_UNAVAILABLE_CODES,
+  useSurpriseRevealQuery,
+} from "@/hooks/queries/funding/useSurpriseRevealQuery";
 import { useGiftChangeStore } from "@/store/giftChangeStore";
 import { ApiError } from "@/types/api";
 import { openPendingTab } from "@/utils/openPendingTab";
@@ -61,6 +64,7 @@ export default function SurpriseResultContainer({ fundingId }: SurpriseResultCon
   if (isError && error instanceof ApiError && error.code === SURPRISE_LOCKED) {
     return <FundingLockedView />;
   }
+  if (error instanceof ApiError && SURPRISE_UNAVAILABLE_CODES.includes(error.code)) notFound();
   if (isError || isSuccess) return <ErrorView onRetry={() => void refetch()} onClose={goHome} />;
   return <SurpriseResultViewSkeleton />;
 }

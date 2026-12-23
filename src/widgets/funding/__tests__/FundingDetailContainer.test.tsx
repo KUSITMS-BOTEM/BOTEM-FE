@@ -12,8 +12,10 @@ import FundingDetailContainer from "@/widgets/funding/FundingDetailContainer";
 const push = vi.fn();
 const back = vi.fn();
 const replace = vi.fn();
+const notFound = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, back, replace, prefetch: vi.fn() }),
+  notFound: () => notFound(),
 }));
 
 // 로그인 뮤테이션은 QueryClient가 필요하므로 대체한다
@@ -395,6 +397,35 @@ describe("FundingDetailContainer", () => {
     await userEvent.click(screen.getByRole("button", { name: "다시 시도" }));
 
     expect(await screen.findByRole("heading", { name: "지유의 생일" })).toBeInTheDocument();
+  });
+
+  it.each([
+    [403, "FUNDING_003", "개설자가 아닌"],
+    [404, "FUNDING_002", "없거나 취소된"],
+  ])("%s %s(%s 펀딩)면 재시도 안내 대신 notFound를 호출한다", async (status, code) => {
+    server.use(
+      http.get("*/api/fundings/:fundingId/management", () =>
+        HttpResponse.json(
+          { success: false, data: null, error: { code, message: "", detail: null } },
+          { status },
+        ),
+      ),
+    );
+    render(<FundingDetailContainer fundingId="1" />);
+
+    await waitFor(() => expect(notFound).toHaveBeenCalled());
+  });
+
+  it("그 밖의 조회 실패는 notFound를 호출하지 않는다", async () => {
+    server.use(
+      http.get("*/api/fundings/:fundingId/management", () =>
+        HttpResponse.json({}, { status: 500 }),
+      ),
+    );
+    render(<FundingDetailContainer fundingId="1" />);
+
+    expect(await screen.findByText("펀딩 정보를 불러오지 못했어요")).toBeInTheDocument();
+    expect(notFound).not.toHaveBeenCalled();
   });
 
   // 한 번도 받지 못한 쿼리는 재조회 때 pending으로 돌아가 스켈레톤이 뜨므로, 빈 응답으로 성공한 경우만 안내 화면이 남는다
