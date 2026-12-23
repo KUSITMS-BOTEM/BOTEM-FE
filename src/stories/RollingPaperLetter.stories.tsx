@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import IconSticker from "@/assets/icons/multicolor/letter-tool-sticker.svg?react";
+import productImage from "@/assets/images/products/GIFT-1(lime).webp";
 import RollingPaperLetter from "@/widgets/rolling-paper/RollingPaperLetter";
 import { WHEEL_CARD_HEIGHT, WHEEL_CARD_WIDTH } from "@/widgets/rolling-paper/RollingPaperWheelCard";
 
@@ -70,7 +71,7 @@ export const WithPhotoAndStickers: Story = {
       color: "pink",
       hidePhotoSlot: false,
       hasVoiceMessage: true,
-      photoSrc: "/mocks/products/product-1.jpg",
+      photoSrc: productImage.src,
       largeIcon: <IconSticker aria-hidden className="size-full" />,
       smallIcon: <IconSticker aria-hidden className="size-full" />,
     },

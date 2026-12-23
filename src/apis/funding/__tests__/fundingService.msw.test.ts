@@ -243,7 +243,7 @@ describe("fundingHandlers POST /api/fundings/surprise", () => {
       const verified = await getDetail(MOCK_GIFT_VERIFIED_FUNDING_ID);
 
       expect(verified.data.giftVerification).toEqual({
-        imageUrl: expect.stringMatching(/^http.*\/mocks\/products\//),
+        imageUrl: expect.stringMatching(/^http/),
         thankYouMessage: expect.any(String),
         completedAt: expect.any(String),
       });

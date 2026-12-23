@@ -11,7 +11,7 @@ import { getMockCompletedGiftVerification } from "@/mocks/mockGiftVerifications"
 import { isMockFailure, mockServerErrorResponse } from "@/mocks/mockFailure";
 import { fromMockShareKey, toMockShareKey } from "@/mocks/mockShareKey";
 import { MOCK_RECOMMENDED_PRODUCTS } from "@/mocks/mockRecommendedProducts";
-import { mockPicsumUrl, mockStaticImageUrl } from "@/mocks/mockImageUrl";
+import { MOCK_PRODUCT_IMAGE_URL, mockPicsumUrl } from "@/mocks/mockImageUrl";
 import type { ClosedFundingListResponse } from "@/types/funding/closedFunding";
 import type {
   FundingResultContributionResponse,
@@ -356,7 +356,7 @@ export const MOCK_SURPRISE_ACHIEVED_ID = 94;
 // 서버 목과 Lighthouse는 localStorage의 인증 완료 기록을 쓸 수 없어, 처음부터 선물 인증이 끝난 펀딩을 따로 둔다
 export const MOCK_GIFT_VERIFIED_FUNDING_ID = 92;
 const MOCK_GIFT_VERIFICATION: FundingDetailGiftVerification = {
-  imageUrl: mockStaticImageUrl("/mocks/products/product-1.jpg"),
+  imageUrl: MOCK_PRODUCT_IMAGE_URL,
   thankYouMessage: "덕분에 잘 쓸게 고마워!",
   completedAt: "2026-11-30T12:00:00",
 };
