@@ -3,14 +3,14 @@
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 
-import blue14 from "@/assets/images/home-empty/GIFT-14(blue).webp";
-import lime1 from "@/assets/images/home-empty/GIFT-1(lime).webp";
-import blue26 from "@/assets/images/home-empty/GIFT-26(blue).webp";
-import lime28 from "@/assets/images/home-empty/GIFT-28(lime).webp";
-import pink36 from "@/assets/images/home-empty/GIFT-36(pink).webp";
-import orange45 from "@/assets/images/home-empty/GIFT-45(orange).webp";
-import pink61 from "@/assets/images/home-empty/GIFT-61(pink).webp";
-import orange63 from "@/assets/images/home-empty/GIFT-63(orange).webp";
+import blue14 from "@/assets/images/products/GIFT-14(blue).webp";
+import lime1 from "@/assets/images/products/GIFT-1(lime).webp";
+import blue26 from "@/assets/images/products/GIFT-26(blue).webp";
+import lime28 from "@/assets/images/products/GIFT-28(lime).webp";
+import pink36 from "@/assets/images/products/GIFT-36(pink).webp";
+import orange45 from "@/assets/images/products/GIFT-45(orange).webp";
+import pink61 from "@/assets/images/products/GIFT-61(pink).webp";
+import orange63 from "@/assets/images/products/GIFT-63(orange).webp";
 
 // 반복 구간(사진 4장, 약 600px)이 앱 최대 폭(440px)보다 넓어야 흐를 때 빈틈이 없다.
 const PHOTOS = {
