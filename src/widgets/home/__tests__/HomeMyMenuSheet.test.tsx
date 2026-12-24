@@ -3,10 +3,8 @@ import userEvent from "@testing-library/user-event";
 
 import HomeMyMenuSheet from "@/widgets/home/HomeMyMenuSheet";
 
-const replace = vi.fn();
 let searchParams = new URLSearchParams();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace }),
   useSearchParams: () => searchParams,
 }));
 vi.mock("@/widgets/user/MyMenuSheet", () => ({
@@ -19,8 +17,11 @@ vi.mock("@/widgets/user/MyMenuSheet", () => ({
 }));
 
 describe("HomeMyMenuSheet", () => {
+  const replaceState = vi.spyOn(window.history, "replaceState");
+  afterAll(() => replaceState.mockRestore());
+
   beforeEach(() => {
-    replace.mockClear();
+    replaceState.mockClear();
     searchParams = new URLSearchParams();
   });
 
@@ -44,13 +45,13 @@ describe("HomeMyMenuSheet", () => {
     expect(screen.queryByRole("button", { name: "닫기" })).not.toBeInTheDocument();
   });
 
-  it("시트를 닫으면 쿼리 없는 /home으로 replace한다", async () => {
+  it("시트를 닫으면 서버 이동 없이 URL을 쿼리 없는 /home으로 바꾼다", async () => {
     searchParams = new URLSearchParams("menu=open");
     render(<HomeMyMenuSheet />);
 
     await userEvent.click(screen.getByRole("button", { name: "닫기" }));
 
-    expect(replace).toHaveBeenCalledWith("/home", { scroll: false });
+    expect(replaceState).toHaveBeenCalledWith(null, "", "/home");
   });
 
   it("위시 탭에서 시트를 닫으면 tab 쿼리는 유지한다", async () => {
@@ -59,6 +60,6 @@ describe("HomeMyMenuSheet", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "닫기" }));
 
-    expect(replace).toHaveBeenCalledWith("/home?tab=wish", { scroll: false });
+    expect(replaceState).toHaveBeenCalledWith(null, "", "/home?tab=wish");
   });
 });
