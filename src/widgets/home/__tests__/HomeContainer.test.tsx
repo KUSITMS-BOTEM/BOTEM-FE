@@ -55,6 +55,7 @@ describe("HomeContainer", () => {
     useErrorDialogStore.getState().closeErrorDialog();
     useFundingCloseToastStore.setState({ pending: false });
     searchParams = new URLSearchParams();
+    window.history.replaceState(null, "", "/home");
     vi.mocked(useHomeFundingsQuery).mockReturnValue({
       data: { fundingCards: [], activeFundingCount: 0, canOpenFunding: true },
     } as unknown as ReturnType<typeof useHomeFundingsQuery>);
@@ -114,19 +115,25 @@ describe("HomeContainer", () => {
 
   it("위시 탭에서 메뉴를 열어도 tab 쿼리를 유지한다", async () => {
     searchParams = new URLSearchParams("tab=wish");
+    const replaceState = vi.spyOn(window.history, "replaceState");
     render(<HomeContainer />);
 
     await userEvent.click(screen.getByRole("button", { name: "메뉴 열기" }));
 
-    expect(replace).toHaveBeenCalledWith("/home?tab=wish&menu=open", { scroll: false });
+    expect(replaceState).toHaveBeenCalledWith(null, "", "/home?tab=wish&menu=open");
+    expect(replace).not.toHaveBeenCalled();
+    replaceState.mockRestore();
   });
 
-  it("헤더의 '메뉴 열기'를 누르면 /home?menu=open으로 replace한다", async () => {
+  it("헤더의 '메뉴 열기'를 누르면 서버 이동 없이 URL만 ?menu=open으로 바꾼다", async () => {
+    const replaceState = vi.spyOn(window.history, "replaceState");
     render(<HomeContainer />);
 
     await userEvent.click(screen.getByRole("button", { name: "메뉴 열기" }));
 
-    expect(replace).toHaveBeenCalledWith("/home?menu=open", { scroll: false });
+    expect(replaceState).toHaveBeenCalledWith(null, "", "/home?menu=open");
+    expect(replace).not.toHaveBeenCalled();
+    replaceState.mockRestore();
   });
 
   it("+ 메뉴에서 '위시 추가'를 고르면 /wish/recommended로 이동한다", async () => {
