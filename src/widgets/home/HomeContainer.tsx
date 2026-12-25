@@ -76,13 +76,16 @@ export default function HomeContainer({ autoOpenFunding = false }: HomeContainer
     router.replace(getHomePath(current, { open: null }), { scroll: false });
   }, [autoOpenResult, router]);
 
-  // 홈 page가 searchParams를 읽는 동적 라우트라 router.replace는 탭마다 서버를 다시 거친다. history API는 useSearchParams만 갱신한다
+  // 홈 page가 searchParams를 읽는 동적 라우트라 router.replace는 탭·메뉴를 바꿀 때마다 서버를 다시 거친다. history API는 useSearchParams만 갱신한다
   const changeSegment = (value: SegmentValue) =>
     window.history.replaceState(
       null,
       "",
       getHomePath(searchParams, { tab: value === "wish" ? "wish" : null }),
     );
+
+  const openMenu = () =>
+    window.history.replaceState(null, "", getHomePath(searchParams, { menu: "open" }));
 
   const goToRecommendedWish = () => router.push(RECOMMENDED_WISH_PATH);
   const openFundingSheet = (wish: FundingWish | null = null) => {
@@ -112,13 +115,7 @@ export default function HomeContainer({ autoOpenFunding = false }: HomeContainer
 
   return (
     <div className="bg-semantic-background-lower flex min-h-dvh w-full flex-col overflow-x-hidden pb-17">
-      <HomeHeader
-        segment={segment}
-        onSegmentChange={changeSegment}
-        onMenuClick={() =>
-          router.replace(getHomePath(searchParams, { menu: "open" }), { scroll: false })
-        }
-      />
+      <HomeHeader segment={segment} onSegmentChange={changeSegment} onMenuClick={openMenu} />
       <main className="flex w-full flex-col px-5">
         {segment === "funding" ? (
           <HomeFundingTab onAddWish={goToRecommendedWish} onOpenFunding={openWishFunding} />
