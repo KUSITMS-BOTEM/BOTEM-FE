@@ -15,6 +15,7 @@ const {
   RUN_URL,
   GITHUB_STEP_SUMMARY,
   COMMENT_FILE,
+  MISSING_SHARDS,
 } = process.env;
 
 const MAX_LISTED = 5;
@@ -72,6 +73,14 @@ if (E2E_OUTCOME === "success") {
 } else {
   status = "⚠️ E2E 실행 못 함 (설치·타입 검사 등 이전 단계 실패)";
   color = COLOR.skipped;
+}
+
+// 일부 샤드만 죽으면 남은 결과만으로는 "실패 0건"처럼 보인다. 전부 죽은 경우는 위의 "실행 못 함"이 맡는다
+const missingShards = report ? Number(MISSING_SHARDS ?? 0) : 0;
+const missingNote = `샤드 ${missingShards}개 실행 못 함 — 아래 수치는 불완전`;
+if (missingShards > 0) {
+  status = `❌ E2E 실패 (${missingNote})`;
+  color = COLOR.failure;
 }
 
 const total = stats.expected + stats.unexpected + stats.flaky + stats.skipped;

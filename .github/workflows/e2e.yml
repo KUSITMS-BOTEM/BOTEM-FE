@@ -16,6 +16,8 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      shard-total: ${{ strategy.job-total }}
     # 러너를 나눠 병렬 실행한다. 목 서버의 상태가 테스트 간에 섞이지 않게 workers는 1로 두고, 샤드마다 dev 서버를 따로 띄운다
     strategy:
       fail-fast: false
@@ -98,7 +100,11 @@ jobs:
       - name: 리포트 병합
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: e2e-results.json
+          SHARD_TOTAL: ${{ needs.e2e.outputs.shard-total }}
         run: |
+          # 리포트를 남기지 못한 샤드는 테스트가 돌지 않은 것이라 알림에 따로 알린다
+          RAN=$(find all-blob-reports -name '*.zip' 2>/dev/null | wc -l)
+          echo "MISSING_SHARDS=$((SHARD_TOTAL - RAN))" >> "$GITHUB_ENV"
           if [ -d all-blob-reports ]; then
             pnpm exec playwright merge-reports --reporter=html,json all-blob-reports
           fi

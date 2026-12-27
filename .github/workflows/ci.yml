@@ -91,6 +91,8 @@ jobs:
     needs: unit-scope
     if: needs.unit-scope.outputs.mode == 'full'
     runs-on: ubuntu-latest
+    outputs:
+      shard-total: ${{ strategy.job-total }}
     strategy:
       fail-fast: false
       matrix:
@@ -130,8 +132,9 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - name: 범위 결정 실패 확인
-        if: needs.unit-scope.result != 'success'
+      # 취소된 실행은 설치·병합 없이 바로 실패시킨다. step이 모두 건너뛰어져 통과로 끝나는 것도 막는다
+      - name: 취소·범위 결정 실패 확인
+        if: ${{ cancelled() || needs.unit-scope.result != 'success' || needs.unit-shard.result == 'cancelled' }}
         run: exit 1
 
       - name: Checkout
@@ -188,6 +191,7 @@ jobs:
           HEAD_BRANCH: ${{ github.head_ref || github.ref_name }}
           ACTOR: ${{ github.actor }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHARD_TOTAL: ${{ needs.unit-shard.outputs.shard-total }}
         run: |
           RESULTS="$RUNNER_TEMP/test-results.json"
           SUMMARY="coverage/coverage-summary.json"
@@ -201,6 +205,16 @@ jobs:
             failure) STATUS="❌ 테스트 실패"; COLOR=15158332 ;;
             *)       STATUS="⚠️ 테스트 실행 못 함 (설치 등 이전 단계 실패)"; COLOR=16750848 ;;
           esac
+          # 일부 샤드가 죽으면 남은 리포트만 병합돼 "N/N 통과"처럼 보인다
+          if [ "$MODE" = "full" ]; then
+            RAN=$(find .vitest-reports -name 'blob-*.json' 2>/dev/null | wc -l)
+            MISSING=$((SHARD_TOTAL - RAN))
+            if [ "$RAN" -gt 0 ] && [ "$MISSING" -gt 0 ]; then
+              STATUS="❌ 테스트 실패 (샤드 ${MISSING}개 실행 못 함 — 아래 수치는 불완전)"; COLOR=15158332
+            elif [ "$RAN" -eq 0 ]; then
+              STATUS="⚠️ 테스트 실행 못 함 (모든 샤드가 결과를 남기지 못함)"; COLOR=16750848
+            fi
+          fi
           if [ "$MODE" = "full" ]; then SCOPE="전체"; else SCOPE="변경 관련"; fi
           if [ "$EVENT_NAME" = "pull_request" ]; then
             TITLE="$PR_TITLE"; LINK="$PR_URL"
