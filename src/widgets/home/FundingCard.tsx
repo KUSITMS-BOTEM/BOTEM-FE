@@ -1,7 +1,7 @@
-import { formatWon } from "@/utils/formatWon";
 import { useId, useState } from "react";
 import Image from "next/image";
 import { useReducedMotion } from "framer-motion";
+import { formatWon } from "@/utils/formatWon";
 import { cn } from "@/utils/cn";
 import Badge from "@/components/Badge";
 import FundingCardCompleteFx from "@/widgets/home/FundingCardCompleteFx";

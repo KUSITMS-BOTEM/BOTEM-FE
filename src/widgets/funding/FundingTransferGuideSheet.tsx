@@ -1,8 +1,8 @@
 "use client";
 
-import { formatWon } from "@/utils/formatWon";
 import { useEffect, useRef, useState } from "react";
 
+import { formatWon } from "@/utils/formatWon";
 import BottomCTA from "@/components/BottomCTA";
 import Button from "@/components/Button";
 import CheckBox from "@/components/CheckBox";

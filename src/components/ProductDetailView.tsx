@@ -1,10 +1,10 @@
 "use client";
 
-import { formatWon } from "@/utils/formatWon";
 import { type ComponentProps, type ReactNode } from "react";
 
 import Image from "next/image";
 
+import { formatWon } from "@/utils/formatWon";
 import Asset from "@/components/Asset";
 import Badge from "@/components/Badge";
 import BottomCTA from "@/components/BottomCTA";

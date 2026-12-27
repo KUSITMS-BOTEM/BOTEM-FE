@@ -1,9 +1,9 @@
 "use client";
 
-import { formatWon } from "@/utils/formatWon";
 import { type FocusEvent, useRef, useState } from "react";
 import { motion } from "framer-motion";
 
+import { formatWon } from "@/utils/formatWon";
 import BottomCTA from "@/components/BottomCTA";
 import Button from "@/components/Button";
 import InfoBox from "@/components/InfoBox";

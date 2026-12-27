@@ -1,12 +1,12 @@
 "use client";
 
-import { toBirthdayValue } from "@/utils/date/dateString";
 import { useEffect, useState } from "react";
 
 import { useRouter } from "next/navigation";
 
 import { motion, MotionConfig } from "framer-motion";
 
+import { toBirthdayValue } from "@/utils/date/dateString";
 import BottomCTA from "@/components/BottomCTA";
 import Button from "@/components/Button";
 import Header from "@/components/Header";

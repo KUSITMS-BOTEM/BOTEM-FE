@@ -1,8 +1,8 @@
 "use client";
 
-import { formatAmount, formatWon } from "@/utils/formatWon";
 import { useLayoutEffect, useRef, useState } from "react";
 
+import { formatAmount, formatWon } from "@/utils/formatWon";
 import Badge from "@/components/Badge";
 import { cn } from "@/utils/cn";
 import { formatDeadlineShort } from "@/utils/funding/formatDeadline";

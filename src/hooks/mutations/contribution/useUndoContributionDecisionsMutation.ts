@@ -1,6 +1,6 @@
-import { invalidateContributionQueries } from "@/hooks/mutations/contribution/invalidateContributionQueries";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { invalidateContributionQueries } from "@/hooks/mutations/contribution/invalidateContributionQueries";
 import { contributionService } from "@/apis/contribution/contributionService";
 import { pendingContributionsQueryKey } from "@/hooks/queries/contribution/usePendingContributionsQuery";
 import type {
@@ -64,7 +64,6 @@ export const useUndoContributionDecisionsMutation = () => {
       );
     },
     // 진행률은 서버가 계산하므로 미리 바꾸지 않는다. 목록은 이미 갱신돼 재조회를 기다리지 않는다
-    // 목록은 이미 갱신돼 재조회를 기다리지 않는다
     onSettled: (_data, _error, { fundingId }) => {
       invalidateContributionQueries(queryClient, fundingId);
     },

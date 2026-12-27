@@ -1,6 +1,6 @@
-import { formatAmount } from "@/utils/formatWon";
 import Image from "next/image";
 
+import { formatAmount } from "@/utils/formatWon";
 import Badge from "@/components/Badge";
 import { cn } from "@/utils/cn";
 import { formatDeadlineShort } from "@/utils/funding/formatDeadline";

@@ -1,9 +1,9 @@
 "use client";
 
-import { formatAmount, formatWon } from "@/utils/formatWon";
 import { useState } from "react";
 import { motion } from "framer-motion";
 
+import { formatAmount, formatWon } from "@/utils/formatWon";
 import BottomCTA from "@/components/BottomCTA";
 import Button from "@/components/Button";
 import Combobox, { type ComboboxChip } from "@/components/Combobox";
