@@ -12,7 +12,7 @@ import { useOpenFundingResultMutation } from "@/hooks/mutations/funding/useOpenF
 import { useFundingManagementQuery } from "@/hooks/queries/funding/useFundingManagementQuery";
 import { useFundingResultQuery } from "@/hooks/queries/funding/useFundingResultQuery";
 import { usePageExit } from "@/hooks/usePageExit";
-import { useFundingCloseToastStore } from "@/store/fundingCloseToastStore";
+import { useFundingCloseToastStore } from "@/store/pendingToastStore";
 import { ApiError } from "@/types/api";
 import type { FundingResultResponse } from "@/types/funding/fundingResult";
 import FundingExtendFlow from "@/widgets/funding/FundingExtendFlow";

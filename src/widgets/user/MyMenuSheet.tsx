@@ -16,7 +16,7 @@ import { usePayoutAccountsQuery } from "@/hooks/queries/payout-account/usePayout
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
 import { useFriendsEntryStore } from "@/store/friendsEntryStore";
 import { ApiError, AUTH_EXPIRED } from "@/types/api";
-import { handleLogoutClick } from "@/utils/auth/handleLogoutClick";
+import { handleSessionEndClick } from "@/utils/auth/handleSessionEndClick";
 import { formatBirthdayDisplay } from "@/utils/user/formatBirthdayDisplay";
 import { getDisplayName } from "@/utils/user/getDisplayName";
 import ClosedFundingSheet from "@/widgets/funding/ClosedFundingSheet";
@@ -140,7 +140,7 @@ export default function MyMenuSheet({ open, onClose, slideInOnOpen }: MyMenuShee
             disabled={isLoggingOut}
             onClick={() => {
               setIsLoggingOut(true);
-              handleLogoutClick(logout, () => setIsLoggingOut(false));
+              handleSessionEndClick(logout, () => setIsLoggingOut(false));
             }}
             className={MENU_TEXT_BUTTON_CLASS}
           />

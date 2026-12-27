@@ -1,3 +1,4 @@
+import { formatWon } from "@/utils/formatWon";
 const HEADCOUNTS = [5, 10, 20];
 const AMOUNT_UNIT = 1000;
 const DEFAULT_CONTRIBUTE_AMOUNTS = [5000, 10000, 50000];
@@ -10,7 +11,7 @@ export const countFunders = (targetAmount: number, amount: number) =>
   Math.ceil(targetAmount / amount);
 
 export const formatPerPerson = (amount: number | string) =>
-  `한 명당 ${Number(amount).toLocaleString("ko-KR")}원씩`;
+  `한 명당 ${formatWon(Number(amount))}씩`;
 
 // 목표 금액을 5·10·20명이 나눌 때의 1인 금액을 천원 단위로 올림한다. 올림하면 같아지거나 목표를 넘는 값은 뺀다
 export function toRecommendedAmountOptions(targetAmount: number): RecommendedAmountOption[] {

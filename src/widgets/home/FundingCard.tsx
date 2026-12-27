@@ -1,3 +1,4 @@
+import { formatWon } from "@/utils/formatWon";
 import { useId, useState } from "react";
 import Image from "next/image";
 import { useReducedMotion } from "framer-motion";
@@ -155,7 +156,7 @@ export default function FundingCard({
             {targetAmount !== undefined && (
               <span className="flex items-center gap-0.5">
                 <span>목표</span>
-                <span>{targetAmount.toLocaleString("ko-KR")}원</span>
+                <span>{formatWon(targetAmount)}</span>
               </span>
             )}
           </div>

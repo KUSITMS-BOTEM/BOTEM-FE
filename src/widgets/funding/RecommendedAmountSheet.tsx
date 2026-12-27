@@ -1,5 +1,6 @@
 "use client";
 
+import { formatAmount, formatWon } from "@/utils/formatWon";
 import { useState } from "react";
 
 import BottomSheet from "@/components/BottomSheet";
@@ -99,13 +100,13 @@ export default function RecommendedAmountSheet({
               autoComplete="off"
               autoFocus
               error={isCustomOverTarget}
-              value={custom ? customAmount.toLocaleString("ko-KR") : ""}
+              value={custom ? formatAmount(customAmount) : ""}
               onChange={event => setCustom(event.target.value.replace(/\D/g, ""))}
               helperText={
                 isCustomOverTarget
                   ? "목표 금액 이하로 입력해주세요"
                   : isCustomValid
-                    ? `${customAmount.toLocaleString("ko-KR")}원씩 약 ${countFunders(targetAmount, customAmount)}명이 보태면 다 모여요`
+                    ? `${formatWon(customAmount)}씩 약 ${countFunders(targetAmount, customAmount)}명이 보태면 다 모여요`
                     : undefined
               }
             />

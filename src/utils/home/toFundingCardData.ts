@@ -1,16 +1,13 @@
-import type { Color } from "@/constants/color";
+import { PARTICIPANT_COLORS } from "@/constants/profilePreview";
 import type {
   HomeFundingCardResponse,
   HomeFundingParticipantPreviewResponse,
 } from "@/types/home/home";
-import { isValidUrl } from "@/utils/isValidUrl";
+import { toSafeImageUrl } from "@/utils/isValidUrl";
 import { withSubjectParticle } from "@/utils/withSubjectParticle";
 import type { FundingCardType } from "@/widgets/home/FundingCard";
 import type { FundingCardData } from "@/widgets/home/FundingCardCarousel";
 import type { ProfileBoxItem } from "@/components/ProfileBox";
-
-// 미리보기 응답에 참여자 id가 없어 순서로 색을 정한다 (Figma 순서)
-export const PARTICIPANT_COLORS: Color[] = ["orange", "lime", "pink", "blue"];
 
 const TARGET_PERCENTAGE = 100;
 
@@ -66,7 +63,7 @@ function toParticipant(
   const { profileImageUrl } = preview;
   return {
     color: PARTICIPANT_COLORS[index % PARTICIPANT_COLORS.length],
-    imageUrl: profileImageUrl && isValidUrl(profileImageUrl) ? profileImageUrl : undefined,
+    imageUrl: toSafeImageUrl(profileImageUrl),
   };
 }
 

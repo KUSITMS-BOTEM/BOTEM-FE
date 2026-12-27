@@ -1,5 +1,6 @@
 "use client";
 
+import { toBirthdayValue } from "@/utils/date/dateString";
 import { useEffect, useState } from "react";
 
 import { useRouter } from "next/navigation";
@@ -152,11 +153,7 @@ export default function ProfileCheckContainer() {
                 value={birthday ? formatBirthdayDisplay(birthday) : ""}
                 dateValue={birthday}
                 onDateChange={(month, day) =>
-                  setBirthday(
-                    month && day
-                      ? `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`
-                      : "",
-                  )
+                  setBirthday(month && day ? toBirthdayValue(month, day) : "")
                 }
               />
             </motion.div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatAmount, formatWon } from "@/utils/formatWon";
 import type { ReactNode, Ref } from "react";
 
 import Combobox from "@/components/Combobox";
@@ -46,7 +47,7 @@ export default function TargetAmountField({
         autoComplete="off"
         chips={showPriceChip ? [BASE_PRICE_CHIP] : undefined}
         onChipSelect={onPriceChipSelect}
-        value={value ? Number(value).toLocaleString("ko-KR") : ""}
+        value={value ? formatAmount(Number(value)) : ""}
         onChange={event => {
           const digits = event.target.value.replace(/\D/g, "");
           // 상품 가격보다 큰 목표 금액은 받을 수 없어 가격으로 맞춘다
@@ -63,7 +64,7 @@ export default function TargetAmountField({
       <ToastMessage
         show={toast !== null}
         state={false}
-        text={`최대 ${price.toLocaleString("ko-KR")}원까지 설정할 수 있어요`}
+        text={`최대 ${formatWon(price)}까지 설정할 수 있어요`}
         // 위 간격 8px는 부모 gap이 비어 있는 status 영역 앞에 이미 만든다
         className="pointer-events-none absolute top-full left-1/2 z-10 -translate-x-1/2 whitespace-nowrap"
       />

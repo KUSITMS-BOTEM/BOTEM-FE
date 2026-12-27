@@ -1,5 +1,6 @@
 "use client";
 
+import { formatWon } from "@/utils/formatWon";
 import { useEffect, useRef, useState } from "react";
 
 import BottomCTA from "@/components/BottomCTA";
@@ -134,7 +135,7 @@ export default function FundingTransferGuideSheet({
           <div className="flex flex-col gap-2 pt-2 pb-5 tracking-(--letter-spacing-default)">
             <h1 className="text-semantic-text-strong whitespace-pre-line [font:var(--semantic-title-a2-z-large)]">
               {`${hostName}의 계좌로\n`}
-              <span className="text-semantic-text-brand">{amount.toLocaleString("ko-KR")}원</span>
+              <span className="text-semantic-text-brand">{formatWon(amount)}</span>
               {`을\n보내주세요`}
             </h1>
             <p className="text-semantic-text-secondary whitespace-pre-line [font:var(--semantic-subtext-large)]">

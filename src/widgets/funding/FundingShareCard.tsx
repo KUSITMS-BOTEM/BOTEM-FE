@@ -1,3 +1,4 @@
+import { formatAmount } from "@/utils/formatWon";
 import Image from "next/image";
 
 import Badge from "@/components/Badge";
@@ -89,7 +90,7 @@ export default function FundingShareCard({
   const dDay = showBadge ? getDDayLabel(deadline) : "";
   const infoRows = [
     { label: "어떤 선물", value: productName },
-    { label: "얼마나?", value: `${targetAmount.toLocaleString("ko-KR")} 원` },
+    { label: "얼마나?", value: `${formatAmount(targetAmount)} 원` },
     { label: "언제까지?", value: `${formatDeadlineShort(deadline)}까지` },
   ];
 

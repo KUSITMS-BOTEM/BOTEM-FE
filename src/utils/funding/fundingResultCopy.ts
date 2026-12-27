@@ -1,4 +1,5 @@
-import { formatWon, getShortfall } from "@/utils/funding/giftChangeAmount";
+import { formatWon } from "@/utils/formatWon";
+import { getShortfall } from "@/utils/funding/giftChangeAmount";
 
 type FundingResultCopyInput = {
   goalAchieved: boolean;

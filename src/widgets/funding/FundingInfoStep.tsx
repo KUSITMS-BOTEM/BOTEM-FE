@@ -9,7 +9,7 @@ import SelectBox from "@/components/SelectBox";
 import TextArea from "@/components/TextArea";
 import Title from "@/components/Title";
 import { cn } from "@/utils/cn";
-import { addDays } from "@/utils/funding/addDays";
+import { addDays } from "@/utils/date/dateString";
 import { formatDeadline, getTodayDate } from "@/utils/funding/formatDeadline";
 import {
   CTA_CLEARANCE_CLASS,

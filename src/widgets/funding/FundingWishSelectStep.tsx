@@ -1,5 +1,6 @@
 "use client";
 
+import { formatWon } from "@/utils/formatWon";
 import { useRouter } from "next/navigation";
 
 import Button from "@/components/Button";
@@ -57,7 +58,7 @@ export default function FundingWishSelectStep({ onSelect }: FundingWishSelectSte
             key={wish.id}
             type="product"
             thumbnailSrc={wish.productImageUrl}
-            title={`${wish.price.toLocaleString("ko-KR")}원`}
+            title={formatWon(wish.price)}
             description={wish.productName}
             titleUp
             textType="price"

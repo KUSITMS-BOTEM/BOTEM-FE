@@ -1,5 +1,5 @@
 import type { SurpriseRevealCardResponse } from "@/types/home/home";
-import { PARTICIPANT_COLORS } from "@/utils/home/toFundingCardData";
+import { PARTICIPANT_COLORS, PROFILE_PREVIEW_COUNT } from "@/constants/profilePreview";
 import type { FundingCardData } from "@/widgets/home/FundingCardCarousel";
 
 // 주최자도 보탬 한 건으로 세므로, 함께한 친구 수는 주최자를 뺀 인원이다
@@ -9,9 +9,6 @@ const toPreparedByTitle = (organizerName: string, participantCount: number) => {
     ? `${organizerName}외 ${others}명이 준비한 선물`
     : `${organizerName}님이 준비한 선물`;
 };
-
-// 다른 홈 카드의 참여자 미리보기 개수와 맞춘다
-const PROFILE_PREVIEW_COUNT = 3;
 
 // 공개 카드 응답엔 참여자 프로필이 없어 인원수만큼 기본 아이콘으로 채운다
 const toDefaultParticipants = (participantCount: number) =>

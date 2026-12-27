@@ -6,7 +6,7 @@ import { notFound, useParams, useRouter } from "next/navigation";
 
 import { useAddWishMutation } from "@/hooks/mutations/wish/useAddWishMutation";
 import { usePendingToast } from "@/hooks/usePendingToast";
-import { useWishToastStore } from "@/store/wishToastStore";
+import { useWishToastStore } from "@/store/pendingToastStore";
 import { useRecommendedProductQuery } from "@/hooks/queries/recommended-product/useRecommendedProductQuery";
 import ProductDetailFallback from "@/components/ProductDetailFallback";
 import ProductDetailView from "@/components/ProductDetailView";

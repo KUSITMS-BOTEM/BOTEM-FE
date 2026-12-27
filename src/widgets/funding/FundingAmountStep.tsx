@@ -1,5 +1,6 @@
 "use client";
 
+import { formatWon } from "@/utils/formatWon";
 import { type FocusEvent, useRef, useState } from "react";
 import { motion } from "framer-motion";
 
@@ -139,7 +140,7 @@ export default function FundingAmountStep({
             }}
             onBlur={revealRecommended}>
             {!showRecommended && (
-              <InfoBox text={`기본 상품 가격은 ${basePrice.toLocaleString("ko-KR")}원이에요`} />
+              <InfoBox text={`기본 상품 가격은 ${formatWon(basePrice)}이에요`} />
             )}
           </TargetAmountField>
         </motion.div>

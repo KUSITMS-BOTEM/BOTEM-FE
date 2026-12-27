@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { useCloseFundingMutation } from "@/hooks/mutations/funding/useCloseFundingMutation";
 import { useOpenFundingResultMutation } from "@/hooks/mutations/funding/useOpenFundingResultMutation";
 import { useFundingResultQuery } from "@/hooks/queries/funding/useFundingResultQuery";
-import { useFundingCloseToastStore } from "@/store/fundingCloseToastStore";
+import { useFundingCloseToastStore } from "@/store/pendingToastStore";
 import { ApiError } from "@/types/api";
 import type { FundingResultResponse } from "@/types/funding/fundingResult";
 import FundingRevealContainer from "@/widgets/funding/FundingRevealContainer";
@@ -141,7 +141,7 @@ const resolveOpenWith = (opened: FundingResultResponse) => {
 };
 
 beforeEach(() => {
-  useFundingCloseToastStore.setState({ pending: false });
+  useFundingCloseToastStore.setState({ pending: null });
   vi.clearAllMocks();
   search = "";
   canExtend = true;
@@ -385,7 +385,7 @@ describe("FundingRevealContainer", () => {
 
     expect(closeFunding).toHaveBeenCalledWith(12, expect.any(Object));
     expect(replace).not.toHaveBeenCalled();
-    expect(useFundingCloseToastStore.getState().pending).toBe(false);
+    expect(useFundingCloseToastStore.getState().pending).toBeNull();
 
     act(() => closeFunding.mock.calls[0]![1].onSuccess());
 
@@ -417,7 +417,7 @@ describe("FundingRevealContainer", () => {
     await userEvent.click(button);
 
     expect(replace).not.toHaveBeenCalled();
-    expect(useFundingCloseToastStore.getState().pending).toBe(false);
+    expect(useFundingCloseToastStore.getState().pending).toBeNull();
     expect(button).toBeEnabled();
   });
 
@@ -429,6 +429,6 @@ describe("FundingRevealContainer", () => {
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/home"));
     expect(closeFunding).not.toHaveBeenCalled();
-    expect(useFundingCloseToastStore.getState().pending).toBe(false);
+    expect(useFundingCloseToastStore.getState().pending).toBeNull();
   });
 });

@@ -7,7 +7,7 @@ import { wishService } from "@/apis/wish/wishService";
 import { useAddWishMutation } from "@/hooks/mutations/wish/useAddWishMutation";
 import { useGiftChangeStore } from "@/store/giftChangeStore";
 import { useWishOriginStore } from "@/store/wishOriginStore";
-import { useWishToastStore } from "@/store/wishToastStore";
+import { useWishToastStore } from "@/store/pendingToastStore";
 import type { WishResponse } from "@/types/wish/wish";
 
 vi.mock("@/apis/wish/wishService", () => ({

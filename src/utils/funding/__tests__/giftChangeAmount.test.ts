@@ -1,14 +1,4 @@
-import { formatWon, getRemainingAmount, getShortfall } from "@/utils/funding/giftChangeAmount";
-
-describe("formatWon", () => {
-  it.each([
-    [301000, "301,000원"],
-    [0, "0원"],
-    [1000000, "1,000,000원"],
-  ])("%i → %s", (amount, expected) => {
-    expect(formatWon(amount)).toBe(expected);
-  });
-});
+import { getRemainingAmount, getShortfall } from "@/utils/funding/giftChangeAmount";
 
 describe("getShortfall", () => {
   it.each([
