@@ -215,7 +215,8 @@ jobs:
               STATUS="⚠️ 테스트 실행 못 함 (모든 샤드가 결과를 남기지 못함)"; COLOR=16750848
             fi
           fi
-          if [ "$MODE" = "full" ]; then SCOPE="전체"; else SCOPE="변경 관련"; fi
+          # unit-scope가 실패하면 MODE가 비어 범위를 알 수 없다
+          case "$MODE" in full) SCOPE="전체" ;; changed) SCOPE="변경 관련" ;; *) SCOPE="-" ;; esac
           if [ "$EVENT_NAME" = "pull_request" ]; then
             TITLE="$PR_TITLE"; LINK="$PR_URL"
           else

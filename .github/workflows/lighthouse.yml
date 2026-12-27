@@ -118,5 +118,5 @@ jobs:
         if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
         uses: marocchino/sticky-pull-request-comment@v2
         with:
-          header: lighthouse-${{ matrix.config }}-${{ matrix.shard }}
+          header: lighthouse-${{ matrix.config }}${{ matrix.shard && format('-{0}', matrix.shard) || '' }}
           path: ${{ runner.temp }}/pr-comment.md
