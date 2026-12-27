@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import SampleProduct from "@/assets/images/samples/sample-product.png";
 import Badge from "@/components/Badge";
-import { addDays } from "@/utils/funding/addDays";
+import { addDays } from "@/utils/date/dateString";
 import { formatDeadlineShort, getTodayDate } from "@/utils/funding/formatDeadline";
 import FundingBragCard from "@/widgets/funding/FundingBragCard";
 

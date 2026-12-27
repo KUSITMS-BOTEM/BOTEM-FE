@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import Button from "@/components/Button";
 import FundingOpenCompleteSheet from "@/widgets/funding/FundingOpenCompleteSheet";
 import SampleProduct from "@/assets/images/samples/sample-product.png";
-import { addDays } from "@/utils/funding/addDays";
+import { addDays } from "@/utils/date/dateString";
 import { getTodayDate } from "@/utils/funding/formatDeadline";
 import type { MyProfile } from "@/types/user/profile";
 
