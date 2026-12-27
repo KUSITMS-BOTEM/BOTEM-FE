@@ -65,7 +65,8 @@ let color;
 if (E2E_OUTCOME === "success") {
   status = flaky.length > 0 ? `✅ E2E 통과 (재시도 후 통과 ${flaky.length}건)` : "✅ E2E 통과";
   color = flaky.length > 0 ? COLOR.flaky : COLOR.success;
-} else if (E2E_OUTCOME === "failure") {
+} else if (E2E_OUTCOME === "failure" && report) {
+  // 샤드 job은 설치·타입 검사 실패도 failure라, 리포트 유무로 실행 여부를 가른다
   status = "❌ E2E 실패";
   color = COLOR.failure;
 } else {
