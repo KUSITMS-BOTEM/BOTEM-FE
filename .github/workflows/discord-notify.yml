@@ -21,6 +21,8 @@ jobs:
     steps:
       - name: 📨 리뷰 요청 알림 전송
         env:
+          # Dependabot 알림은 새 채널의 웹훅 이름을 그대로 쓰도록 이름을 비운다
+          BOT_NAME: ${{ github.actor != 'dependabot[bot]' && 'BOTEM 알림봇 💰' || '' }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
@@ -39,6 +41,18 @@ jobs:
             "오늘 야근 여부는 당신의 리뷰 속도에 달려있습니다 🌙"
             "보탬이 당신의 approve를 기다리고 있어요 🎁"
           )
+          # BOT_NAME이 비면 Dependabot PR이다. 쿠리만쥬 말투로 바꾼다
+          if [ -z "$BOT_NAME" ]; then
+            MESSAGES=(
+              "하~ 오늘도 좋은 안주가 들어왔구만."
+              "음. 어디 한번 맛 좀 보자고."
+              "술 한잔하기 전에 PR부터 살펴보지."
+              "이 정도면 가볍게 한잔 곁들이기 좋겠어."
+              "하~ 잘 익었는지 천천히 뜯어보자고."
+              "좋은 술은 기다려도, 리뷰는 기다리게 하면 안 되지."
+              "오늘의 안주로 낙점이로군."
+            )
+          fi
           CUTE_MSG="${MESSAGES[$(( RANDOM % ${#MESSAGES[@]} ))]}"
 
           TOTAL=$(( ADDITIONS + DELETIONS ))
@@ -49,10 +63,19 @@ jobs:
           else                             SIZE="💀 리뷰어 사망각 (커피 챙기세요)"
           fi
 
+          if [ -z "$BOT_NAME" ]; then
+            if   [ "$TOTAL" -lt 50 ];   then SIZE="🍘 가볍게 한입"
+            elif [ "$TOTAL" -lt 200 ];  then SIZE="🍡 술안주로 딱 좋군"
+            elif [ "$TOTAL" -lt 500 ];  then SIZE="🍱 제법 푸짐한 한 상"
+            elif [ "$TOTAL" -lt 1000 ]; then SIZE="🏋️ 꽤 묵직한 안주로군"
+            else                             SIZE="🚂 하~ 이건 술 없이는 못 보겠군"
+            fi
+          fi
+
           jq -n \
             --arg content "📢 **[FE] 리뷰 요청이 도착했어요!** $CUTE_MSG" \
             --arg size "$SIZE" \
-            '{
+            'def t(a; b): if env.BOT_NAME == "" then b else a end; {
               username: env.BOT_NAME,
               content: $content,
               embeds: [{
@@ -61,14 +84,14 @@ jobs:
                 color: 16750848,
                 description: (env.PR_BODY // "" | if length > 200 then .[:200] + "..." else . end),
                 fields: [
-                  {name: "👤 작성자", value: env.PR_AUTHOR, inline: true},
-                  {name: "📦 PR 크기", value: $size, inline: true},
-                  {name: "📊 변경 사항", value: "`\(env.CHANGED_FILES)`개 파일  |  +\(env.ADDITIONS)  -\(env.DELETIONS)", inline: true}
+                  {name: t("👤 작성자"; "👤 안주 들고 온 사람"), value: env.PR_AUTHOR, inline: true},
+                  {name: t("📦 PR 크기"; "📦 안주 크기"), value: $size, inline: true},
+                  {name: t("📊 변경 사항"; "📊 손댄 내역"), value: "`\(env.CHANGED_FILES)`개 파일  |  +\(env.ADDITIONS)  -\(env.DELETIONS)", inline: true}
                 ],
-                footer: {text: "BOTEM Frontend 💰 리뷰 한 번이 큰 보탬이 됩니다"},
+                footer: {text: t("BOTEM Frontend 💰 리뷰 한 번이 큰 보탬이 됩니다"; "BOTEM Frontend 💰 하~ 리뷰 한 잔이 큰 보탬이지.")},
                 timestamp: env.CREATED_AT
               }]
-            }' | curl -sf -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK_URL"
+            } | if .username == "" then del(.username) else . end' | curl -sf -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK_URL"
 
   # PR 머지 → 머지 알림
   notify-merged:
