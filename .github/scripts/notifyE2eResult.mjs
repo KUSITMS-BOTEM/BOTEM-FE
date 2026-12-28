@@ -137,13 +137,45 @@ if (!DISCORD_WEBHOOK_URL) {
   process.exit(0);
 }
 
+// Dependabot 알림(BOT_NAME 없음)은 디스코드 문구만 쿠리만쥬 말투로 바꾼다. 요약·PR 코멘트는 그대로다
+const t = (normal, kurimanju) => (BOT_NAME ? normal : kurimanju);
+const discordStatus = t(
+  status,
+  status
+    .replace(/^✅ E2E 통과 \(재시도 후 통과 (\d+)건\)/, "✅ E2E 통과, 다시 맛보니 $1건도 괜찮군.")
+    .replace(/^✅ E2E 통과$/, "✅ E2E 통과, 하~ 술술 넘어가는군.")
+    .replace(/^❌ E2E 실패/, "❌ E2E 실패, 어째 맛이 이상하군.")
+    .replace(/^⚠️ E2E 실행 못 함/, "⚠️ E2E 실행 못 함, 상 차리기도 전에 일이 꼬였군."),
+);
+const fieldNames = {
+  "🌿 브랜치": "🌿 오늘의 자리",
+  "👤 실행한 사람": "👤 잔을 든 사람",
+  "🧪 테스트": "🧪 전체 시식 결과",
+  "❌ 실패한 테스트": "❌ 맛이 간 안주",
+  "🔁 재시도 후 통과": "🔁 다시 맛본 결과",
+  "🔗 실행 로그": "🔗 주방 기록",
+};
+
 const response = await fetch(DISCORD_WEBHOOK_URL, {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
-    username: BOT_NAME,
-    content: `📢 **[FE] ${status}**`,
-    embeds: [{ title, url: link, color, fields, footer: { text: "BOTEM Frontend 💰 E2E" } }],
+    username: BOT_NAME || undefined,
+    content: `📢 **[FE] ${discordStatus}**`,
+    embeds: [
+      {
+        title,
+        url: link,
+        color,
+        fields: fields.map(field => ({
+          ...field,
+          name: t(field.name, fieldNames[field.name] ?? field.name),
+        })),
+        footer: {
+          text: t("BOTEM Frontend 💰 E2E", "BOTEM Frontend 💰 하~ 한 상 잘 차렸는지 보자고."),
+        },
+      },
+    ],
   }),
 });
 
