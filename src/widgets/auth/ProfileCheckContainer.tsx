@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { motion, MotionConfig } from "framer-motion";
 
+import { toBirthdayValue } from "@/utils/date/dateString";
 import BottomCTA from "@/components/BottomCTA";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
@@ -152,11 +153,7 @@ export default function ProfileCheckContainer() {
                 value={birthday ? formatBirthdayDisplay(birthday) : ""}
                 dateValue={birthday}
                 onDateChange={(month, day) =>
-                  setBirthday(
-                    month && day
-                      ? `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`
-                      : "",
-                  )
+                  setBirthday(month && day ? toBirthdayValue(month, day) : "")
                 }
               />
             </motion.div>

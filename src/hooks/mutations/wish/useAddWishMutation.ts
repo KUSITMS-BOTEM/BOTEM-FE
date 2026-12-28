@@ -10,7 +10,7 @@ import { wishesQueryKey } from "@/hooks/queries/wish/useWishesQuery";
 import { wishQueryKey } from "@/hooks/queries/wish/useWishQuery";
 import { giftChangeBasePath, useGiftChangeStore } from "@/store/giftChangeStore";
 import { useWishOriginStore } from "@/store/wishOriginStore";
-import { useWishToastStore } from "@/store/wishToastStore";
+import { useWishToastStore } from "@/store/pendingToastStore";
 import type { AddWishRequest } from "@/types/wish/wish";
 
 export const useAddWishMutation = () => {

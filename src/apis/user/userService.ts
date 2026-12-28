@@ -1,3 +1,4 @@
+import { putPresignedFile } from "@/apis/putPresignedFile";
 import { clientApi } from "@/apis/client";
 import type { RegisterOnboardingRequest } from "@/types/user/onboarding";
 import type { MyProfile, UpdateMyProfileRequest } from "@/types/user/profile";
@@ -15,13 +16,6 @@ export const userService = {
   withdraw: () => clientApi.deleteAuth<null>("/api/users/me"),
   createProfileImageUploadUrl: (body: CreateProfileImageUploadUrlRequest) =>
     clientApi.post<ProfileImageUploadUrlResponse>("/api/users/me/profile-image/upload-url", body),
-  // uploadUrl은 S3 presigned PUT이라 Authorization 헤더가 붙으면 서명이 깨진다 — ky 대신 raw fetch로 호출
-  uploadProfileImage: async (uploadUrl: string, file: File) => {
-    const response = await fetch(uploadUrl, {
-      method: "PUT",
-      headers: { "Content-Type": file.type },
-      body: file,
-    });
-    if (!response.ok) throw new Error("프로필 이미지 업로드에 실패했습니다.");
-  },
+  uploadProfileImage: (uploadUrl: string, file: File) =>
+    putPresignedFile(uploadUrl, file, { errorMessage: "프로필 이미지 업로드에 실패했습니다." }),
 };

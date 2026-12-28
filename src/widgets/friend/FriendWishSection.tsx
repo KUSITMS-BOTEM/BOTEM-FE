@@ -3,8 +3,8 @@ import Link from "next/link";
 import List from "@/components/List";
 import ListHeader from "@/components/ListHeader";
 import type { FriendWishResponse } from "@/types/friend/friend";
-import { formatWon } from "@/utils/funding/giftChangeAmount";
-import { isValidUrl } from "@/utils/isValidUrl";
+import { formatWon } from "@/utils/formatWon";
+import { toSafeImageUrl } from "@/utils/isValidUrl";
 import FriendWishEmptyView from "@/widgets/friend/FriendWishEmptyView";
 
 type FriendWishSectionProps = {
@@ -39,18 +39,16 @@ export default function FriendWishSection({
         <ul className="flex w-full flex-col gap-0.5">
           {wishes.map(wish => (
             <li key={wish.wishId}>
-              <Link href={`/friends/${friendId}/wish/${wish.wishId}`} className="block">
+              <Link
+                href={`/friends/${friendId}/wish/${wish.wishId}`}
+                className="block transition-transform active:scale-95">
                 <List
                   type="product"
                   textType="price"
                   titleUp
                   title={formatWon(wish.price)}
                   description={wish.productName}
-                  thumbnailSrc={
-                    wish.productImageUrl && isValidUrl(wish.productImageUrl)
-                      ? wish.productImageUrl
-                      : undefined
-                  }
+                  thumbnailSrc={toSafeImageUrl(wish.productImageUrl)}
                 />
               </Link>
             </li>

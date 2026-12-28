@@ -178,7 +178,7 @@ export default function FundingCompleteView({
           show={saveFailed !== null}
           state={false}
           text="이미지를 저장하지 못했어요"
-          className="pointer-events-none fixed bottom-32 left-1/2 z-20 -translate-x-1/2"
+          className="fixed bottom-32 left-1/2 z-20 -translate-x-1/2"
         />
       </main>
     </PageExitMotion>

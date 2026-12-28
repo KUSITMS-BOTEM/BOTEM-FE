@@ -1,5 +1,5 @@
 // GitHub 러너는 실행마다 CPU가 달라, 측정 전에 그 러너의 benchmarkIndex를 재고 CPU 감속 배율을 정한다.
-// 사용: node .github/scripts/calibrateLighthouseCpu.mjs <lhci 설정> <배율을 넣어 저장할 경로>
+// 사용: node .github/scripts/calibrateLighthouseCpu.mjs <lhci 설정> <배율을 넣어 저장할 경로> [샤드 "1/3"]
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -8,7 +8,7 @@ const REFERENCE_BENCHMARK_INDEX = 4600;
 const REFERENCE_MULTIPLIER = 4;
 const RESULT_DIR = ".lighthouseci";
 
-const [configPath, outputPath] = process.argv.slice(2);
+const [configPath, outputPath, shard] = process.argv.slice(2);
 if (!configPath || !outputPath) throw new Error("설정 경로와 저장할 경로를 넘겨야 한다");
 
 const config = JSON.parse(readFileSync(configPath, "utf8"));
@@ -40,6 +40,12 @@ config.ci.collect.settings = {
   ...config.ci.collect.settings,
   throttling: { ...config.ci.collect.settings?.throttling, cpuSlowdownMultiplier },
 };
+// 샤드를 넘기면 그 몫의 URL만 잰다. 번갈아 나눠 job마다 개수를 고르게 한다
+if (shard) {
+  const [index, total] = shard.split("/").map(Number);
+  config.ci.collect.url = url.filter((_, i) => i % total === index - 1);
+  if (!config.ci.collect.url.length) throw new Error(`샤드 ${shard}에 잴 URL이 없다`);
+}
 writeFileSync(outputPath, JSON.stringify(config, null, 2));
 
 const note = `CPU 지표 ${benchmarkIndex} → 감속 ${cpuSlowdownMultiplier}배`;

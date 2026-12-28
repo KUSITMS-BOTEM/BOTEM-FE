@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { formatWon } from "@/utils/formatWon";
 import { cn } from "@/utils/cn";
 import Badge from "@/components/Badge";
 import Button from "@/components/Button";
@@ -54,7 +55,7 @@ export default function WishCard({
             {productName}
           </p>
           <p className="text-semantic-text-strong truncate [letter-spacing:var(--letter-spacing-default)] [font:var(--semantic-title-x-small)]">
-            {price.toLocaleString("ko-KR")}원
+            {formatWon(price)}
           </p>
         </div>
         {hasButton && (

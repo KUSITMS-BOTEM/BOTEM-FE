@@ -5,7 +5,7 @@ import { useChooseGiftMutation } from "@/hooks/mutations/funding/useChooseGiftMu
 import { useExtendFundingMutation } from "@/hooks/mutations/funding/useExtendFundingMutation";
 import { useFundingManagementQuery } from "@/hooks/queries/funding/useFundingManagementQuery";
 import { useFundingResultQuery } from "@/hooks/queries/funding/useFundingResultQuery";
-import { useFundingExtendToastStore } from "@/store/fundingExtendToastStore";
+import { useFundingExtendToastStore } from "@/store/pendingToastStore";
 import { useGiftChangeStore } from "@/store/giftChangeStore";
 import type { OwnerFundingDetailResponse } from "@/types/funding/ownerFundingDetail";
 import type { FundingResultResponse } from "@/types/funding/fundingResult";

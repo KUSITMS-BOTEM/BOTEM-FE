@@ -31,7 +31,7 @@ export default function LetterTool({ type, color, onClick, className }: LetterTo
       type="button"
       onClick={onClick}
       className={cn(
-        "flex h-[72px] w-[61px] flex-col items-center justify-center gap-2 py-[7px]",
+        "flex h-[72px] w-[61px] flex-col items-center justify-center gap-2 py-[7px] transition-transform active:scale-95",
         rotate,
         className,
       )}>

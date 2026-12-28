@@ -23,7 +23,11 @@ export default function PlayButton({
       type="button"
       aria-label={isPlaying ? "일시정지" : "재생"}
       onClick={onClick}
-      className={cn("size-7.5 shrink-0", LETTER_ACCENT_TEXT_CLASS[color], className)}>
+      className={cn(
+        "size-7.5 shrink-0 transition-transform active:scale-95",
+        LETTER_ACCENT_TEXT_CLASS[color],
+        className,
+      )}>
       <Icon aria-hidden className="size-full" />
     </button>
   );

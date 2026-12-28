@@ -242,7 +242,7 @@ export default function BotemPopup({
                         type="button"
                         aria-label={`${friend.name}에게 감사카드 보내기`}
                         onClick={() => onThankCardClick?.(friend)}
-                        className="shrink-0 cursor-pointer rounded-lg focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none">
+                        className="shrink-0 cursor-pointer rounded-lg transition-transform focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none active:scale-95">
                         <Badge color="brand" variant="fill" label="감사카드 보내기" />
                       </button>
                     )

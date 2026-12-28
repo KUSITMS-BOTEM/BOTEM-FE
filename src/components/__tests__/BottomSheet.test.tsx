@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import BottomSheet from "@/components/BottomSheet";
+import BottomSheet, { shouldDismissSheet } from "@/components/BottomSheet";
 
 // jsdom은 HTMLDialogElement의 showModal/close를 구현하지 않아 open 속성만 토글하도록 대체한다
 beforeAll(() => {
@@ -441,5 +441,28 @@ describe("BottomSheet rightColor", () => {
     expect(screen.getByRole("button", { name: "확인" })).toHaveClass(
       "bg-semantic-fill-neutral-weak",
     );
+  });
+
+  it("놓은 속도까지 반영한 위치가 시트 높이의 절반을 넘을 때만 닫는다", () => {
+    expect(shouldDismissSheet(201, 0, 400)).toBe(true);
+    expect(shouldDismissSheet(50, 320, 400)).toBe(true);
+    expect(shouldDismissSheet(200, 0, 400)).toBe(false);
+    expect(shouldDismissSheet(150, -200, 400)).toBe(false);
+  });
+
+  it("손잡이가 있는 시트만 헤더가 끌기 영역이 된다", () => {
+    const { container, rerender } = render(
+      <BottomSheet {...baseProps} open height="auto">
+        본문
+      </BottomSheet>,
+    );
+    expect(container.querySelector(".touch-none")).toBeInTheDocument();
+
+    rerender(
+      <BottomSheet {...baseProps} open height="max">
+        본문
+      </BottomSheet>,
+    );
+    expect(container.querySelector(".touch-none")).not.toBeInTheDocument();
   });
 });

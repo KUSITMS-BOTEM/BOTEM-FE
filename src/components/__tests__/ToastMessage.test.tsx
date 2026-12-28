@@ -1,7 +1,8 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import ToastMessage from "@/components/ToastMessage";
+import ToastMessage, { shouldDismissToast } from "@/components/ToastMessage";
+import { useToast } from "@/hooks/useToast";
 
 describe("ToastMessage", () => {
   it("show가 true면 text가 화면에 보인다", () => {
@@ -104,5 +105,44 @@ describe("ToastMessage", () => {
     expect(screen.getByText("처리했어요")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "실행 취소" })).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText("처리했어요")).not.toBeInTheDocument());
+  });
+
+  it("아래로 충분히 밀거나 빠르게 밀 때만 닫는다", () => {
+    expect(shouldDismissToast(31, 0)).toBe(true);
+    expect(shouldDismissToast(0, 501)).toBe(true);
+    expect(shouldDismissToast(30, 500)).toBe(false);
+    expect(shouldDismissToast(-40, -600)).toBe(false);
+  });
+});
+
+describe("ToastMessage 밀어서 닫은 뒤", () => {
+  function CopyToast() {
+    const { toast, showToast } = useToast<string>(10_000);
+    return (
+      <>
+        <button type="button" onClick={() => showToast("복사했어요")}>
+          복사
+        </button>
+        <ToastMessage show={toast !== null} text={toast ?? ""} />
+      </>
+    );
+  }
+
+  it("같은 문구를 다시 띄우면 다시 보인다", async () => {
+    const user = userEvent.setup();
+    const pointer = { isPrimary: true, button: 0, pointerId: 1, clientX: 0 };
+    const nextFrame = () => new Promise(resolve => setTimeout(resolve, 50));
+    render(<CopyToast />);
+    await user.click(screen.getByRole("button", { name: "복사" }));
+
+    fireEvent.pointerDown(screen.getByText("복사했어요"), { ...pointer, clientY: 0 });
+    await nextFrame();
+    fireEvent.pointerMove(window, { ...pointer, buttons: 1, clientY: 100 });
+    await nextFrame();
+    fireEvent.pointerUp(window, { ...pointer, clientY: 100 });
+    await waitFor(() => expect(screen.queryByText("복사했어요")).not.toBeInTheDocument());
+    await user.click(screen.getByRole("button", { name: "복사" }));
+
+    expect(await screen.findByText("복사했어요")).toBeInTheDocument();
   });
 });

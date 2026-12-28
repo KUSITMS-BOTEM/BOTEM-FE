@@ -1,4 +1,4 @@
-import { addDays } from "@/utils/funding/addDays";
+import { addDays } from "@/utils/date/dateString";
 
 export const MAX_REVEAL_DAYS_AFTER_DEADLINE = 30;
 

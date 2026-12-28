@@ -9,7 +9,7 @@ import type {
   FriendResponse,
   FriendWishDetailResponse,
 } from "@/types/friend/friend";
-import { addDays } from "@/utils/funding/addDays";
+import { addDays } from "@/utils/date/dateString";
 import { getTodayDate } from "@/utils/funding/formatDeadline";
 
 // 친구 0명 빈 상태(/friends)를 눈으로 확인할 때 이 값만 true로 바꾼다. 기본값은 친구 목록이 보이도록 false로 둔다

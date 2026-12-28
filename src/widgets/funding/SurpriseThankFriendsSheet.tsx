@@ -7,7 +7,7 @@ import Profile, { getProfileColor } from "@/components/Profile";
 import { useSurpriseThankCardFriendsQuery } from "@/hooks/queries/funding/useSurpriseThankCardFriendsQuery";
 import type { SurpriseThankCardFriend } from "@/types/funding/surprise";
 import { formatDeadlineShort } from "@/utils/funding/formatDeadline";
-import { isValidUrl } from "@/utils/isValidUrl";
+import { toSafeImageUrl } from "@/utils/isValidUrl";
 import GiftVerifyFriendListSkeleton from "@/widgets/funding/skeleton/GiftVerifyFriendListSkeleton";
 
 type SurpriseThankFriendsSheetProps = {
@@ -49,11 +49,7 @@ export default function SurpriseThankFriendsSheet({
               {friends.map(friend => (
                 <li key={friend.contributionId} className="flex items-center gap-3 py-3">
                   <Profile
-                    imageUrl={
-                      friend.profileImageUrl && isValidUrl(friend.profileImageUrl)
-                        ? friend.profileImageUrl
-                        : undefined
-                    }
+                    imageUrl={toSafeImageUrl(friend.profileImageUrl)}
                     alt=""
                     color={getProfileColor(friend.contributionId)}
                     showIconButton={false}
@@ -72,7 +68,7 @@ export default function SurpriseThankFriendsSheet({
                     type="button"
                     aria-label={`${friend.name}에게 감사카드 보내기`}
                     onClick={() => onThankCardClick(friend)}
-                    className="shrink-0 cursor-pointer rounded-lg focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none">
+                    className="shrink-0 cursor-pointer rounded-lg transition-transform focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none active:scale-95">
                     <Badge color="brand" variant="fill" label="감사카드 보내기" />
                   </button>
                 </li>

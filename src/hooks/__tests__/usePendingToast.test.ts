@@ -1,13 +1,12 @@
 import { act, renderHook } from "@testing-library/react";
 
 import { usePendingToast } from "@/hooks/usePendingToast";
-import { useFundingExtendToastStore } from "@/store/fundingExtendToastStore";
-import { useWishToastStore } from "@/store/wishToastStore";
+import { useFundingExtendToastStore, useWishToastStore } from "@/store/pendingToastStore";
 
 describe("usePendingToast", () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    useFundingExtendToastStore.setState({ pending: false });
+    useFundingExtendToastStore.setState({ pending: null });
     useWishToastStore.setState({ pending: null });
   });
 
@@ -27,7 +26,7 @@ describe("usePendingToast", () => {
     const { result } = renderHook(() => usePendingToast(useFundingExtendToastStore));
 
     expect(result.current).toBe(true);
-    expect(useFundingExtendToastStore.getState().pending).toBe(false);
+    expect(useFundingExtendToastStore.getState().pending).toBeNull();
 
     act(() => {
       vi.advanceTimersByTime(1000);

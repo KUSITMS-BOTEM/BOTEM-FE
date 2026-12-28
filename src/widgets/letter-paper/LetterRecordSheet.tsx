@@ -110,7 +110,7 @@ export default function LetterRecordSheet({
             <button
               type="button"
               onClick={onStart}
-              className="bg-semantic-fill-neutral-weak text-semantic-text-primary flex h-[26px] cursor-pointer items-center rounded-full px-[11px] py-[5px] tracking-[-0.02em] whitespace-nowrap [font:var(--semantic-label-x-small)]">
+              className="bg-semantic-fill-neutral-weak text-semantic-text-primary flex h-[26px] cursor-pointer items-center rounded-full px-[11px] py-[5px] tracking-[-0.02em] whitespace-nowrap transition-transform [font:var(--semantic-label-x-small)] active:scale-95">
               재녹음
             </button>
             <RecordDoneButton text="녹음 완료" color={color} onClick={onDone} />
