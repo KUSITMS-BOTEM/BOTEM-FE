@@ -61,6 +61,8 @@ export default function FundingCardCarousel({
   // 끌고 있는 동안만 값이 있고, 가운데 카드만 이 값을 따라간다
   const [dragX, setDragX] = useState<number | null>(null);
   const reduceMotion = useReducedMotion();
+  const regionRef = useRef<HTMLDivElement>(null);
+  const slidesRef = useRef<HTMLDivElement>(null);
   const draggedRef = useRef(false);
   const committedRef = useRef(false);
   const index = Math.min(page.index, cards.length - 1);
@@ -72,7 +74,12 @@ export default function FundingCardCarousel({
   const canMove = (step: number) => index + step >= 0 && index + step < cards.length;
 
   const paginate = (step: number, velocity?: number) => {
-    if (canMove(step)) setPage({ index: index + step, velocity });
+    if (!canMove(step)) return;
+    // 넘기면 이전 카드의 버튼이 사라진다. 그 버튼에 있던 포커스는 캐러셀로 옮겨 방향키가 이어지게 한다
+    if (slidesRef.current?.contains(document.activeElement)) {
+      regionRef.current?.focus({ preventScroll: true });
+    }
+    setPage({ index: index + step, velocity });
   };
 
   const moveTransition = reduceMotion
@@ -124,6 +131,7 @@ export default function FundingCardCarousel({
     // WAI-ARIA 캐러셀 패턴: 캐러셀 영역에 포커스를 두고 좌우 방향키로 카드를 넘긴다
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
+      ref={regionRef}
       role="region"
       aria-roledescription="carousel"
       aria-label="펀딩 카드"
@@ -133,7 +141,10 @@ export default function FundingCardCarousel({
       className={cn("relative flex w-80 flex-col items-center gap-2", className)}>
       <div className="relative flex w-full">
         <motion.div
-          onPointerDownCapture={() => {
+          ref={slidesRef}
+          onPointerDownCapture={event => {
+            // 두 번째 손가락이 닿아도 진행 중인 제스처의 잠금을 풀지 않는다
+            if (!event.isPrimary) return;
             draggedRef.current = false;
             committedRef.current = false;
           }}

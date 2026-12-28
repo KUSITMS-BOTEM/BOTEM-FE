@@ -303,3 +303,13 @@ describe("Dialog", () => {
     });
   });
 });
+
+describe("Dialog 닫는 중 문구", () => {
+  it("닫으면서 문구가 비워져도 마지막 문구를 유지한다", () => {
+    const { rerender } = render(<Dialog kind="alert" open title="오류 안내" onConfirm={vi.fn()} />);
+
+    rerender(<Dialog kind="alert" open={false} title="" onConfirm={vi.fn()} />);
+
+    expect(screen.getByText("오류 안내")).toBeInTheDocument();
+  });
+});

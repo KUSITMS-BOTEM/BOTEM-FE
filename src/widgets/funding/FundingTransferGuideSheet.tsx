@@ -127,7 +127,7 @@ export default function FundingTransferGuideSheet({
             show={copyResult !== null}
             state={copyResult === "success"}
             text={copyResult === "fail" ? "복사하지 못했어요" : "계좌번호를 복사했어요"}
-            className="pointer-events-none absolute bottom-44 left-1/2 -translate-x-1/2"
+            className="absolute bottom-44 left-1/2 -translate-x-1/2"
           />
         }>
         <div className="flex w-full flex-col gap-3">

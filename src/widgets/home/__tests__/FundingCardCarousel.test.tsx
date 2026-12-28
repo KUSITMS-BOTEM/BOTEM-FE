@@ -239,3 +239,42 @@ describe("FundingCardCarousel 드래그", () => {
     expect(screen.getByRole("img", { name: "2페이지 중 1페이지" })).toBeInTheDocument();
   });
 });
+
+describe("FundingCardCarousel 포커스·두 손가락", () => {
+  const cards = [makeCard(1, "첫번째"), makeCard(2, "두번째"), makeCard(3, "세번째")];
+
+  it("카드 버튼에 포커스를 둔 채 넘겨도 방향키로 계속 넘길 수 있다", async () => {
+    const user = userEvent.setup();
+    render(<FundingCardCarousel cards={cards.map(card => ({ ...card, onClick: vi.fn() }))} />);
+
+    screen.getByRole("button", { name: "첫번째" }).focus();
+    await user.keyboard("{ArrowRight}{ArrowRight}");
+
+    expect(screen.getByRole("img", { name: "3페이지 중 3페이지" })).toBeInTheDocument();
+  });
+
+  it("넘긴 뒤 두 번째 손가락이 닿아도 같은 제스처로 한 장 더 넘어가지 않는다", async () => {
+    render(<FundingCardCarousel cards={cards} />);
+    const pointer = { isPrimary: true, button: 0, pointerId: 1, clientY: 0 };
+    const nextFrame = () => new Promise(resolve => setTimeout(resolve, 50));
+    const move = async (clientX: number) => {
+      fireEvent.pointerMove(window, { ...pointer, buttons: 1, clientX });
+      await nextFrame();
+    };
+
+    fireEvent.pointerDown(screen.getByText("첫번째"), { ...pointer, clientX: 0 });
+    await nextFrame();
+    await move(-120);
+    fireEvent.pointerDown(screen.getByText("두번째"), {
+      ...pointer,
+      isPrimary: false,
+      pointerId: 2,
+      clientX: 0,
+    });
+    await move(-240);
+    fireEvent.pointerUp(window, { ...pointer, clientX: -240 });
+    await nextFrame();
+
+    expect(screen.getByRole("img", { name: "3페이지 중 2페이지" })).toBeInTheDocument();
+  });
+});

@@ -65,7 +65,7 @@ export default function TargetAmountField({
         state={false}
         text={`최대 ${price.toLocaleString("ko-KR")}원까지 설정할 수 있어요`}
         // 위 간격 8px는 부모 gap이 비어 있는 status 영역 앞에 이미 만든다
-        className="pointer-events-none absolute top-full left-1/2 z-10 -translate-x-1/2 whitespace-nowrap"
+        className="absolute top-full left-1/2 z-10 -translate-x-1/2 whitespace-nowrap"
       />
     </div>
   );

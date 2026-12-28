@@ -6,6 +6,7 @@ import {
   motion,
   MotionConfig,
   useDragControls,
+  useReducedMotion,
   type PanInfo,
   type Transition,
 } from "framer-motion";
@@ -89,6 +90,8 @@ export default function BottomSheet({
   const titleId = useId();
   const sheetRef = useRef<HTMLDivElement>(null);
   const dragControls = useDragControls();
+  // 드래그 복귀에는 MotionConfig가 적용되지 않아, 동작 줄이기 설정이면 튕기지 않는 감쇠값(임계 감쇠)을 직접 준다
+  const reduceMotion = useReducedMotion();
   // 손잡이가 보이는 시트만 끌어서 닫는다
   const draggable = headerType === "handle" || height === "auto";
 
@@ -129,7 +132,7 @@ export default function BottomSheet({
                 dragControls={dragControls}
                 dragConstraints={{ top: 0, bottom: 0 }}
                 dragElastic={{ top: 0.1, bottom: 1 }}
-                dragTransition={DRAG_RETURN}
+                dragTransition={reduceMotion ? { ...DRAG_RETURN, bounceDamping: 23 } : DRAG_RETURN}
                 onDragEnd={handleDragEnd}
                 className={cn(
                   "bg-semantic-fill-default fixed inset-x-0 -bottom-6 mx-auto flex w-full flex-col overflow-clip",

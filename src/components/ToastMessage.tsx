@@ -5,6 +5,7 @@ import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { cn } from "@/utils/cn";
 import Asset from "@/components/Asset";
 import Button from "@/components/Button";
+import { useToastShowCount } from "@/hooks/useToast";
 import IconCheckCircleFill from "@/assets/icons/icon-checkcirclefill.svg?react";
 import IconErrorCircleFill from "@/assets/icons/icon-errorcirclefill.svg?react";
 
@@ -47,13 +48,14 @@ export default function ToastMessage({
   onButtonClick,
   className,
 }: ToastMessageProps) {
-  // 밀어서 닫은 문구를 기억한다. 토스트가 꺼지거나 문구가 바뀌면 다시 보여준다
-  const [dismissedText, setDismissedText] = useState<string | null>(null);
-  if (dismissedText !== null && (!show || dismissedText !== text)) setDismissedText(null);
-  const swiped = show && dismissedText === text;
+  // 밀어서 닫은 문구를 기억한다. 토스트가 꺼지거나, 문구가 바뀌거나, 다시 띄우면 보여준다
+  const showCount = useToastShowCount();
+  const [dismissed, setDismissed] = useState<{ text: string; showCount: number } | null>(null);
+  if (dismissed !== null && !show) setDismissed(null);
+  const swiped = show && dismissed?.text === text && dismissed.showCount === showCount;
 
   const handleDragEnd = (_: unknown, { offset, velocity }: PanInfo) => {
-    if (shouldDismissToast(offset.y, velocity.y)) setDismissedText(text);
+    if (shouldDismissToast(offset.y, velocity.y)) setDismissed({ text, showCount });
   };
 
   const icon =
@@ -87,7 +89,7 @@ export default function ToastMessage({
             dragTransition={DRAG_RETURN}
             onDragEnd={handleDragEnd}
             className={cn(
-              "bg-semantic-fill-default/70 flex w-fit max-w-80 touch-none items-center gap-4 rounded-2xl px-5 py-4 shadow-[0px_4px_16px_0px_var(--color-semantic-shadow-default)] backdrop-blur-[10px]",
+              "bg-semantic-fill-default/70 pointer-events-auto flex w-fit max-w-80 touch-none items-center gap-4 rounded-2xl px-5 py-4 shadow-[0px_4px_16px_0px_var(--color-semantic-shadow-default)] backdrop-blur-[10px]",
               className,
             )}>
             <div className={cn("flex min-w-0 flex-1 items-start", icon && "gap-2")}>

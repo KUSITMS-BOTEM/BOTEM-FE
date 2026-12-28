@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type SyntheticEvent } from "react";
+import { useEffect, useId, useRef, useState, type SyntheticEvent } from "react";
 import { cn } from "@/utils/cn";
 import Button from "@/components/Button";
 import TextButton from "@/components/TextButton";
@@ -36,6 +36,12 @@ export default function Dialog({ open, title, description, className, ...props }
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
+  // 닫히는 동안 부모가 문구를 비우거나 바꿔도, 마지막으로 열려 있던 문구를 그대로 보여준다
+  const [opened, setOpened] = useState({ title, description });
+  if (open && (opened.title !== title || opened.description !== description)) {
+    setOpened({ title, description });
+  }
+  const content = open ? { title, description } : opened;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -105,7 +111,7 @@ export default function Dialog({ open, title, description, className, ...props }
       ref={dialogRef}
       tabIndex={-1}
       aria-labelledby={titleId}
-      aria-describedby={description ? descriptionId : undefined}
+      aria-describedby={content.description ? descriptionId : undefined}
       onCancel={handleCancel}
       className={cn(
         "bg-semantic-fill-default/70 m-auto w-80 flex-col rounded-3xl p-0 shadow-[0_4px_32px_var(--color-semantic-shadow-default)] backdrop-blur-[15px] outline-none open:flex",
@@ -121,13 +127,13 @@ export default function Dialog({ open, title, description, className, ...props }
         <h2
           id={titleId}
           className="text-semantic-text-strong whitespace-pre-line [font:var(--semantic-title-small)]">
-          {title}
+          {content.title}
         </h2>
-        {description && (
+        {content.description && (
           <p
             id={descriptionId}
             className="text-semantic-text-secondary whitespace-pre-line [font:var(--semantic-body-medium)]">
-            {description}
+            {content.description}
           </p>
         )}
       </div>

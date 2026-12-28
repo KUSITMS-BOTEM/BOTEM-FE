@@ -335,7 +335,7 @@ export default function FundingDetailView({
               show={showExtendedToast}
               state
               text="기간이 연장됐어요"
-              className="pointer-events-none absolute inset-x-0 top-full z-20 w-full max-w-none"
+              className="absolute inset-x-0 top-full z-20 w-full max-w-none"
             />
           </div>
           {!isGuest &&
