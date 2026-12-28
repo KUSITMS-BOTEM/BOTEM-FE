@@ -124,7 +124,8 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.BOTEM_DISCORD_PR_ISSUE_WEBHOOK_URL }}
-          BOT_NAME: BOTEM 알림봇 💰
+          # Dependabot 알림은 새 채널의 웹훅 이름을 그대로 쓰도록 이름을 비운다
+          BOT_NAME: ${{ github.actor != 'dependabot[bot]' && 'BOTEM 알림봇 💰' || '' }}
           E2E_OUTCOME: ${{ needs.e2e.result }}
           EVENT_NAME: ${{ github.event_name }}
           PR_TITLE: ${{ github.event.pull_request.title }}

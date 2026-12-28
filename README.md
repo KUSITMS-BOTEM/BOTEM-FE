@@ -264,6 +264,7 @@ GitHub Actions로 PR 검증, 디자인 리뷰, 이슈·PR 알림을 자동화했
 | Sync Design Tokens      | `design-token` 브랜치에서 `tokens.json` 변경 | `tokens.json`을 `tokens.css`로 변환해 커밋하고 `dev`로 PR 자동 생성                             |
 | Create Branch on Issue  | 이슈 생성                                    | 이슈 양식의 「브랜치 유형」·「작업 내용」을 읽어 `dev` 기준 브랜치 자동 생성                    |
 | Discord 알림            | PR 오픈·머지, 이슈 생성                      | 리뷰 요청, 머지 완료, 새 이슈를 Discord 채널로 알림 (Draft PR은 제외)                           |
+| Dependabot              | 매주 월요일                                  | 의존성 새 버전을 확인해 `dev`로 업데이트 PR 생성 (`.github/dependabot.yml`)                     |
 
 ### 워크플로 흐름
 

@@ -55,7 +55,7 @@ describe("useMyBotem 비회원 본인 확인", () => {
       participantName: "민지",
       guestPassword: "1234",
     });
-    expect(result.current.myBotemFriends[0]).toMatchObject({ name: "민지", isConfirmed: false });
+    expect(result.current.myBotemFriends[0]).toMatchObject({ name: "민지", status: "unconfirmed" });
   });
 
   it("자동 확인이 실패해도 에러 알림을 남기지 않고 다시 요청하지도 않는다", async () => {

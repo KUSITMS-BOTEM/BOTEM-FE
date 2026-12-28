@@ -29,7 +29,7 @@ import MenuTrailing from "@/widgets/user/MenuTrailing";
 import MyProfileSkeleton from "@/widgets/user/skeleton/MyProfileSkeleton";
 import IconLeft from "@/assets/icons/icon-left.svg?react";
 
-// 첫 화면에서 닫혀 있는 시트는 초기 번들에서 뺀다. 생일 시트는 날짜 선택 라이브러리(react-day-picker·date-fns)까지 끌어온다
+// 첫 화면에서 닫혀 있는 시트는 초기 번들에서 뺀다.
 const NameEditContainer = dynamic(() => import("@/widgets/user/NameEditContainer"), {
   ssr: false,
 });

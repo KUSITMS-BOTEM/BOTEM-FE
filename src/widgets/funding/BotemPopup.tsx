@@ -8,7 +8,7 @@ import IconButton from "@/components/IconButton";
 import Profile, { getProfileColor } from "@/components/Profile";
 import { cn } from "@/utils/cn";
 import { formatContributedDate } from "@/utils/funding/formatContributedDate";
-import { withSubjectParticle } from "@/utils/withSubjectParticle";
+import { getUnconfirmedText, type BotemPopupViewer } from "@/utils/funding/getUnconfirmedText";
 import BotemPopupRow from "@/widgets/funding/BotemPopupRow";
 import IconClose from "@/assets/icons/icon-close.svg?react";
 import IconNotification from "@/assets/icons/icon-notification.svg?react";
@@ -30,10 +30,8 @@ type BotemPopupProps = {
   friends: BotemPopupFriend[];
   ownerName: string;
   isClosed: boolean;
-  // 펀딩(서프라이즈) 개설자가 보는 팝업이면 첫 행을 '확인 대기'로 표시한다
-  isHost?: boolean;
-  // 내 펀딩의 주인이 보는 팝업이면 받은 보탬 확인·메세지·감사카드만 보여주고 보태기 버튼은 없다
-  isOwner?: boolean;
+  // host면 첫 행을 '확인 대기'로 표시한다. owner면 받은 보탬 확인·메세지·감사카드만 보여주고 보태기 버튼은 없다
+  viewer?: BotemPopupViewer;
   // 개설자가 이 펀딩에 이미 보탰는지. 보탰으면 보태기 버튼 대신 수정 행을 보여준다
   hasMyBotem?: boolean;
   // 내 보탬 조회 중이면 이미 보탰는지 몰라 신규 참여 버튼을 막는다
@@ -47,47 +45,13 @@ type BotemPopupProps = {
   onThankCardClick?: (friend: BotemPopupFriend) => void;
 };
 
-export const getUnconfirmedText = ({
-  count,
-  ownerName,
-  isHost,
-  isOwner,
-}: {
-  count: number;
-  ownerName: string;
-  isHost: boolean;
-  isOwner: boolean;
-}) => {
-  const hasUnconfirmed = count > 0;
-  if (isOwner) {
-    return {
-      title: `확인대기 ${count}건`,
-      description: hasUnconfirmed ? "통장에 들어왔는지 확인해주세요" : "통장에 전부 들어왔어요",
-    };
-  }
-  if (isHost) {
-    return {
-      title: `확인 대기 ${count}건`,
-      description: hasUnconfirmed ? "통장에 들어왔는지 확인해주세요" : "새로 확인할 보탬이 없어요",
-    };
-  }
-  const ownerWithParticle = withSubjectParticle(ownerName);
-  return {
-    title: `내 보탬 · 미확인 ${count}개`,
-    description: hasUnconfirmed
-      ? `${ownerWithParticle} 못 받은거 같아요. 확인해 볼까요?`
-      : `${ownerWithParticle} 전부 확인했어요`,
-  };
-};
-
 export default function BotemPopup({
   open,
   unconfirmedCount,
   friends,
   ownerName,
   isClosed,
-  isHost = false,
-  isOwner = false,
+  viewer = "member",
   hasMyBotem = false,
   isCheckingMyBotem = false,
   messageCount = 0,
@@ -100,12 +64,13 @@ export default function BotemPopup({
 }: BotemPopupProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const isHost = viewer === "host";
+  const isOwner = viewer === "owner";
   const hasUnconfirmed = unconfirmedCount > 0;
   const unconfirmedText = getUnconfirmedText({
     count: unconfirmedCount,
     ownerName,
-    isHost,
-    isOwner,
+    viewer,
   });
 
   useEffect(() => {
