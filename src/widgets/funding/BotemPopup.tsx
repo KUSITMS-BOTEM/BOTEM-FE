@@ -8,7 +8,7 @@ import IconButton from "@/components/IconButton";
 import Profile, { getProfileColor } from "@/components/Profile";
 import { cn } from "@/utils/cn";
 import { formatContributedDate } from "@/utils/funding/formatContributedDate";
-import { withSubjectParticle } from "@/utils/withSubjectParticle";
+import { getUnconfirmedText, type BotemPopupViewer } from "@/utils/funding/getUnconfirmedText";
 import BotemPopupRow from "@/widgets/funding/BotemPopupRow";
 import IconClose from "@/assets/icons/icon-close.svg?react";
 import IconNotification from "@/assets/icons/icon-notification.svg?react";
@@ -23,9 +23,6 @@ export type BotemPopupFriend = {
   // 감사카드를 보낼 보탬. 입금 확인된 보탬이 없으면 비어 있어 보내기 배지를 숨긴다
   thankCardContributionId?: number;
 };
-
-// host: 서프라이즈 펀딩 개설자, owner: 내 펀딩의 주인, member: 그 밖의 참여자
-type BotemPopupViewer = "member" | "host" | "owner";
 
 type BotemPopupProps = {
   open: boolean;
@@ -46,37 +43,6 @@ type BotemPopupProps = {
   onMessageClick: () => void;
   onContributeClick: () => void;
   onThankCardClick?: (friend: BotemPopupFriend) => void;
-};
-
-export const getUnconfirmedText = ({
-  count,
-  ownerName,
-  viewer,
-}: {
-  count: number;
-  ownerName: string;
-  viewer: BotemPopupViewer;
-}) => {
-  const hasUnconfirmed = count > 0;
-  if (viewer === "owner") {
-    return {
-      title: `확인대기 ${count}건`,
-      description: hasUnconfirmed ? "통장에 들어왔는지 확인해주세요" : "통장에 전부 들어왔어요",
-    };
-  }
-  if (viewer === "host") {
-    return {
-      title: `확인 대기 ${count}건`,
-      description: hasUnconfirmed ? "통장에 들어왔는지 확인해주세요" : "새로 확인할 보탬이 없어요",
-    };
-  }
-  const ownerWithParticle = withSubjectParticle(ownerName);
-  return {
-    title: `내 보탬 · 미확인 ${count}개`,
-    description: hasUnconfirmed
-      ? `${ownerWithParticle} 못 받은거 같아요. 확인해 볼까요?`
-      : `${ownerWithParticle} 전부 확인했어요`,
-  };
 };
 
 export default function BotemPopup({

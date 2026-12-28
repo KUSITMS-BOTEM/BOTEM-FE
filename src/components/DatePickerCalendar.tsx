@@ -1,9 +1,7 @@
-import { DayPicker, type ChevronProps } from "react-day-picker";
+import { DayPicker } from "react-day-picker";
 import { ko } from "react-day-picker/locale";
 import { BIRTH_YEAR, getInitialDate, parseDateString, toDateString } from "@/utils/date/dateString";
-import Asset from "@/components/Asset";
-import IconLeft from "@/assets/icons/icon-left.svg?react";
-import IconRight from "@/assets/icons/icon-right.svg?react";
+import DatePickerChevron from "@/components/DatePickerChevron";
 
 type DatePickerCalendarProps = {
   variant: "birth" | "deadline";
@@ -34,11 +32,6 @@ const CLASS_NAMES = {
   hidden: "invisible",
 };
 
-function Chevron({ orientation }: ChevronProps) {
-  const Icon = orientation === "left" ? IconLeft : IconRight;
-  return <Asset icon={<Icon aria-hidden />} size="xsmall" />;
-}
-
 export default function DatePickerCalendar({
   variant,
   value,
@@ -68,7 +61,7 @@ export default function DatePickerCalendar({
       selected={selected}
       onSelect={handleSelect}
       classNames={CLASS_NAMES}
-      components={{ Chevron }}
+      components={{ Chevron: DatePickerChevron }}
       defaultMonth={selected}
       disabled={disabledDates}
       {...(isBirth

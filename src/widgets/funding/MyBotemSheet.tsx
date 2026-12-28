@@ -3,8 +3,9 @@
 import BottomSheet from "@/components/BottomSheet";
 import Profile, { getProfileColor } from "@/components/Profile";
 import { formatContributedDate } from "@/utils/funding/formatContributedDate";
+import { getUnconfirmedText } from "@/utils/funding/getUnconfirmedText";
 import BotemPopupRow from "@/widgets/funding/BotemPopupRow";
-import { getUnconfirmedText, type BotemPopupFriend } from "@/widgets/funding/BotemPopup";
+import type { BotemPopupFriend } from "@/widgets/funding/BotemPopup";
 import IconNotification from "@/assets/icons/icon-notification.svg?react";
 import IconTerms from "@/assets/icons/multicolor/icon-terms.svg?react";
 
