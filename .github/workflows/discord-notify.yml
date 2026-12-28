@@ -53,6 +53,8 @@ jobs:
               "오늘의 안주로 낙점이로군."
             )
           fi
+          HEAD="📢 **[FE] 리뷰 요청이 도착했어요!**"
+          [ -z "$BOT_NAME" ] && HEAD="📢 **[FE]**"
           CUTE_MSG="${MESSAGES[$(( RANDOM % ${#MESSAGES[@]} ))]}"
 
           TOTAL=$(( ADDITIONS + DELETIONS ))
@@ -73,7 +75,7 @@ jobs:
           fi
 
           jq -n \
-            --arg content "📢 **[FE] 리뷰 요청이 도착했어요!** $CUTE_MSG" \
+            --arg content "$HEAD $CUTE_MSG" \
             --arg size "$SIZE" \
             'def t(a; b): if env.BOT_NAME == "" then b else a end; {
               username: env.BOT_NAME,
