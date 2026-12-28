@@ -175,7 +175,7 @@ export default function SelectBox({
           disabled={disabled}
           aria-labelledby={`${labelId} ${valueId}`}
           aria-describedby={helperText !== undefined ? helperTextId : undefined}
-          className="bg-semantic-fill-neutral-weak flex w-full cursor-pointer flex-col items-start justify-center overflow-clip rounded-3xl border-2 border-transparent px-5 py-3 text-left disabled:cursor-not-allowed"
+          className="bg-semantic-fill-neutral-weak flex w-full cursor-pointer flex-col items-start justify-center overflow-clip rounded-3xl border-2 border-transparent px-5 py-3 text-left transition-transform active:scale-95 disabled:cursor-not-allowed"
           {...props}>
           {triggerContent}
         </button>

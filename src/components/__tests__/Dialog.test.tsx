@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import Dialog from "@/components/Dialog";
@@ -259,5 +259,47 @@ describe("Dialog", () => {
     rerender(<Dialog open={false} kind="alert" title="타이틀" onConfirm={vi.fn()} />);
 
     expect(dialog).not.toHaveAttribute("open");
+  });
+
+  describe("닫힘 모션", () => {
+    let finish: () => void;
+
+    beforeEach(() => {
+      const finished = new Promise<void>(resolve => (finish = resolve));
+      HTMLElement.prototype.getAnimations = () =>
+        [{ animationName: "dialog-exit", finished }] as unknown as Animation[];
+    });
+    afterEach(() => {
+      delete (HTMLElement.prototype as Partial<HTMLElement>).getAnimations;
+    });
+
+    const dialogAlert = (open: boolean) => (
+      <Dialog open={open} kind="alert" title="타이틀" onConfirm={vi.fn()} />
+    );
+
+    it("퇴장 애니메이션이 끝난 뒤에 닫는다", async () => {
+      const { container, rerender } = render(dialogAlert(true));
+      const dialog = container.querySelector("dialog")!;
+
+      rerender(dialogAlert(false));
+      expect(dialog).toHaveAttribute("open");
+      expect(dialog).toHaveAttribute("data-closing");
+
+      await act(async () => finish());
+      expect(dialog).not.toHaveAttribute("open");
+      expect(dialog).not.toHaveAttribute("data-closing");
+    });
+
+    it("닫히는 중에 다시 열면 닫지 않는다", async () => {
+      const { container, rerender } = render(dialogAlert(true));
+      const dialog = container.querySelector("dialog")!;
+
+      rerender(dialogAlert(false));
+      rerender(dialogAlert(true));
+      await act(async () => finish());
+
+      expect(dialog).toHaveAttribute("open");
+      expect(dialog).not.toHaveAttribute("data-closing");
+    });
   });
 });

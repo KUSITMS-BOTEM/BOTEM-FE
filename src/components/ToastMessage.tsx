@@ -1,7 +1,7 @@
 "use client";
 
-import { type ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useState, type ReactNode } from "react";
+import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { cn } from "@/utils/cn";
 import Asset from "@/components/Asset";
 import Button from "@/components/Button";
@@ -22,6 +22,21 @@ type ToastMessageProps = ToastMessageBaseProps &
     | { showButton?: false; buttonText?: never; onButtonClick?: never }
   );
 
+// motion-fallback: toast-swipe
+const DISMISS_OFFSET_PX = 30;
+const DISMISS_VELOCITY = 500;
+const DRAG_RETURN = { bounceStiffness: 247, bounceDamping: 32 };
+const toastVariants = {
+  hidden: { opacity: 0, scale: 0.5, y: 8 },
+  visible: { opacity: 1, scale: 1, y: 0 },
+  // 밀어서 닫으면 민 방향(아래)으로 마저 나간다
+  exit: (swiped: boolean) => (swiped ? { opacity: 0, y: 40 } : { opacity: 0, scale: 0.5, y: 8 }),
+};
+
+export function shouldDismissToast(offsetY: number, velocityY: number) {
+  return offsetY > DISMISS_OFFSET_PX || velocityY > DISMISS_VELOCITY;
+}
+
 export default function ToastMessage({
   show,
   text,
@@ -32,6 +47,15 @@ export default function ToastMessage({
   onButtonClick,
   className,
 }: ToastMessageProps) {
+  // 밀어서 닫은 문구를 기억한다. 토스트가 꺼지거나 문구가 바뀌면 다시 보여준다
+  const [dismissedText, setDismissedText] = useState<string | null>(null);
+  if (dismissedText !== null && (!show || dismissedText !== text)) setDismissedText(null);
+  const swiped = show && dismissedText === text;
+
+  const handleDragEnd = (_: unknown, { offset, velocity }: PanInfo) => {
+    if (shouldDismissToast(offset.y, velocity.y)) setDismissedText(text);
+  };
+
   const icon =
     state === true ? (
       <IconCheckCircleFill aria-hidden />
@@ -49,15 +73,21 @@ export default function ToastMessage({
 
   return (
     <div role="status">
-      <AnimatePresence>
-        {show && (
+      <AnimatePresence custom={swiped}>
+        {show && !swiped && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.5, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.5, y: 8 }}
+            variants={toastVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
             transition={{ duration: 0.2, ease: "easeOut" }}
+            drag="y"
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 1 }}
+            dragTransition={DRAG_RETURN}
+            onDragEnd={handleDragEnd}
             className={cn(
-              "bg-semantic-fill-default/70 flex w-fit max-w-80 items-center gap-4 rounded-2xl px-5 py-4 shadow-[0px_4px_16px_0px_var(--color-semantic-shadow-default)] backdrop-blur-[10px]",
+              "bg-semantic-fill-default/70 flex w-fit max-w-80 touch-none items-center gap-4 rounded-2xl px-5 py-4 shadow-[0px_4px_16px_0px_var(--color-semantic-shadow-default)] backdrop-blur-[10px]",
               className,
             )}>
             <div className={cn("flex min-w-0 flex-1 items-start", icon && "gap-2")}>

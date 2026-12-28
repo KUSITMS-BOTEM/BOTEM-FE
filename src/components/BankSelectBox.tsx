@@ -22,7 +22,7 @@ export default function BankSelectBox({
       type="button"
       aria-pressed={selected}
       className={cn(
-        "rounded-large flex h-22 w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-2 overflow-clip border-2 px-8 py-3 disabled:cursor-not-allowed",
+        "rounded-large flex h-22 w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-2 overflow-clip border-2 px-8 py-3 transition-transform active:scale-95 disabled:cursor-not-allowed",
         selected
           ? "bg-semantic-fill-default border-semantic-border-strong"
           : "bg-semantic-fill-neutral-weak border-transparent",

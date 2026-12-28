@@ -104,7 +104,10 @@ export default function List({
         type="button"
         onClick={onClick}
         disabled={disabled}
-        className={cn(rootClassName, "cursor-pointer text-left disabled:cursor-not-allowed")}>
+        className={cn(
+          rootClassName,
+          "cursor-pointer text-left transition-transform active:scale-95 disabled:cursor-not-allowed",
+        )}>
         {content}
       </button>
     );

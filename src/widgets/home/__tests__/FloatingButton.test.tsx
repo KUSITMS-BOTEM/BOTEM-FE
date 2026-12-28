@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import FloatingButton from "@/widgets/home/FloatingButton";
@@ -37,7 +37,7 @@ describe("FloatingButton", () => {
     await user.click(screen.getByRole("button", { name: "추가 메뉴 닫기" }));
 
     expect(screen.getByRole("button", { name: "추가 메뉴 열기" })).toBeInTheDocument();
-    expect(screen.queryByText("항목1")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("항목1")).not.toBeInTheDocument());
   });
 
   it("열린 상태에서 Dim 영역을 클릭하면 메뉴가 닫힌다", async () => {
@@ -51,7 +51,7 @@ describe("FloatingButton", () => {
     await user.click(dim!);
 
     expect(screen.getByRole("button", { name: "추가 메뉴 열기" })).toBeInTheDocument();
-    expect(screen.queryByText("항목1")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("항목1")).not.toBeInTheDocument());
   });
 
   it("메뉴 항목에 포커스가 있을 때 Escape를 누르면 닫히고 포커스가 연 버튼으로 돌아온다", async () => {
@@ -62,7 +62,7 @@ describe("FloatingButton", () => {
     screen.getByRole("button", { name: "항목1" }).focus();
     await user.keyboard("{Escape}");
 
-    expect(screen.queryByText("항목1")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("항목1")).not.toBeInTheDocument());
     expect(screen.getByRole("button", { name: "추가 메뉴 열기" })).toHaveFocus();
   });
 
@@ -76,7 +76,7 @@ describe("FloatingButton", () => {
 
     expect(handleSelect).toHaveBeenCalledWith(items[0], 0);
     expect(screen.getByRole("button", { name: "추가 메뉴 열기" })).toBeInTheDocument();
-    expect(screen.queryByText("항목1")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("항목1")).not.toBeInTheDocument());
   });
 
   it("onSelect를 전달하지 않고 항목을 클릭해도 에러 없이 닫힌다", async () => {

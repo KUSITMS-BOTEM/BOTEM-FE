@@ -344,7 +344,7 @@ export default function FundingDetailView({
               <button
                 type="button"
                 onClick={() => setIsPopupOpen(true)}
-                className="flex cursor-pointer items-center gap-2 self-end">
+                className="flex cursor-pointer items-center gap-2 self-end transition-transform active:scale-95">
                 {/* 입금 확인 주체(개설자)는 확인 대기 안내, 그 외 참여자는 마감 상태별 참여 안내 */}
                 {confirmsDeposits
                   ? showParticipantTooltip && (

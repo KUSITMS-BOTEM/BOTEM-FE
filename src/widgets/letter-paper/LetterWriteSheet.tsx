@@ -12,6 +12,7 @@ import Title from "@/components/Title";
 import ToastMessage from "@/components/ToastMessage";
 import type { Color } from "@/constants/color";
 import type { LetterPaperStyle } from "@/constants/letterPaperStyle";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useVoiceRecorder } from "@/hooks/useVoiceRecorder";
 import { useToast } from "@/hooks/useToast";
 import { openInKakaoExternalBrowser } from "@/lib/openInKakaoExternalBrowser";
@@ -187,10 +188,14 @@ export default function LetterWriteSheet({
     };
   }, [photo]);
 
+  // JS smooth 스크롤은 CSS와 달리 모션 줄이기 설정을 따르지 않는다
+  const scrollBehavior = usePrefersReducedMotion() ? "auto" : "smooth";
+
   // 짧은 화면에서 툴 영역이 하단 CTA에 가려지면 스크롤을 내리고, 이미 보이면 그대로 둔다(nearest)
   useEffect(() => {
-    if (toolOpen) toolAreaRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [activeTool, toolOpen]);
+    if (toolOpen)
+      toolAreaRef.current?.scrollIntoView({ block: "nearest", behavior: scrollBehavior });
+  }, [activeTool, toolOpen, scrollBehavior]);
 
   const canNext = text.trim() !== "" && (hideName || name.trim() !== "");
 
@@ -463,7 +468,10 @@ export default function LetterWriteSheet({
                       onSelect={style => {
                         setPaperStyle(style);
                         // 시트가 편지지 아래에 있어 짧은 화면에서는 바뀐 편지지가 가려진다
-                        topRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+                        topRef.current?.scrollIntoView({
+                          block: "start",
+                          behavior: scrollBehavior,
+                        });
                       }}
                       onClose={() => setActiveTool("menu")}
                     />

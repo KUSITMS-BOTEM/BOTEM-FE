@@ -57,7 +57,7 @@ function IconSlot({
         onClick={onClick}
         className={cn(
           "flex size-full items-center justify-center overflow-hidden rounded-lg",
-          active && "cursor-pointer",
+          active && "cursor-pointer transition-transform active:scale-95",
           !asset && (active ? ACTIVE_SLOT_CLASS : EMPTY_SLOT_CLASS),
         )}>
         {asset ?? <IconPlus aria-hidden className="text-semantic-icon-default size-4" />}
@@ -67,7 +67,7 @@ function IconSlot({
           type="button"
           aria-label={`${label} 삭제`}
           onClick={onRemove}
-          className="absolute -top-[6.2px] -right-[9.7px] size-5 cursor-pointer before:absolute before:-inset-2.5 before:content-['']">
+          className="absolute -top-[6.2px] -right-[9.7px] size-5 cursor-pointer transition-transform before:absolute before:-inset-2.5 before:content-[''] active:scale-95">
           <IconRemove aria-hidden className="size-full" />
         </button>
       )}
@@ -104,7 +104,7 @@ function PhotoSlot({
           disabled={disabled || !!imageSrc}
           onClick={() => inputRef.current?.click()}
           className={cn(
-            "relative flex size-full items-center justify-center overflow-hidden rounded-lg",
+            "relative flex size-full items-center justify-center overflow-hidden rounded-lg transition-transform active:scale-95",
             !disabled && !imageSrc && "cursor-pointer",
             !imageSrc && (active ? ACTIVE_SLOT_CLASS : EMPTY_SLOT_CLASS),
           )}>
@@ -126,7 +126,7 @@ function PhotoSlot({
             type="button"
             aria-label="사진 삭제"
             onClick={onRemove}
-            className="absolute -top-[12px] -left-[10px] size-5 cursor-pointer before:absolute before:-inset-2.5 before:content-['']">
+            className="absolute -top-[12px] -left-[10px] size-5 cursor-pointer transition-transform before:absolute before:-inset-2.5 before:content-[''] active:scale-95">
             <IconRemove aria-hidden className="size-full" />
           </button>
         )}

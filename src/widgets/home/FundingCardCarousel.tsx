@@ -29,10 +29,22 @@ const PEEK_STYLE =
 const NAV_BUTTON_STYLE =
   "sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:top-1/2 focus-visible:z-10 focus-visible:-translate-y-1/2 focus-visible:rounded-full focus-visible:bg-semantic-fill-default focus-visible:px-3 focus-visible:py-2 focus-visible:text-semantic-text-primary focus-visible:shadow-[0_4px_16px_0_var(--color-semantic-shadow-weak)] focus-visible:[font:var(--semantic-label-x-small)]";
 
+type Page = { index: number; direction: number; velocity?: number };
+
+// motion-fallback: card-velocity — duration 기반 스프링은 속도를 무시해, bounce 0.2·0.4초에 해당하는 물리값을 쓴다
+const slideTransition = ({ velocity }: Page) =>
+  velocity === undefined
+    ? ({ duration: 0.4, ease: [0.2, 0, 0, 1] } as const)
+    : ({ type: "spring", stiffness: 247, damping: 25, velocity } as const);
+
 const slideVariants = {
-  enter: (direction: number) => ({ x: direction * SLIDE_DISTANCE_PX, opacity: 0 }),
-  center: { x: 0, opacity: 1 },
-  exit: (direction: number) => ({ x: -direction * SLIDE_DISTANCE_PX, opacity: 0 }),
+  enter: ({ direction }: Page) => ({ x: direction * SLIDE_DISTANCE_PX, opacity: 0 }),
+  center: (page: Page) => ({ x: 0, opacity: 1, transition: slideTransition(page) }),
+  exit: (page: Page) => ({
+    x: -page.direction * SLIDE_DISTANCE_PX,
+    opacity: 0,
+    transition: slideTransition(page),
+  }),
 };
 
 export default function FundingCardCarousel({
@@ -40,9 +52,9 @@ export default function FundingCardCarousel({
   animateOnMount = false,
   className,
 }: FundingCardCarouselProps) {
-  const [[pageIndex, direction], setPage] = useState<[number, number]>([0, animateOnMount ? 1 : 0]);
+  const [page, setPage] = useState<Page>({ index: 0, direction: animateOnMount ? 1 : 0 });
   const draggedRef = useRef(false);
-  const index = Math.min(pageIndex, cards.length - 1);
+  const index = Math.min(page.index, cards.length - 1);
   const current = cards[index];
   const prev = cards[index - 1];
   const next = cards[index + 1];
@@ -50,15 +62,15 @@ export default function FundingCardCarousel({
 
   if (!current) return null;
 
-  const paginate = (step: number) => {
+  const paginate = (step: number, velocity?: number) => {
     const target = index + step;
     if (target < 0 || target >= cards.length) return;
-    setPage([target, step]);
+    setPage({ index: target, direction: step, velocity });
   };
 
   const handleDragEnd = (_: unknown, { offset, velocity }: PanInfo) => {
-    if (offset.x < -SWIPE_OFFSET_PX || velocity.x < -SWIPE_VELOCITY) paginate(1);
-    else if (offset.x > SWIPE_OFFSET_PX || velocity.x > SWIPE_VELOCITY) paginate(-1);
+    if (offset.x < -SWIPE_OFFSET_PX || velocity.x < -SWIPE_VELOCITY) paginate(1, velocity.x);
+    else if (offset.x > SWIPE_OFFSET_PX || velocity.x > SWIPE_VELOCITY) paginate(-1, velocity.x);
   };
 
   const handleClickCapture = (event: MouseEvent) => {
@@ -95,18 +107,17 @@ export default function FundingCardCarousel({
             <FundingCard {...next} onClick={undefined} animate={false} />
           </div>
         )}
-        <AnimatePresence initial={animateOnMount} custom={direction} mode="popLayout">
+        <AnimatePresence initial={animateOnMount} custom={page} mode="popLayout">
           <motion.div
             key={current.id}
             role="group"
             aria-roledescription="slide"
             aria-label={`${cards.length}개 중 ${index + 1}번째`}
-            custom={direction}
+            custom={page}
             variants={slideVariants}
             initial="enter"
             animate="center"
             exit="exit"
-            transition={{ duration: 0.4, ease: [0.2, 0, 0, 1] }}
             drag={isCarousel ? "x" : false}
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={0.5}

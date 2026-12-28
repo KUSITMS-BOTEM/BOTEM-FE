@@ -40,17 +40,45 @@ export default function Dialog({ open, title, description, className, ...props }
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-      dialog.focus();
+    const reset = () => {
+      delete dialog.dataset.closing;
+      dialog.inert = false;
+    };
+    if (open) {
+      reset();
+      if (!dialog.open) {
+        dialog.showModal();
+        dialog.focus();
+      }
+      return;
     }
-    if (!open && dialog.open) dialog.close();
+    if (!dialog.open) return;
+    const close = () => {
+      dialog.close();
+      reset();
+    };
+    // motion-fallback: dialog-exit — 퇴장 키프레임이 끝난 뒤에 닫는다. 닫히는 동안 버튼을 다시 누를 수 없게 inert
+    dialog.dataset.closing = "";
+    dialog.inert = true;
+    // 로딩 스피너처럼 끝나지 않는 애니메이션까지 기다리지 않도록 퇴장 키프레임만 고른다
+    const exits = (dialog.getAnimations?.() ?? []).filter(animation =>
+      (animation as CSSAnimation).animationName?.endsWith("-exit"),
+    );
+    if (exits.length === 0) return close();
+    let cancelled = false;
+    Promise.allSettled(exits.map(animation => animation.finished)).then(() => {
+      if (!cancelled) close();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [open]);
 
   // ESC로 브라우저가 직접 닫으면 open prop과 어긋나므로 막고, 취소(alert는 확인) 동작으로 넘긴다
   // isPending 중에는 응답이 올 때까지 닫히면 안 되므로 취소 동작 자체를 무시한다
   const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
     event.preventDefault();
+    if (!open) return;
     if (props.kind === "confirm") {
       if (props.isPending) return;
       (props.onDismiss ?? props.onCancel)();
@@ -82,9 +110,11 @@ export default function Dialog({ open, title, description, className, ...props }
       className={cn(
         "bg-semantic-fill-default/70 m-auto w-80 flex-col rounded-3xl p-0 shadow-[0_4px_32px_var(--color-semantic-shadow-default)] backdrop-blur-[15px] outline-none open:flex",
         "backdrop:bg-semantic-background-dim",
-        // 닫힘 모션은 디자인 TBD. 동작 줄이기 설정에서는 확대 없이 페이드만 남긴다
+        // 닫힘 모션은 디자인 TBD라 motion.md 기준(motion-fallback: dialog-exit)을 쓴다. 동작 줄이기 설정에서는 확대 없이 페이드만 남긴다
         "animate-[dialog-enter_calc(var(--duration-move)*1ms)_var(--ease-standard)_calc(var(--delay-stagger)*1ms)_backwards] motion-reduce:[--scale-dialog:1]",
         "backdrop:animate-[dim-enter_calc(var(--duration-move)*1ms)_var(--ease-standard)_backwards]",
+        "data-closing:animate-[dialog-exit_calc(var(--duration-exit)*1ms)_var(--ease-exit)_forwards]",
+        "data-closing:backdrop:animate-[dim-exit_calc(var(--duration-exit)*1ms)_var(--ease-exit)_forwards]",
         className,
       )}>
       <div className="flex min-h-[102px] w-full flex-col gap-2 px-6 pt-6 pb-2 [letter-spacing:var(--letter-spacing-default)] break-words">

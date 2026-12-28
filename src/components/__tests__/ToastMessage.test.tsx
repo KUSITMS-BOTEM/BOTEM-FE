@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import ToastMessage from "@/components/ToastMessage";
+import ToastMessage, { shouldDismissToast } from "@/components/ToastMessage";
 
 describe("ToastMessage", () => {
   it("show가 true면 text가 화면에 보인다", () => {
@@ -104,5 +104,12 @@ describe("ToastMessage", () => {
     expect(screen.getByText("처리했어요")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "실행 취소" })).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText("처리했어요")).not.toBeInTheDocument());
+  });
+
+  it("아래로 충분히 밀거나 빠르게 밀 때만 닫는다", () => {
+    expect(shouldDismissToast(31, 0)).toBe(true);
+    expect(shouldDismissToast(0, 501)).toBe(true);
+    expect(shouldDismissToast(30, 500)).toBe(false);
+    expect(shouldDismissToast(-40, -600)).toBe(false);
   });
 });

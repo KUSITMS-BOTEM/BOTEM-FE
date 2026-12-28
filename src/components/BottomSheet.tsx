@@ -1,7 +1,14 @@
 "use client";
 
-import { useId, useRef, type ReactNode } from "react";
-import { AnimatePresence, motion, MotionConfig, type Transition } from "framer-motion";
+import { useId, useRef, type PointerEvent, type ReactNode } from "react";
+import {
+  AnimatePresence,
+  motion,
+  MotionConfig,
+  useDragControls,
+  type PanInfo,
+  type Transition,
+} from "framer-motion";
 import { cn } from "@/utils/cn";
 import { useSheetDialog } from "@/hooks/useSheetDialog";
 import Button from "@/components/Button";
@@ -55,6 +62,14 @@ const SHEET_HEIGHT_MAX = "h-[calc(100dvh_-_env(safe-area-inset-top)_+_24px)]";
 const SHEET_HEIGHT_AUTO =
   "rounded-t-xxx-large max-h-[calc(100dvh_-_env(safe-area-inset-top)_-_32px)]";
 
+// motion-fallback: sheet-drag — 복귀 스프링은 진입 스프링(bounce 0.25·550ms)에 해당하는 물리값
+const DRAG_RETURN = { bounceStiffness: 130, bounceDamping: 17 };
+
+// 놓은 속도(px/s)까지 반영한 도착 위치가 시트 높이의 절반을 넘으면 닫는다
+export function shouldDismissSheet(offsetY: number, velocityY: number, height: number) {
+  return offsetY + velocityY * 0.5 > height / 2;
+}
+
 export default function BottomSheet({
   open,
   title,
@@ -72,6 +87,20 @@ export default function BottomSheet({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const visible = useSheetDialog(dialogRef, { open, onClose });
   const titleId = useId();
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const dragControls = useDragControls();
+  // 손잡이가 보이는 시트만 끌어서 닫는다
+  const draggable = headerType === "handle" || height === "auto";
+
+  const startDrag = (event: PointerEvent) => {
+    if ((event.target as Element).closest("button")) return;
+    dragControls.start(event);
+  };
+
+  const handleDragEnd = (_: unknown, { offset, velocity }: PanInfo) => {
+    const sheetHeight = sheetRef.current?.offsetHeight ?? 0;
+    if (shouldDismissSheet(offset.y, velocity.y, sheetHeight)) onClose();
+  };
 
   return (
     <dialog
@@ -94,6 +123,14 @@ export default function BottomSheet({
               />
               <motion.div
                 key="sheet"
+                ref={sheetRef}
+                drag={draggable ? "y" : false}
+                dragListener={false}
+                dragControls={dragControls}
+                dragConstraints={{ top: 0, bottom: 0 }}
+                dragElastic={{ top: 0.1, bottom: 1 }}
+                dragTransition={DRAG_RETURN}
+                onDragEnd={handleDragEnd}
                 className={cn(
                   "bg-semantic-fill-default fixed inset-x-0 -bottom-6 mx-auto flex w-full flex-col overflow-clip",
                   "max-w-app",
@@ -110,6 +147,7 @@ export default function BottomSheet({
                   showHandle={height === "auto"}
                   type={headerType}
                   showHandleClose={showHandleClose}
+                  onDragPointerDown={draggable ? startDrag : undefined}
                 />
                 <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-5 pt-1 pb-4">
                   {children}

@@ -98,7 +98,7 @@ export default function RecommendedWishContainer() {
                       productName={product.name}
                       price={product.price}
                       productImageUrl={product.imageUrl}
-                      className="w-full"
+                      className="w-full transition-transform active:scale-95"
                     />
                   </Link>
                 ))}

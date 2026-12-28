@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ERROR_MESSAGES } from "@/constants/errorMessages";
@@ -167,7 +167,9 @@ describe("HomeContainer", () => {
 
     expect(useErrorDialogStore.getState().message).toBe(ERROR_MESSAGES.FUNDING_019.message);
     expect(screen.queryByText("펀딩 열기 시트")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "펀딩 추가" })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "펀딩 추가" })).not.toBeInTheDocument(),
+    );
     expect(screen.getByRole("button", { name: "추가 메뉴 열기" })).toHaveAttribute(
       "aria-expanded",
       "false",
@@ -221,7 +223,9 @@ describe("HomeContainer", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "추가 메뉴 열기" }));
 
-    expect(screen.queryByRole("button", { name: "펀딩 추가" })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "펀딩 추가" })).not.toBeInTheDocument(),
+    );
     expect(screen.getByRole("button", { name: "위시 추가" })).toBeInTheDocument();
   });
 
