@@ -53,6 +53,8 @@ export default defineConfig({
           svgr({ svgrOptions: { replaceAttrValues: { "#222222": "currentColor" } } }),
           storybookTest({ configDir: path.join(dirname, ".storybook") }),
         ],
+        // 테스트 도중 처음 발견되면 Vite가 새로고침해 스토리가 실패한다(캐시 없는 CI)
+        optimizeDeps: { include: ["next/dynamic"] },
         test: {
           name: "storybook",
           browser: {

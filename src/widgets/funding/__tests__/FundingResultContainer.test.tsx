@@ -416,7 +416,7 @@ describe("FundingResultContainer", () => {
 
     await user.click(screen.getByRole("button", { name: "기간연장 (1회)" }));
     await user.click(screen.getByRole("button", { name: "새 마감일 날짜를 선택해주세요" }));
-    await user.click(screen.getByRole("button", { name: /11월 20일/ }));
+    await user.click(await screen.findByRole("button", { name: /11월 20일/ }));
     await user.click(screen.getByRole("button", { name: "연장하기" }));
     vi.useRealTimers();
 

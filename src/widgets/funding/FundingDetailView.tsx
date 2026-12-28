@@ -524,8 +524,7 @@ export default function FundingDetailView({
               friends={funding.friends}
               ownerName={funding.hostName}
               isClosed={isClosed}
-              isHost={isSurprise}
-              isOwner={isOwner}
+              viewer={isOwner ? "owner" : isSurprise ? "host" : "member"}
               messageCount={funding.messageCount}
               onClose={closePopup}
               // 팝업은 닫지 않는다 — 나중에 showModal된 다이얼로그가 top layer에서 위에 쌓인다

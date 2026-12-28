@@ -45,6 +45,8 @@ describe("FundingInfoStep", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "마감일 선택해주세요" }));
 
+    await screen.findByRole("button", { name: "확인" });
+
     expect(screen.queryByRole("button", { name: "10월" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "13일" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "14일" })).toHaveAttribute("aria-pressed", "true");
@@ -69,7 +71,7 @@ describe("FundingInfoStep", () => {
 
       await userEvent.click(screen.getByRole("button", { name: "마감일 선택해주세요" }));
       expect(screen.queryByLabelText("사연")).not.toBeInTheDocument();
-      await userEvent.click(screen.getByRole("button", { name: /11월 20일/ }));
+      await userEvent.click(await screen.findByRole("button", { name: /11월 20일/ }));
 
       expect(screen.getByLabelText("사연")).toBeInTheDocument();
       expect(screen.getByText("어떤 사연인지 들려주세요")).toBeInTheDocument();
@@ -79,7 +81,7 @@ describe("FundingInfoStep", () => {
       renderStep();
 
       await userEvent.click(screen.getByRole("button", { name: "마감일 선택해주세요" }));
-      await userEvent.click(screen.getByRole("button", { name: "닫기" }));
+      await userEvent.click(await screen.findByRole("button", { name: "닫기" }));
 
       expect(screen.queryByLabelText("사연")).not.toBeInTheDocument();
       expect(screen.getByText("언제까지 모을까요?")).toBeInTheDocument();
