@@ -5,5 +5,5 @@ minimumReleaseAgeExclude:
   - "@tanstack/query-core@5.104.2"
   - "@tanstack/react-query@5.104.2"
 overrides:
-  # oxc-parser 0.159.0의 win32 바이너리를 Windows 앱 제어가 차단해 고정. 차단이 풀리면 제거
+  # oxc-parser 0.159.0의 win32 바이너리를 Windows 앱 제어가 차단해 고정. 차단이 풀리면 제거. Storybook을 올릴 때 요구 버전(^0.159.0)이 바뀌면 이 셀렉터도 다시 확인
   "oxc-parser@^0.159.0": "0.152.0"
