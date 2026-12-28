@@ -5,6 +5,9 @@ type UseSheetDialogOptions = {
   onClose: () => void;
 };
 
+// 시트를 연 요소. 시트 위에 뜬 확인 창이 시트보다 늦게 닫힐 때 포커스를 돌려줄 곳이다
+export const sheetOpeners = new WeakMap<Element, HTMLElement>();
+
 // open에 맞춰 시트용 <dialog>를 열고, 시트 내용을 그릴지(visible) 돌려준다. 닫을 때는 퇴장 애니메이션이 끝난 뒤 호출부가 dialog.close()를 부른다
 export function useSheetDialog(
   dialogRef: RefObject<HTMLDialogElement | null>,
@@ -21,6 +24,7 @@ export function useSheetDialog(
       // 호출 전 스크롤 위치를 저장해두고 그대로 복원한다(시트는 fixed라 스크롤 위치와 무관하게 항상 화면에 붙어 있다).
       const scrollX = window.scrollX;
       const scrollY = window.scrollY;
+      sheetOpeners.set(dialog, document.activeElement as HTMLElement);
       dialog.showModal();
       window.scrollTo(scrollX, scrollY);
       dialog.focus({ preventScroll: true });

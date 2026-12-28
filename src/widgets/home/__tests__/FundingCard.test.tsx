@@ -232,6 +232,17 @@ describe("FundingCard 효과 타입 탭 동작", () => {
     await waitFor(() => expect(onClick).toHaveBeenCalledTimes(1));
   });
 
+  it("터지는 연출 중에 animate가 꺼지면 전체 화면 막을 치운다", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<FundingCard {...baseProps} type="complete" onClick={vi.fn()} />);
+
+    await user.click(screen.getByRole("button"));
+    expect(document.body.querySelector(":scope > .fixed.inset-0")).not.toBeNull();
+
+    rerender(<FundingCard {...baseProps} type="complete" animate={false} />);
+    expect(document.body.querySelector(":scope > .fixed.inset-0")).toBeNull();
+  });
+
   it("earlyComplete 카드도 complete처럼 터지는 연출이 끝난 뒤 onClick을 호출한다", async () => {
     const onClick = vi.fn();
     MotionGlobalConfig.skipAnimations = true;

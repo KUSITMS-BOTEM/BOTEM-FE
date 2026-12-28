@@ -1,5 +1,6 @@
 "use client";
 
+import { formatWon } from "@/utils/formatWon";
 import BottomSheet from "@/components/BottomSheet";
 import List from "@/components/List";
 import ListHeader from "@/components/ListHeader";
@@ -75,11 +76,7 @@ export default function SurpriseConfirmSheet({
             title="금액 정보"
             rightItem={{ label: "변경하기", onClick: onEditAmount, disabled: submitting }}
           />
-          <List
-            titleUp
-            title={`${Number(amount.targetAmount).toLocaleString("ko-KR")}원`}
-            description="목표 금액"
-          />
+          <List titleUp title={formatWon(Number(amount.targetAmount))} description="목표 금액" />
           {amount.recommendedAmount && (
             <List
               titleUp

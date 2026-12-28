@@ -6,7 +6,7 @@ import Header from "@/components/Header";
 import List from "@/components/List";
 import type { SurpriseRevealResponse } from "@/types/funding/surprise";
 import { getFundingResultCopy } from "@/utils/funding/fundingResultCopy";
-import { isValidUrl } from "@/utils/isValidUrl";
+import { toSafeImageUrl } from "@/utils/isValidUrl";
 import FundingResultCelebration from "@/widgets/funding/FundingResultCelebration";
 import IconClose from "@/assets/icons/icon-close.svg?react";
 
@@ -41,7 +41,7 @@ export default function SurpriseResultView({
   buyPending = false,
   onChangeGift,
 }: SurpriseResultViewProps) {
-  const image = isValidUrl(surprise.productImageUrl) ? surprise.productImageUrl : undefined;
+  const image = toSafeImageUrl(surprise.productImageUrl);
   const goalAchieved = surprise.confirmedPercentage >= TARGET_PERCENTAGE;
   const copy = getFundingResultCopy({
     goalAchieved,
@@ -52,10 +52,7 @@ export default function SurpriseResultView({
   const buyState = buyPending ? "loading" : "default";
   const contributors = surprise.messages.map(message => ({
     userId: message.messageId,
-    profileImageUrl:
-      message.participantProfileImageUrl && isValidUrl(message.participantProfileImageUrl)
-        ? message.participantProfileImageUrl
-        : undefined,
+    profileImageUrl: toSafeImageUrl(message.participantProfileImageUrl),
   }));
 
   return (

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { useExtendFundingMutation } from "@/hooks/mutations/funding/useExtendFundingMutation";
 import { useFundingManagementQuery } from "@/hooks/queries/funding/useFundingManagementQuery";
-import { useFundingExtendToastStore } from "@/store/fundingExtendToastStore";
+import { useFundingExtendToastStore } from "@/store/pendingToastStore";
 import { useGiftChangeStore } from "@/store/giftChangeStore";
 import FundingExtendSheet from "@/widgets/funding/FundingExtendSheet";
 

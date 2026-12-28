@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { formatWon } from "@/utils/formatWon";
 import BottomCTA from "@/components/BottomCTA";
 import Button from "@/components/Button";
 import CheckBox from "@/components/CheckBox";
@@ -127,14 +128,14 @@ export default function FundingTransferGuideSheet({
             show={copyResult !== null}
             state={copyResult === "success"}
             text={copyResult === "fail" ? "복사하지 못했어요" : "계좌번호를 복사했어요"}
-            className="pointer-events-none absolute bottom-44 left-1/2 -translate-x-1/2"
+            className="absolute bottom-44 left-1/2 -translate-x-1/2"
           />
         }>
         <div className="flex w-full flex-col gap-3">
           <div className="flex flex-col gap-2 pt-2 pb-5 tracking-(--letter-spacing-default)">
             <h1 className="text-semantic-text-strong whitespace-pre-line [font:var(--semantic-title-a2-z-large)]">
               {`${hostName}의 계좌로\n`}
-              <span className="text-semantic-text-brand">{amount.toLocaleString("ko-KR")}원</span>
+              <span className="text-semantic-text-brand">{formatWon(amount)}</span>
               {`을\n보내주세요`}
             </h1>
             <p className="text-semantic-text-secondary whitespace-pre-line [font:var(--semantic-subtext-large)]">

@@ -5,7 +5,8 @@ import ListHeader from "@/components/ListHeader";
 import PageExitMotion from "@/components/effects/PageExitMotion";
 import Title from "@/components/Title";
 import { usePageExit } from "@/hooks/usePageExit";
-import { formatWon, getRemainingAmount, getShortfall } from "@/utils/funding/giftChangeAmount";
+import { formatWon } from "@/utils/formatWon";
+import { getRemainingAmount, getShortfall } from "@/utils/funding/giftChangeAmount";
 import IconFundingOpen from "@/assets/icons/multicolor/icon-funding-open.svg?react";
 import IconLeft from "@/assets/icons/icon-left.svg?react";
 

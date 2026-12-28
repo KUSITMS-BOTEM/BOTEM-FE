@@ -50,6 +50,25 @@ describe("LetterWriteSheet", () => {
     expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest", behavior: "smooth" });
   });
 
+  it("모션 줄이기 설정이면 부드럽게 스크롤하지 않는다", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("reduce"),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+    }));
+    try {
+      await renderSheet();
+      await userEvent.click(screen.getByRole("button", { name: "나만의 편지 만들기" }));
+
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest", behavior: "auto" });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("처음 열면 수신자 이름이 들어간 제목이 먼저 보이고, 사라진 뒤에 편지지와 안내 문구가 나타난다", async () => {
     MotionGlobalConfig.skipAnimations = false;
     try {

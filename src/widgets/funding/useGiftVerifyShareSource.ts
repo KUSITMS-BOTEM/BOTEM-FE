@@ -4,7 +4,7 @@ import { useSurpriseThankCardFriendsQuery } from "@/hooks/queries/funding/useSur
 import { formatDepositDate } from "@/utils/funding/depositConfirm";
 import { formatDeadlineShort } from "@/utils/funding/formatDeadline";
 import { toOwnerFundingView } from "@/utils/funding/toOwnerFundingView";
-import { isValidUrl } from "@/utils/isValidUrl";
+import { toSafeImageUrl } from "@/utils/isValidUrl";
 
 type GiftVerifyFriend = {
   id: number;
@@ -39,10 +39,7 @@ export const useGiftVerifyShareSource = (
         ? friendsQuery.data?.friends.map(friend => ({
             id: friend.contributionId,
             name: friend.name,
-            profileImageUrl:
-              friend.profileImageUrl && isValidUrl(friend.profileImageUrl)
-                ? friend.profileImageUrl
-                : undefined,
+            profileImageUrl: toSafeImageUrl(friend.profileImageUrl),
             contributedDateLabel: formatDeadlineShort(friend.contributedDate),
           }))
         : undefined,

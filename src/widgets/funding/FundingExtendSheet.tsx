@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { formatWon } from "@/utils/formatWon";
 import BottomSheet from "@/components/BottomSheet";
 import FieldMessage from "@/components/FieldMessage";
 import SelectBox from "@/components/SelectBox";
@@ -50,7 +51,7 @@ export default function FundingExtendSheet({
       <Title
         type="a2z"
         title="마감일을 연장할까요?"
-        description={`지금까지 모인 ${collectedAmount.toLocaleString("ko-KR")}원은 그대로 두고,\n새 마감일까지 더 모아요`}
+        description={`지금까지 모인 ${formatWon(collectedAmount)}은 그대로 두고,\n새 마감일까지 더 모아요`}
       />
       <div className="flex w-full flex-col gap-2">
         <SelectBox

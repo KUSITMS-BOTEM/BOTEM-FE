@@ -21,7 +21,7 @@ import { useUploadProfileImageMutation } from "@/hooks/mutations/user/useUploadP
 import { useWithdrawMutation } from "@/hooks/mutations/user/useWithdrawMutation";
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
 import { useErrorDialogStore } from "@/store/errorDialogStore";
-import { handleWithdrawClick } from "@/utils/auth/handleWithdrawClick";
+import { handleSessionEndClick } from "@/utils/auth/handleSessionEndClick";
 import { cn } from "@/utils/cn";
 import { formatBirthdayDisplay } from "@/utils/user/formatBirthdayDisplay";
 import { getDisplayName } from "@/utils/user/getDisplayName";
@@ -182,7 +182,7 @@ export default function MyProfileContainer() {
                 disabled={isWithdrawing}
                 onClick={() => {
                   setIsWithdrawing(true);
-                  handleWithdrawClick(withdraw, () => setIsWithdrawing(false));
+                  handleSessionEndClick(withdraw, () => setIsWithdrawing(false));
                 }}
                 className="text-semantic-text-secondary"
               />

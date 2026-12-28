@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { cn } from "@/utils/cn";
 import Asset from "@/components/Asset";
 import Satets from "@/components/Satets";
@@ -13,6 +13,10 @@ type FloatingButtonProps = {
   onSelect?: (item: MenuDropdownItem, index: number) => void;
   className?: string;
 };
+
+// motion-fallback: menu
+const MENU_ENTER = { duration: 0.2, ease: [0.2, 0, 0, 1] } as const;
+const MENU_EXIT = { duration: 0.2, ease: [0.3, 0, 0.8, 0.15] } as const;
 
 export default function FloatingButton({ items, onSelect, className }: FloatingButtonProps) {
   const [open, setOpen] = useState(false);
@@ -76,13 +80,24 @@ export default function FloatingButton({ items, onSelect, className }: FloatingB
             )}
           />
         </button>
-        {open && (
-          <MenuDropdown
-            items={items}
-            onSelect={handleSelect}
-            className="pointer-events-auto absolute right-5 bottom-full mb-3"
-          />
-        )}
+        {/* motion-fallback: menu */}
+        <MotionConfig reducedMotion="user">
+          {/* 퇴장 중인 메뉴는 마지막 props로 남으므로, 바깥에서 inert를 걸어 키보드 입력까지 막는다 */}
+          <div className="contents" inert={!open}>
+            <AnimatePresence>
+              {open && (
+                <motion.div
+                  key="menu"
+                  className="pointer-events-auto absolute right-5 bottom-full mb-3 origin-bottom-right"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1, transition: MENU_ENTER }}
+                  exit={{ opacity: 0, scale: 0.95, transition: MENU_EXIT }}>
+                  <MenuDropdown items={items} onSelect={handleSelect} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </MotionConfig>
       </div>
     </>
   );
