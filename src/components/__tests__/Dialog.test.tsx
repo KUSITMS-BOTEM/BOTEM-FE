@@ -291,16 +291,18 @@ describe("Dialog", () => {
       expect(dialog).not.toHaveAttribute("data-closing");
     });
 
-    it("닫히는 중에 다시 열면 닫지 않는다", async () => {
+    it("닫히는 중에 다시 열면 닫지 않고 포커스를 창으로 옮긴다", async () => {
       const { container, rerender } = render(dialogAlert(true));
       const dialog = container.querySelector("dialog")!;
 
       rerender(dialogAlert(false));
+      dialog.blur();
       rerender(dialogAlert(true));
       await act(async () => finish());
 
       expect(dialog).toHaveAttribute("open");
       expect(dialog).not.toHaveAttribute("data-closing");
+      expect(dialog).toHaveFocus();
     });
   });
 });

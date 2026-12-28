@@ -100,7 +100,9 @@ export default function BottomSheet({
     dragControls.start(event);
   };
 
-  const handleDragEnd = (_: unknown, { offset, velocity }: PanInfo) => {
+  const handleDragEnd = (event: Event, { offset, velocity }: PanInfo) => {
+    // 시스템이 취소한 드래그도 onDragEnd로 들어온다
+    if (event.type === "pointercancel") return;
     const sheetHeight = sheetRef.current?.offsetHeight ?? 0;
     if (shouldDismissSheet(offset.y, velocity.y, sheetHeight)) onClose();
   };

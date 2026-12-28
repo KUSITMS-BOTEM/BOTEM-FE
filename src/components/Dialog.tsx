@@ -59,8 +59,9 @@ export default function Dialog({ open, title, description, className, ...props }
         const sheet = from?.closest("dialog");
         returnRef.current = { from, fallback: sheet ? sheetOpeners.get(sheet) : undefined };
         dialog.showModal();
-        dialog.focus();
       }
+      // 닫히는 중에 다시 열면 showModal()을 건너뛰므로 포커스는 따로 옮긴다
+      dialog.focus();
       return;
     }
     if (!dialog.open) return;

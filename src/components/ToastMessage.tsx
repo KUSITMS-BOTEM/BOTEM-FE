@@ -83,7 +83,8 @@ export default function ToastMessage({
             animate="visible"
             exit="exit"
             transition={{ duration: 0.2, ease: "easeOut" }}
-            drag="y"
+            // 버튼이 있는 토스트는 밀어서 닫으면 '실행 취소' 같은 동작을 다시 할 수 없어 끌지 않는다
+            drag={showButton ? false : "y"}
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0, bottom: 1 }}
             dragTransition={DRAG_RETURN}
