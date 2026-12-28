@@ -65,7 +65,7 @@ export const Unconfirmed: Story = {
   render: () => (
     <MyBotemSheetDemo
       unconfirmedCount={1}
-      friends={[...OTHERS, { ...MINE, isConfirmed: false }]}
+      friends={[...OTHERS, { ...MINE, status: "unconfirmed" }]}
       isClosed={false}
     />
   ),
@@ -75,7 +75,7 @@ export const Rejected: Story = {
   render: () => (
     <MyBotemSheetDemo
       unconfirmedCount={1}
-      friends={[...OTHERS, { ...MINE, isConfirmed: false, isRejected: true }]}
+      friends={[...OTHERS, { ...MINE, status: "rejected" }]}
       isClosed={false}
     />
   ),
@@ -85,7 +85,7 @@ export const Confirmed: Story = {
   render: () => (
     <MyBotemSheetDemo
       unconfirmedCount={0}
-      friends={[...OTHERS, { ...MINE, isConfirmed: true }]}
+      friends={[...OTHERS, { ...MINE, status: "confirmed" }]}
       isClosed={false}
     />
   ),
@@ -95,7 +95,7 @@ export const Closed: Story = {
   render: () => (
     <MyBotemSheetDemo
       unconfirmedCount={0}
-      friends={[...OTHERS, { ...MINE, isConfirmed: true }]}
+      friends={[...OTHERS, { ...MINE, status: "confirmed" }]}
       isClosed
     />
   ),
