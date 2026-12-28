@@ -36,7 +36,7 @@ export default function RecommendedProductDetailContainer() {
       show={showDeletedToast}
       state
       text="위시를 삭제했어요"
-      className="pointer-events-none fixed bottom-32 left-1/2 z-20 -translate-x-1/2"
+      className="fixed bottom-32 left-1/2 z-20 -translate-x-1/2"
     />
   );
 

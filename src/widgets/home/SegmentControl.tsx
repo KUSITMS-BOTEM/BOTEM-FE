@@ -54,7 +54,7 @@ export default function SegmentControl({ value, onChange, className }: SegmentCo
             tabIndex={selected ? 0 : -1}
             onClick={() => handleSelect(segment.value)}
             onKeyDown={event => handleKeyDown(event, index)}
-            className="relative flex cursor-pointer items-center justify-center px-4 py-1">
+            className="relative flex cursor-pointer items-center justify-center px-4 py-1 transition-transform active:scale-95">
             {selected && (
               <motion.span
                 layoutId={indicatorId}

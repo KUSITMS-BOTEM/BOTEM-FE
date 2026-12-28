@@ -85,7 +85,7 @@ export default function FundedCard({
   );
 
   return href ? (
-    <Link href={href} className={rootClassName}>
+    <Link href={href} className={cn(rootClassName, "transition-transform active:scale-95")}>
       {content}
     </Link>
   ) : (

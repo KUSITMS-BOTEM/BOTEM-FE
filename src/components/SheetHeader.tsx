@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/utils/cn";
 import IconButton from "@/components/IconButton";
 import IconClose from "@/assets/icons/icon-close.svg?react";
@@ -14,6 +14,8 @@ type SheetHeaderProps = {
   type?: "title" | "handle";
   showHandleClose?: boolean;
   rightAction?: ReactNode;
+  // 넘기면 헤더를 시트 끌기 손잡이로 쓴다
+  onDragPointerDown?: (event: PointerEvent) => void;
   className?: string;
 };
 
@@ -26,13 +28,16 @@ export default function SheetHeader({
   type = "title",
   showHandleClose = false,
   rightAction,
+  onDragPointerDown,
   className,
 }: SheetHeaderProps) {
   if (type === "handle") {
     return (
       <div
+        onPointerDown={onDragPointerDown}
         className={cn(
           "from-semantic-background-default to-semantic-background-default/0 relative flex h-16 w-full shrink-0 flex-col items-center bg-gradient-to-b py-2 backdrop-blur-[2px]",
+          onDragPointerDown && "touch-none",
           className,
         )}>
         <div className="bg-semantic-border-default h-1.5 w-[46px] shrink-0 rounded-full" />
@@ -51,9 +56,11 @@ export default function SheetHeader({
 
   return (
     <div
+      onPointerDown={onDragPointerDown}
       className={cn(
         "from-semantic-background-default to-semantic-background-default/0 relative flex h-16 w-full shrink-0 flex-col items-center bg-gradient-to-b py-2 backdrop-blur-[2px]",
         showHandle ? "justify-between" : "justify-center",
+        onDragPointerDown && "touch-none",
         className,
       )}>
       {showHandle && (

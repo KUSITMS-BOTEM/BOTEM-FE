@@ -159,7 +159,7 @@ export default function TextField({
                   // 클릭 시 input 포커스가 빠지면 focus-within이 풀려 버튼이 먼저 사라지므로 포커스 이동을 막는다
                   onMouseDown={event => event.preventDefault()}
                   onClick={handleClear}
-                  className="text-semantic-text-quaternary hidden cursor-pointer group-focus-within:flex">
+                  className="text-semantic-text-quaternary hidden cursor-pointer transition-transform group-focus-within:flex active:scale-95">
                   <IconClear aria-hidden className="size-[18px]" />
                 </button>
               )}

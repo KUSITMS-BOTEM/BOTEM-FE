@@ -39,7 +39,9 @@ export default function FriendWishSection({
         <ul className="flex w-full flex-col gap-0.5">
           {wishes.map(wish => (
             <li key={wish.wishId}>
-              <Link href={`/friends/${friendId}/wish/${wish.wishId}`} className="block">
+              <Link
+                href={`/friends/${friendId}/wish/${wish.wishId}`}
+                className="block transition-transform active:scale-95">
                 <List
                   type="product"
                   textType="price"

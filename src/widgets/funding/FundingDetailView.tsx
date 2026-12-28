@@ -335,7 +335,7 @@ export default function FundingDetailView({
               show={showExtendedToast}
               state
               text="기간이 연장됐어요"
-              className="pointer-events-none absolute inset-x-0 top-full z-20 w-full max-w-none"
+              className="absolute inset-x-0 top-full z-20 w-full max-w-none"
             />
           </div>
           {!isGuest &&
@@ -344,7 +344,7 @@ export default function FundingDetailView({
               <button
                 type="button"
                 onClick={() => setIsPopupOpen(true)}
-                className="flex cursor-pointer items-center gap-2 self-end">
+                className="flex cursor-pointer items-center gap-2 self-end transition-transform active:scale-95">
                 {/* 입금 확인 주체(개설자)는 확인 대기 안내, 그 외 참여자는 마감 상태별 참여 안내 */}
                 {confirmsDeposits
                   ? showParticipantTooltip && (

@@ -129,7 +129,7 @@ export default function ProductDetailView({
               type="button"
               onClick={onSellerClick}
               disabled={sellerDisabled}
-              className="w-full text-left enabled:cursor-pointer disabled:opacity-40">
+              className="w-full text-left transition-transform active:scale-95 enabled:cursor-pointer disabled:opacity-40">
               {sellerRow}
             </button>
           ) : (

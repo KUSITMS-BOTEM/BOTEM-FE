@@ -70,7 +70,10 @@ export default function FriendsContainer() {
   const extraUpcoming = upcoming.slice(COLLAPSED_COUNT);
 
   const renderUpcomingFriend = (friend: FriendResponse) => (
-    <Link key={friend.userId} href={`/friends/${friend.userId}`} className="block">
+    <Link
+      key={friend.userId}
+      href={`/friends/${friend.userId}`}
+      className="block transition-transform active:scale-95">
       <FriendListItem {...toFriendListItemProps(friend, true)} />
     </Link>
   );
@@ -150,7 +153,10 @@ export default function FriendsContainer() {
                 )}
                 <section className="flex w-full flex-col gap-0.5">
                   {others.map(friend => (
-                    <Link key={friend.userId} href={`/friends/${friend.userId}`} className="block">
+                    <Link
+                      key={friend.userId}
+                      href={`/friends/${friend.userId}`}
+                      className="block transition-transform active:scale-95">
                       <FriendListItem {...toFriendListItemProps(friend)} />
                     </Link>
                   ))}

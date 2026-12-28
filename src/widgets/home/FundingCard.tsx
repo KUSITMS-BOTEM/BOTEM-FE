@@ -81,6 +81,8 @@ export default function FundingCard({
   const reduceMotion = useReducedMotion();
   const [fxPhase, setFxPhase] = useState<FundingCardFxPhase>("idle");
   const fxAnimate = animate && !reduceMotion;
+  // 연출 중에 옆 카드로 넘어가면 처음 상태로 돌린다. 남으면 전체 화면을 덮는 투명한 막이 입력을 가로챈다
+  if (!animate && fxPhase !== "idle") setFxPhase("idle");
   const tooltip = TOOLTIP[type];
 
   const handleClick = () => {

@@ -47,7 +47,7 @@ export default function PaletteArea({
                 aria-label={item.label}
                 onClick={() => onColorChange?.(item.color)}
                 className={cn(
-                  "relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full",
+                  "relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform active:scale-95",
                   "before:absolute before:-inset-2 before:content-['']",
                   isSelected && "border-[1.5px]",
                   isSelected && LETTER_PALETTE_RING_BORDER_CLASS[item.color],

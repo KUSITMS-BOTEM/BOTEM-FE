@@ -46,7 +46,10 @@ export default function BotemPopupRow({
 
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} className={cn(rootClassName, "cursor-pointer")}>
+      <button
+        type="button"
+        onClick={onClick}
+        className={cn(rootClassName, "cursor-pointer transition-transform active:scale-95")}>
         {content}
       </button>
     );
