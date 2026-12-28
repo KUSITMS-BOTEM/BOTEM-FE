@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import dynamic from "next/dynamic";
 import LazyLoadBoundary from "@/components/LazyLoadBoundary";
 import { retryImport } from "@/utils/retryImport";
@@ -54,7 +54,8 @@ export default function DatePickerPopover({
 
   // 포커스가 있던 달력이 사라지므로 연 버튼으로 돌려준다. 바깥을 눌러 닫을 때는 누른 곳에 포커스가 가므로 옮기지 않는다
   const closeToTrigger = () => {
-    setOpen(false);
+    // 달력 로드 실패 안내(모달)가 열려 있으면 트리거가 inert라, 화면에서 먼저 치운 뒤 포커스를 준다
+    flushSync(() => setOpen(false));
     triggerRef.current?.focus();
   };
 
@@ -79,7 +80,7 @@ export default function DatePickerPopover({
       if (event.key !== "Escape") return;
       // 시트(<dialog>) 안에서 열리면 같은 Escape가 시트의 닫기 요청(cancel)으로도 가서 이탈 확인 창이 뜬다. 팝오버만 닫는다
       event.preventDefault();
-      setOpen(false);
+      flushSync(() => setOpen(false));
       triggerRef.current?.focus();
     };
     document.addEventListener("pointerdown", handlePointerDown);

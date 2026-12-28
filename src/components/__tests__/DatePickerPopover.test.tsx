@@ -2,6 +2,21 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import DatePickerPopover from "@/components/DatePickerPopover";
+import { LazyLoadError } from "@/utils/retryImport";
+
+// 켜면 달력 코드를 받지 못한 상황이 된다
+const calendar = vi.hoisted(() => ({ failsToLoad: false }));
+
+vi.mock("@/components/DatePickerCalendar", async importOriginal => {
+  const { default: Calendar } =
+    await importOriginal<typeof import("@/components/DatePickerCalendar")>();
+  return {
+    default: (props: React.ComponentProps<typeof Calendar>) => {
+      if (calendar.failsToLoad) throw new LazyLoadError(new Error("chunk"));
+      return <Calendar {...props} />;
+    },
+  };
+});
 
 type Props = Partial<React.ComponentProps<typeof DatePickerPopover>>;
 
@@ -27,7 +42,11 @@ describe("DatePickerPopover", () => {
     vi.setSystemTime(new Date(2026, 10, 13));
   });
 
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    calendar.failsToLoad = false;
+    vi.restoreAllMocks();
+  });
 
   it("닫힌 상태에선 달력이 없고, 트리거를 누르면 열리며 aria-expanded가 바뀐다", async () => {
     const { user, trigger } = setup();
@@ -185,4 +204,37 @@ describe("DatePickerPopover", () => {
     expect(trigger).toHaveAttribute("id", "date");
     expect(trigger).toHaveAttribute("aria-labelledby", "date-label");
   });
+
+  it("늦게 받은 달력이 뜨면 선택된 날짜로 포커스가 들어간다", async () => {
+    const { user, trigger } = setup({ value: "2026-11-20" });
+
+    await user.click(trigger);
+
+    expect(await screen.findByRole("button", { name: /11월 20일/ })).toHaveFocus();
+  });
+
+  it.each(["확인", "Escape"])(
+    "달력을 받지 못한 안내를 %s(으)로 닫으면 안내를 치운 뒤 트리거에 포커스를 준다",
+    async way => {
+      calendar.failsToLoad = true;
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const { user, trigger } = setup();
+      await user.click(trigger);
+      expect(await screen.findByText("화면을 불러오지 못했어요")).toBeInTheDocument();
+      // 안내(모달 <dialog>)가 열려 있는 동안 트리거는 inert라 focus()가 무시된다. jsdom은 inert가 없어 순서로 확인한다
+      const focus = trigger.focus.bind(trigger);
+      const focusedWhileModal: boolean[] = [];
+      vi.spyOn(trigger, "focus").mockImplementation(() => {
+        focusedWhileModal.push(document.querySelector("dialog") !== null);
+        focus();
+      });
+
+      if (way === "Escape") await user.keyboard("{Escape}");
+      else await user.click(screen.getByRole("button", { name: way }));
+
+      expect(screen.queryByText("화면을 불러오지 못했어요")).not.toBeInTheDocument();
+      expect(focusedWhileModal).toEqual([false]);
+      expect(trigger).toHaveFocus();
+    },
+  );
 });
