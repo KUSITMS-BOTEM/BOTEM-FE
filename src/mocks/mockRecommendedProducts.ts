@@ -1,5 +1,5 @@
 import { MOCK_PRODUCT_IMAGE_URL } from "@/mocks/mockImageUrl";
-import { addDays } from "@/utils/funding/addDays";
+import { addDays } from "@/utils/date/dateString";
 import { getTodayDate } from "@/utils/funding/formatDeadline";
 
 export const MOCK_RECOMMENDED_PRODUCTS = [

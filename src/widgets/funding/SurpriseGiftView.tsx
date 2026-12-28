@@ -1,5 +1,6 @@
 "use client";
 
+import { formatWon } from "@/utils/formatWon";
 import BottomCTA from "@/components/BottomCTA";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
@@ -54,7 +55,7 @@ export default function SurpriseGiftView({
       <main className="flex flex-1 flex-col items-center pb-[calc(10rem+env(safe-area-inset-bottom))]">
         <div className="flex w-full flex-col gap-2 px-5 pt-2 pb-4 tracking-(--letter-spacing-default)">
           <h1 className="text-semantic-text-strong whitespace-pre-line [font:var(--semantic-title-large)]">
-            {`친구 ${preparation.participantCount}명이\n${preparation.confirmedAmount.toLocaleString("ko-KR")}원을 모았어요`}
+            {`친구 ${preparation.participantCount}명이\n${formatWon(preparation.confirmedAmount)}을 모았어요`}
           </h1>
           <p className="text-semantic-text-tertiary [font:var(--semantic-subtext-large)]">
             {preparation.targetReached

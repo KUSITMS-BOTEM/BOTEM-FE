@@ -1,5 +1,8 @@
 import {
+  addDays,
   clampDate,
+  formatMonthDay,
+  toBirthdayValue,
   getDaysInMonth,
   getInitialDate,
   parseDateString,
@@ -94,5 +97,29 @@ describe("clampDate", () => {
     expect(toDateString(clampDate(2026, 12, 20, undefined, max))).toBe("2026-12-13");
     expect(toDateString(clampDate(2026, 12, 13, undefined, max))).toBe("2026-12-13");
     expect(toDateString(clampDate(2026, 11, 1, undefined, max))).toBe("2026-11-01");
+  });
+});
+
+describe("addDays", () => {
+  it.each([
+    ["2026-10-13", 7, "2026-10-20"],
+    ["2026-10-25", 14, "2026-11-08"],
+    ["2026-12-25", 14, "2027-01-08"],
+    ["2028-02-28", 1, "2028-02-29"],
+    ["2026-10-13", 0, "2026-10-13"],
+  ])("%s에 %i일을 더하면 %s", (date, days, expected) => {
+    expect(addDays(date, days)).toBe(expected);
+  });
+});
+
+describe("formatMonthDay", () => {
+  it("월·일을 0 없이 붙인다", () => {
+    expect(formatMonthDay(1, 5)).toBe("1월 5일");
+  });
+});
+
+describe("toBirthdayValue", () => {
+  it("한 자리 월·일은 0으로 채운 MM-DD다", () => {
+    expect(toBirthdayValue(1, 5)).toBe("01-05");
   });
 });

@@ -1,11 +1,20 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToString } from "react-dom/server";
 
 import { mockPointer } from "@/__tests__/mockPointer";
 import { pickWheelDate } from "@/__tests__/pickWheelDate";
 import SelectBox from "@/components/SelectBox";
 
 describe("SelectBox", () => {
+  it("서버 렌더에서는 입력 장치를 알 수 없어 마우스용 달력 버튼을 그린다", () => {
+    mockPointer("coarse");
+    const html = renderToString(<SelectBox variant="birth" label="생일" />);
+    vi.unstubAllGlobals();
+
+    expect(html).toContain('aria-expanded="false"');
+  });
+
   it("버튼의 접근 가능한 이름이 레이블과 값으로 묶인다", () => {
     render(<SelectBox label="지역" value="서울" />);
 

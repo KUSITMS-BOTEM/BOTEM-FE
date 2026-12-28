@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 
+import { formatAmount, formatWon } from "@/utils/formatWon";
 import BottomCTA from "@/components/BottomCTA";
 import Button from "@/components/Button";
 import Combobox, { type ComboboxChip } from "@/components/Combobox";
@@ -18,7 +19,7 @@ const TITLE_TRANSITION = { delay: 0.15, duration: 0.45, ease: EASE_STANDARD };
 const FIELD_TRANSITION = { delay: 0.4, duration: 0.4, ease: EASE_STANDARD };
 
 const toChip = (amount: number): ComboboxChip => ({
-  label: `${amount.toLocaleString("ko-KR")}원`,
+  label: formatWon(amount),
   value: String(amount),
 });
 
@@ -75,7 +76,7 @@ export default function FundingContributeSheet({
         <ToastMessage
           show={isOverMax}
           state={false}
-          text={`최대 ${maxAmount.toLocaleString("ko-KR")}원까지 보탤 수 있어요`}
+          text={`최대 ${formatWon(maxAmount)}까지 보탤 수 있어요`}
           className="pointer-events-none absolute bottom-32 left-1/2 -translate-x-1/2 whitespace-nowrap"
         />
       }>
@@ -90,7 +91,7 @@ export default function FundingContributeSheet({
             title="얼마를 보탤까요?"
             description={
               recommendedAmount
-                ? `추천 금액은 ${recommendedAmount.toLocaleString("ko-KR")}원이에요.\n자유롭게 수정할 수 있어요`
+                ? `추천 금액은 ${formatWon(recommendedAmount)}이에요.\n자유롭게 수정할 수 있어요`
                 : undefined
             }
           />
@@ -112,7 +113,7 @@ export default function FundingContributeSheet({
             chips={toContributeAmounts(recommendedAmount).map(toChip)}
             chipPosition="bottom"
             chipWrap
-            value={amount ? amount.toLocaleString("ko-KR") : ""}
+            value={amount ? formatAmount(amount) : ""}
             onChange={event => {
               setTouched(true);
               setAmount(capAmount(Number(event.target.value.replace(/\D/g, ""))));

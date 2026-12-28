@@ -1,6 +1,6 @@
 import type { RollingPaperMessage } from "@/types/funding/rollingPaper";
 import { toLetterValues } from "@/utils/contribution/toLetterValues";
-import { isValidUrl } from "@/utils/isValidUrl";
+import { toSafeImageUrl } from "@/utils/isValidUrl";
 import type { LetterPaperProps } from "@/widgets/letter-paper/LetterPaper";
 
 // 서버 응답 URL이라 http/https만 사진으로 쓴다. 음성은 카드가 inert라 재생하지 않고 배지만 보인다.
@@ -13,7 +13,7 @@ export function toLetterPaperProps(message: RollingPaperMessage): LetterPaperPro
     decorationCode: message.decorationCode,
   });
 
-  const photoSrc = message.photoUrl && isValidUrl(message.photoUrl) ? message.photoUrl : undefined;
+  const photoSrc = toSafeImageUrl(message.photoUrl);
 
   return {
     style: paperStyle,

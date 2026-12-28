@@ -1,11 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { invalidateContributionQueries } from "@/hooks/mutations/contribution/invalidateContributionQueries";
 import { contributionService } from "@/apis/contribution/contributionService";
 import { pendingContributionsQueryKey } from "@/hooks/queries/contribution/usePendingContributionsQuery";
-import { fundingManagementQueryKey } from "@/hooks/queries/funding/useFundingManagementQuery";
-import { fundingResultQueryKey } from "@/hooks/queries/funding/useFundingResultQuery";
-import { surpriseGiftPreparationQueryKey } from "@/hooks/queries/funding/useSurpriseGiftPreparationQuery";
-import { homeFundingsQueryKey } from "@/hooks/queries/home/useHomeFundingsQuery";
 import type {
   PendingContributionListResponse,
   PendingContributionResponse,
@@ -68,12 +65,7 @@ export const useUndoContributionDecisionsMutation = () => {
     },
     // 진행률은 서버가 계산하므로 미리 바꾸지 않는다. 목록은 이미 갱신돼 재조회를 기다리지 않는다
     onSettled: (_data, _error, { fundingId }) => {
-      queryClient.invalidateQueries({ queryKey: homeFundingsQueryKey });
-      queryClient.invalidateQueries({ queryKey: fundingManagementQueryKey(fundingId) });
-      // 결과의 확인 금액과 선물 준비의 확인 대기 여부도 입금 처리로 바뀐다
-      queryClient.invalidateQueries({ queryKey: fundingResultQueryKey(fundingId) });
-      queryClient.invalidateQueries({ queryKey: surpriseGiftPreparationQueryKey(fundingId) });
-      queryClient.invalidateQueries({ queryKey: pendingContributionsQueryKey(fundingId) });
+      invalidateContributionQueries(queryClient, fundingId);
     },
   });
 };

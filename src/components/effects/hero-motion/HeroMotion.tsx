@@ -3,7 +3,7 @@
 import FloorShadow from "@/assets/images/hero/floor-shadow.svg?react";
 import HeroConfetti from "./HeroConfetti";
 import HeroMark from "./HeroMark";
-import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { cn } from "@/utils/cn";
 import { HERO_ANIMATIONS, HERO_BURST, HERO_KEYFRAMES, HERO_SNOW } from "./heroMotionCss";
 
@@ -22,7 +22,8 @@ type HeroMotionProps = {
 
 // 마크·공·링·컨페티가 영역 정중앙에 오도록 Figma의 시각 보정(별 중심이 영역 중앙보다 8px 왼쪽, 16px 위)을 되돌려 translate-x-2·translate-y-4로 민다
 export default function HeroMotion({ className }: HeroMotionProps) {
-  const playing = !usePrefersReducedMotion();
+  // 서버에서는 줄이는 쪽으로 본다. 모션 감소 사용자에게 애니메이션이 먼저 재생되지 않게 한다
+  const playing = !useMediaQuery("(prefers-reduced-motion: reduce)", true);
 
   return (
     // 공이 Title 바로 밑에서 떨어지기 시작하도록 위쪽만 클리핑을 푼다 (좌우·아래는 그대로 자른다)

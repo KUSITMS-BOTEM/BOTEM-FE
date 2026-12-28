@@ -1,3 +1,5 @@
+import { formatMonthDay, pad } from "@/utils/date/dateString";
+
 export type DepositItem = {
   id: number;
   senderName: string;
@@ -12,12 +14,10 @@ export type DepositGroup = {
 
 export type DepositAction = "received" | "notReceived";
 
-const pad = (value: number) => String(value).padStart(2, "0");
-
 // 파싱이 안 되는 값은 빈 문자열로 둔다 (formatContributedDate와 같은 방침)
 export const formatDepositDate = (depositedAt: string) => {
   const date = new Date(depositedAt);
-  return Number.isNaN(date.getTime()) ? "" : `${date.getMonth() + 1}월 ${date.getDate()}일`;
+  return Number.isNaN(date.getTime()) ? "" : formatMonthDay(date.getMonth() + 1, date.getDate());
 };
 
 export const formatDepositTime = (depositedAt: string) => {

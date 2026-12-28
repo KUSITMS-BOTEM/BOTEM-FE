@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { useRouter } from "next/navigation";
 
+import { toBirthdayValue } from "@/utils/date/dateString";
 import BottomCTA from "@/components/BottomCTA";
 import Button from "@/components/Button";
 import CloseSheet from "@/components/CloseSheet";
@@ -62,11 +63,7 @@ export default function BirthdayEditContainer({
         label="생일"
         value={birthday ? formatBirthdayDisplay(birthday) : ""}
         dateValue={birthday}
-        onDateChange={(month, day) =>
-          setBirthday(
-            month && day ? `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}` : "",
-          )
-        }
+        onDateChange={(month, day) => setBirthday(month && day ? toBirthdayValue(month, day) : "")}
       />
       <BottomCTA>
         <Button

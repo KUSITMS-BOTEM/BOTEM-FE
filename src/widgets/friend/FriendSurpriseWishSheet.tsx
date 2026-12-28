@@ -5,8 +5,8 @@ import Button from "@/components/Button";
 import List from "@/components/List";
 import Title from "@/components/Title";
 import type { FriendWishResponse } from "@/types/friend/friend";
-import { formatWon } from "@/utils/funding/giftChangeAmount";
-import { isValidUrl } from "@/utils/isValidUrl";
+import { formatWon } from "@/utils/formatWon";
+import { toSafeImageUrl } from "@/utils/isValidUrl";
 
 type FriendSurpriseWishSheetProps = {
   open: boolean;
@@ -43,11 +43,7 @@ export default function FriendSurpriseWishSheet({
               titleUp
               title={formatWon(wish.price)}
               description={wish.productName}
-              thumbnailSrc={
-                wish.productImageUrl && isValidUrl(wish.productImageUrl)
-                  ? wish.productImageUrl
-                  : undefined
-              }
+              thumbnailSrc={toSafeImageUrl(wish.productImageUrl)}
               right={
                 <Button
                   size="small"
