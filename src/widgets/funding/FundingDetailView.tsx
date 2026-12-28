@@ -15,7 +15,7 @@ import ProfileBox from "@/components/ProfileBox";
 import ToastMessage from "@/components/ToastMessage";
 import Tooltip from "@/components/Tooltip";
 import { usePendingToast } from "@/hooks/usePendingToast";
-import { useFundingExtendToastStore } from "@/store/fundingExtendToastStore";
+import { useFundingExtendToastStore } from "@/store/pendingToastStore";
 import { useShareLink } from "@/hooks/useShareLink";
 import { usePageExit } from "@/hooks/usePageExit";
 import { useKakaoLogin } from "@/hooks/mutations/auth/useKakaoLogin";

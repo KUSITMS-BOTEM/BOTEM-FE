@@ -1,4 +1,4 @@
-import { addDays } from "@/utils/funding/addDays";
+import { addDays } from "@/utils/date/dateString";
 
 // 생일 공개일과 그 전날을 마감일로 잡을 수 있는지 계산한다. 생일 정보가 없으면 둘 다 비운다
 export const getBirthdayReveal = (

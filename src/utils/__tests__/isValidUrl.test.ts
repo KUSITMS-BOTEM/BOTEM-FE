@@ -1,4 +1,4 @@
-import { isValidUrl } from "@/utils/isValidUrl";
+import { isValidUrl, toSafeImageUrl } from "@/utils/isValidUrl";
 
 describe("isValidUrl", () => {
   it("https://로 시작하는 URL이면 true를 반환한다", () => {
@@ -28,5 +28,15 @@ describe("isValidUrl", () => {
 
   it("URL 형식이 아닌 임의 문자열이면 false를 반환한다", () => {
     expect(isValidUrl("not a url")).toBe(false);
+  });
+});
+
+describe("toSafeImageUrl", () => {
+  it("http(s) 주소는 그대로 돌려준다", () => {
+    expect(toSafeImageUrl("https://example.com/a.png")).toBe("https://example.com/a.png");
+  });
+
+  it.each([null, undefined, "", "/a.png", "javascript:alert(1)"])("%s는 버린다", url => {
+    expect(toSafeImageUrl(url)).toBeUndefined();
   });
 });

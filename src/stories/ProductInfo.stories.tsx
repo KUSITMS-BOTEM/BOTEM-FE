@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import SampleProduct from "@/assets/images/samples/sample-product.png";
-import { addDays } from "@/utils/funding/addDays";
+import { addDays } from "@/utils/date/dateString";
 import { getTodayDate } from "@/utils/funding/formatDeadline";
 import ProductInfo from "@/widgets/funding/ProductInfo";
 

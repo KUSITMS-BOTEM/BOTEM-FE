@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import Image from "next/image";
 import { useReducedMotion } from "framer-motion";
+import { formatWon } from "@/utils/formatWon";
 import { cn } from "@/utils/cn";
 import Badge from "@/components/Badge";
 import FundingCardCompleteFx from "@/widgets/home/FundingCardCompleteFx";
@@ -157,7 +158,7 @@ export default function FundingCard({
             {targetAmount !== undefined && (
               <span className="flex items-center gap-0.5">
                 <span>목표</span>
-                <span>{targetAmount.toLocaleString("ko-KR")}원</span>
+                <span>{formatWon(targetAmount)}</span>
               </span>
             )}
           </div>

@@ -3,8 +3,8 @@ import Link from "next/link";
 import List from "@/components/List";
 import ListHeader from "@/components/ListHeader";
 import type { FriendWishResponse } from "@/types/friend/friend";
-import { formatWon } from "@/utils/funding/giftChangeAmount";
-import { isValidUrl } from "@/utils/isValidUrl";
+import { formatWon } from "@/utils/formatWon";
+import { toSafeImageUrl } from "@/utils/isValidUrl";
 import FriendWishEmptyView from "@/widgets/friend/FriendWishEmptyView";
 
 type FriendWishSectionProps = {
@@ -48,11 +48,7 @@ export default function FriendWishSection({
                   titleUp
                   title={formatWon(wish.price)}
                   description={wish.productName}
-                  thumbnailSrc={
-                    wish.productImageUrl && isValidUrl(wish.productImageUrl)
-                      ? wish.productImageUrl
-                      : undefined
-                  }
+                  thumbnailSrc={toSafeImageUrl(wish.productImageUrl)}
                 />
               </Link>
             </li>

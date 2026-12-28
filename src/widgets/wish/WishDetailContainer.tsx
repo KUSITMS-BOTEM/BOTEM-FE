@@ -12,12 +12,12 @@ import { useWishQuery } from "@/hooks/queries/wish/useWishQuery";
 import ProductDetailFallback from "@/components/ProductDetailFallback";
 import ToastMessage from "@/components/ToastMessage";
 import { usePendingToast } from "@/hooks/usePendingToast";
-import { useWishToastStore } from "@/store/wishToastStore";
+import { useWishToastStore } from "@/store/pendingToastStore";
 import FundingOpenSheet from "@/widgets/funding/FundingOpenSheet";
 import ProductDetailView from "@/components/ProductDetailView";
 import ProductDetailViewSkeleton from "@/components/skeleton/ProductDetailViewSkeleton";
 import { ApiError } from "@/types/api";
-import { isValidUrl } from "@/utils/isValidUrl";
+import { isValidUrl, toSafeImageUrl } from "@/utils/isValidUrl";
 import IconDelete from "@/assets/icons/icon-delete.svg?react";
 
 export default function WishDetailContainer() {
@@ -95,7 +95,7 @@ export default function WishDetailContainer() {
         open={fundingSheetOpen}
         initialWish={{
           ...wish,
-          productImageUrl: isValidUrl(wish.productImageUrl) ? wish.productImageUrl : undefined,
+          productImageUrl: toSafeImageUrl(wish.productImageUrl),
         }}
         onClose={() => setFundingSheetOpen(false)}
       />

@@ -7,7 +7,7 @@ import {
 } from "react";
 import { cn } from "@/utils/cn";
 import { BIRTH_YEAR } from "@/utils/date/dateString";
-import { useIsCoarsePointer } from "@/hooks/useIsCoarsePointer";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import Asset from "@/components/Asset";
 import DatePickerPopover from "@/components/DatePickerPopover";
 import DateWheelSheet from "@/components/DateWheelSheet";
@@ -87,7 +87,8 @@ export default function SelectBox({
   }
   const currentDate = pickedDate ?? toPickerDate(variant, dateValue);
 
-  const isCoarsePointer = useIsCoarsePointer();
+  // 화면 너비가 아니라 주 입력 장치로 판별한다. 서버에서는 마우스로 본다
+  const isCoarsePointer = useMediaQuery("(pointer: coarse)", false);
   const [wheelOpen, setWheelOpen] = useState(false);
 
   const applyDate = (date: string) => {

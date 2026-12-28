@@ -1,16 +1,11 @@
 import type { ProfileBoxItem } from "@/components/ProfileBox";
-import type { Color } from "@/constants/color";
+import { PARTICIPANT_COLORS, PROFILE_PREVIEW_COUNT } from "@/constants/profilePreview";
 import type { OwnerFundingDetailResponse } from "@/types/funding/ownerFundingDetail";
-import { isValidUrl } from "@/utils/isValidUrl";
-
-const PROFILE_PREVIEW_COUNT = 3;
-const PARTICIPANT_COLORS: Color[] = ["orange", "lime", "pink", "blue"];
+import { toSafeImageUrl } from "@/utils/isValidUrl";
 
 export const formatSurpriseTitle = (name: string) => `${name}의\n서프라이즈 펀딩`;
 
 type Participant = OwnerFundingDetailResponse["participants"][number];
-
-const toSafeImageUrl = (url: string | null) => (url && isValidUrl(url) ? url : undefined);
 
 // 같은 회원이 여러 번 보태면 participants에 여러 줄로 오지만 order가 같다
 const groupByOrder = (participants: Participant[]) => {

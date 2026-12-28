@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 
 import Profile, { getProfileColor } from "@/components/Profile";
 import { cn } from "@/utils/cn";
-import { isValidUrl } from "@/utils/isValidUrl";
+import { toSafeImageUrl } from "@/utils/isValidUrl";
 import {
   friendDotTracks,
   friendFlightPath,
@@ -32,10 +32,7 @@ export default function FundingResultFriendDot({
     index,
     friendFlightPath(index, count, spot),
   );
-  const imageUrl =
-    contributor.profileImageUrl && isValidUrl(contributor.profileImageUrl)
-      ? contributor.profileImageUrl
-      : undefined;
+  const imageUrl = toSafeImageUrl(contributor.profileImageUrl);
 
   return (
     <motion.div

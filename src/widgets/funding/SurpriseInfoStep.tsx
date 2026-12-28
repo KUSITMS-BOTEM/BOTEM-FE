@@ -9,7 +9,7 @@ import Chip from "@/components/Chip";
 import SelectBox from "@/components/SelectBox";
 import Title from "@/components/Title";
 import { cn } from "@/utils/cn";
-import { addDays } from "@/utils/funding/addDays";
+import { addDays } from "@/utils/date/dateString";
 import { formatDeadline, getTodayDate } from "@/utils/funding/formatDeadline";
 import { getBirthdayReveal } from "@/utils/funding/getBirthdayReveal";
 import { getRevealDateRange } from "@/utils/funding/getRevealDateRange";

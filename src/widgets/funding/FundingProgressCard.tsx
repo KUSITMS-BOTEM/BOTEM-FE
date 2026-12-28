@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 
+import { formatAmount, formatWon } from "@/utils/formatWon";
 import Badge from "@/components/Badge";
 import { cn } from "@/utils/cn";
 import { formatDeadlineShort } from "@/utils/funding/formatDeadline";
@@ -106,7 +107,7 @@ export default function FundingProgressCard({
   const closedLabel = getClosedLabel({ percent, deadline }) ?? (closed ? "마감" : null);
   const showsAmount = currentAmount !== undefined;
   const dDay = showsAmount && !closedLabel ? getDDayLabel(deadline) : "";
-  const targetLabel = `목표가 ${targetAmount.toLocaleString("ko-KR")}`;
+  const targetLabel = `목표가 ${formatAmount(targetAmount)}`;
 
   // 카드는 320×401 기준 px로 그려져 있어, 부모 가로 실측값에 맞춰 통째로 비율 확대한다.
   // CSS만으로 길이÷길이를 하는 기법(tan(atan2()))은 브라우저마다 계산이 달라 쓰지 않는다
@@ -185,7 +186,7 @@ export default function FundingProgressCard({
                 {showsAmount ? (
                   <>
                     <span>모인 금액</span>
-                    <span className="font-semibold">{currentAmount.toLocaleString("ko-KR")}원</span>
+                    <span className="font-semibold">{formatWon(currentAmount)}</span>
                   </>
                 ) : (
                   `${targetLabel}원`

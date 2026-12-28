@@ -22,7 +22,7 @@ import {
   getDepositToastText,
   groupDepositsByDate,
 } from "@/utils/funding/depositConfirm";
-import { formatWon } from "@/utils/funding/giftChangeAmount";
+import { formatWon } from "@/utils/formatWon";
 import { openTossApp } from "@/utils/funding/openTossApp";
 import PendingContributionItem from "@/widgets/funding/PendingContributionItem";
 import IconRight from "@/assets/icons/icon-right.svg?react";

@@ -1,7 +1,19 @@
 // 생일은 연도가 없으므로 2/29도 고를 수 있게 윤년으로 고정한다
 export const BIRTH_YEAR = 2000;
 
-const pad = (value: number) => String(value).padStart(2, "0");
+export const pad = (value: number) => String(value).padStart(2, "0");
+
+export const formatMonthDay = (month: number, day: number) => `${month}월 ${day}일`;
+
+// 생일 값(MM-DD)
+export const toBirthdayValue = (month: number, day: number) => `${pad(month)}-${pad(day)}`;
+
+// 시간대와 상관없이 날짜 문자열만 계산하도록 UTC 기준으로 더한다
+export const addDays = (date: string, days: number) => {
+  const next = new Date(`${date}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + days);
+  return next.toISOString().slice(0, 10);
+};
 
 export function toDateString(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;

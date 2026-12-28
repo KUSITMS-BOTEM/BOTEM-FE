@@ -4,6 +4,7 @@ import { type ComponentProps, type ReactNode } from "react";
 
 import Image from "next/image";
 
+import { formatWon } from "@/utils/formatWon";
 import Asset from "@/components/Asset";
 import Badge from "@/components/Badge";
 import BottomCTA from "@/components/BottomCTA";
@@ -113,12 +114,7 @@ export default function ProductDetailView({
         <div className="flex flex-col gap-3 px-5 pt-5">
           <div className="flex w-full flex-col gap-2">
             <div className="flex items-start justify-between gap-2">
-              <ListText
-                title={`${price.toLocaleString("ko-KR")}원`}
-                description={productName}
-                titleUp
-                type="price"
-              />
+              <ListText title={formatWon(price)} description={productName} titleUp type="price" />
               {statusBadge && <Badge color="brand" size="medium" label={statusBadge} />}
             </div>
             <div className="bg-semantic-fill-neutral-weak rounded-large flex items-center gap-1 p-3">

@@ -1,3 +1,4 @@
+import { formatWon } from "@/utils/formatWon";
 import BottomCTA from "@/components/BottomCTA";
 import Button from "@/components/Button";
 import RevealMotion from "@/components/effects/RevealMotion";
@@ -22,7 +23,7 @@ export default function FundingRevealView({
   isOpening,
   onOpenMessages,
 }: FundingRevealViewProps) {
-  const amount = `${confirmedAmount.toLocaleString("ko-KR")}원이 모였어요`;
+  const amount = `${formatWon(confirmedAmount)}이 모였어요`;
   const goalAchieved = achievementPercentage >= TARGET_PERCENTAGE;
 
   return (

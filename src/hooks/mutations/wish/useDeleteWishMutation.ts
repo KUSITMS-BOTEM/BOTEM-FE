@@ -8,7 +8,7 @@ import { recommendedProductsQueryKey } from "@/hooks/queries/recommended-product
 import { homeWishesQueryKey } from "@/hooks/queries/wish/useHomeWishesQuery";
 import { wishesQueryKey } from "@/hooks/queries/wish/useWishesQuery";
 import { useWishOriginStore } from "@/store/wishOriginStore";
-import { useWishToastStore } from "@/store/wishToastStore";
+import { useWishToastStore } from "@/store/pendingToastStore";
 
 export const useDeleteWishMutation = (wishId: string) => {
   const router = useRouter();
