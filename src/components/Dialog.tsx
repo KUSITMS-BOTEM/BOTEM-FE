@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type SyntheticEvent } from "react";
 import { cn } from "@/utils/cn";
+import { sheetOpeners } from "@/hooks/useSheetDialog";
 import Button from "@/components/Button";
 import TextButton from "@/components/TextButton";
 
@@ -36,6 +37,7 @@ export default function Dialog({ open, title, description, className, ...props }
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
+  const returnRef = useRef<{ from: Element | null; fallback?: HTMLElement }>({ from: null });
   // 닫히는 동안 부모가 문구를 비우거나 바꿔도, 마지막으로 열려 있던 문구를 그대로 보여준다
   const [opened, setOpened] = useState({ title, description });
   if (open && (opened.title !== title || opened.description !== description)) {
@@ -53,6 +55,9 @@ export default function Dialog({ open, title, description, className, ...props }
     if (open) {
       reset();
       if (!dialog.open) {
+        const from = document.activeElement;
+        const sheet = from?.closest("dialog");
+        returnRef.current = { from, fallback: sheet ? sheetOpeners.get(sheet) : undefined };
         dialog.showModal();
         dialog.focus();
       }
@@ -62,6 +67,9 @@ export default function Dialog({ open, title, description, className, ...props }
     const close = () => {
       dialog.close();
       reset();
+      // 연 버튼이 있던 시트가 먼저 닫혀 버튼이 사라졌으면 브라우저가 포커스를 돌려주지 못한다
+      const { from, fallback } = returnRef.current;
+      if (from && !from.isConnected) fallback?.focus();
     };
     // motion-fallback: dialog-exit — 퇴장 키프레임이 끝난 뒤에 닫는다. 닫히는 동안 버튼을 다시 누를 수 없게 inert
     dialog.dataset.closing = "";

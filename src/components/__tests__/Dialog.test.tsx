@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import Dialog from "@/components/Dialog";
+import { sheetOpeners } from "@/hooks/useSheetDialog";
 
 // jsdom은 HTMLDialogElement의 showModal/close를 구현하지 않아 open 속성만 토글하도록 대체한다
 beforeAll(() => {
@@ -301,6 +302,28 @@ describe("Dialog", () => {
       expect(dialog).toHaveAttribute("open");
       expect(dialog).not.toHaveAttribute("data-closing");
     });
+  });
+});
+
+describe("Dialog 포커스 복귀", () => {
+  it("연 버튼이 시트와 함께 사라졌으면 시트를 연 요소로 포커스를 돌려준다", () => {
+    const opener = document.body.appendChild(document.createElement("button"));
+    const sheet = document.body.appendChild(document.createElement("dialog"));
+    sheet.setAttribute("open", "");
+    const trigger = sheet.appendChild(document.createElement("button"));
+    sheetOpeners.set(sheet, opener);
+    trigger.focus();
+    const view = (open: boolean) => (
+      <Dialog open={open} kind="alert" title="타이틀" onConfirm={vi.fn()} />
+    );
+    const { rerender } = render(view(true));
+
+    trigger.remove();
+    rerender(view(false));
+
+    expect(opener).toHaveFocus();
+    opener.remove();
+    sheet.remove();
   });
 });
 
