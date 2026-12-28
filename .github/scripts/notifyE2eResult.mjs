@@ -167,7 +167,10 @@ const response = await fetch(DISCORD_WEBHOOK_URL, {
         title,
         url: link,
         color,
-        fields: fields.map(field => ({ ...field, name: t(field.name, fieldNames[field.name]) })),
+        fields: fields.map(field => ({
+          ...field,
+          name: t(field.name, fieldNames[field.name] ?? field.name),
+        })),
         footer: {
           text: t("BOTEM Frontend 💰 E2E", "BOTEM Frontend 💰 하~ 한 상 잘 차렸는지 보자고."),
         },
