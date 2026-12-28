@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import FundingCardCarousel, { type FundingCardData } from "@/widgets/home/FundingCardCarousel";
@@ -66,6 +66,18 @@ describe("FundingCardCarousel", () => {
 
     expect(await screen.findByRole("img", { name: "2페이지 중 2페이지" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "2개 중 2번째" })).toHaveTextContent("두번째");
+  });
+
+  it("카드를 넘겨도 카드 DOM을 다시 만들지 않는다", async () => {
+    const user = userEvent.setup();
+    render(<FundingCardCarousel cards={[makeCard(1, "첫번째"), makeCard(2, "두번째")]} />);
+    const first = screen.getByText("첫번째").closest("article");
+    const second = screen.getByText("두번째").closest("article");
+
+    await user.click(screen.getByRole("button", { name: "다음 카드" }));
+
+    expect(screen.getByText("첫번째").closest("article")).toBe(first);
+    expect(screen.getByText("두번째").closest("article")).toBe(second);
   });
 
   it("첫 카드에서는 이전 버튼이, 마지막 카드에서는 다음 버튼이 비활성 상태다", async () => {
@@ -174,5 +186,56 @@ describe("FundingCardCarousel onClick", () => {
 
     expect(screen.getAllByRole("button", { name: /번째/ })).toHaveLength(1);
     expect(screen.queryByRole("button", { name: "두번째" })).not.toBeInTheDocument();
+  });
+});
+
+describe("FundingCardCarousel 드래그", () => {
+  const cards = [makeCard(1, "첫번째"), makeCard(2, "두번째")];
+  const pointer = { isPrimary: true, button: 0, pointerId: 1, clientY: 0 };
+  const nextFrame = () => new Promise(resolve => setTimeout(resolve, 50));
+
+  const dragTo = async (x: number) => {
+    fireEvent.pointerDown(screen.getByText("첫번째"), { ...pointer, clientX: 0 });
+    await nextFrame();
+    fireEvent.pointerMove(window, { ...pointer, buttons: 1, clientX: x / 4 });
+    await nextFrame();
+    fireEvent.pointerMove(window, { ...pointer, buttons: 1, clientX: x });
+    await nextFrame();
+  };
+
+  it("손을 떼지 않아도 일정 거리 이상 끌면 다음 카드로 넘어간다", async () => {
+    render(<FundingCardCarousel cards={cards} />);
+
+    await dragTo(-120);
+
+    await waitFor(() =>
+      expect(screen.getByRole("img", { name: "2페이지 중 2페이지" })).toBeInTheDocument(),
+    );
+    fireEvent.pointerUp(window, { ...pointer, clientX: -120 });
+  });
+
+  it("빠르게 끌어 넘겨도 카드가 원래 크기보다 커지지 않는다", async () => {
+    render(<FundingCardCarousel cards={cards} />);
+    const slide = screen.getByText("두번째").closest("article")!.parentElement!;
+
+    await dragTo(-120);
+    const scales: number[] = [];
+    for (let i = 0; i < 20; i++) {
+      await new Promise(resolve => setTimeout(resolve, 20));
+      scales.push(Number(/scale\(([-\d.]+)\)/.exec(slide.style.transform)?.[1] ?? 1));
+    }
+    fireEvent.pointerUp(window, { ...pointer, clientX: -120 });
+
+    expect(Math.max(...scales)).toBeLessThan(1.1);
+  });
+
+  it("첫 카드에서 이전 방향으로 끌면 넘어가지 않는다", async () => {
+    render(<FundingCardCarousel cards={cards} />);
+
+    await dragTo(120);
+    fireEvent.pointerUp(window, { ...pointer, clientX: 120 });
+    await nextFrame();
+
+    expect(screen.getByRole("img", { name: "2페이지 중 1페이지" })).toBeInTheDocument();
   });
 });

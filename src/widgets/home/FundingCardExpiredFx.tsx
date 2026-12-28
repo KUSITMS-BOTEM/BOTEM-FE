@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { motion, PresenceContext } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   EXPIRED_BUTTON,
   EXPIRED_CARD,
@@ -32,9 +32,8 @@ export default function FundingCardExpiredFx({
 }: FundingCardExpiredFxProps) {
   const pressing = phase === "press";
 
-  // 상위 캐러셀의 AnimatePresence initial={false}가 첫 카드의 마운트 애니메이션을 막아 루프가 첫 진입에 멈춘다 — 이펙트 영역은 presence에서 떼어 낸다
   return (
-    <PresenceContext.Provider value={null}>
+    <>
       <motion.div
         aria-hidden
         {...play(EXPIRED_GLOW, animate)}
@@ -71,6 +70,6 @@ export default function FundingCardExpiredFx({
           />,
           document.body,
         )}
-    </PresenceContext.Provider>
+    </>
   );
 }
