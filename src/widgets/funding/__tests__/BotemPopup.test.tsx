@@ -57,7 +57,7 @@ describe("BotemPopup 미확인 행", () => {
 
 describe("BotemPopup 개설자 확인 대기 행", () => {
   it("개설자에게 미확인이 있으면 '확인 대기 n건'을 보여주고 클릭할 수 있다", () => {
-    const { onUnconfirmedClick } = renderPopup({ isHost: true });
+    const { onUnconfirmedClick } = renderPopup({ viewer: "host" });
 
     expect(screen.getByText("확인 대기 3건")).toBeInTheDocument();
     expect(screen.getByText("통장에 들어왔는지 확인해주세요")).toBeInTheDocument();
@@ -68,7 +68,7 @@ describe("BotemPopup 개설자 확인 대기 행", () => {
   });
 
   it("개설자에게 미확인이 없어도 '확인 대기 0건'과 안내 문구를 보여주고 클릭하면 onUnconfirmedClick이 호출된다", () => {
-    const { onUnconfirmedClick } = renderPopup({ isHost: true, unconfirmedCount: 0 });
+    const { onUnconfirmedClick } = renderPopup({ viewer: "host", unconfirmedCount: 0 });
 
     expect(screen.getByText("확인 대기 0건")).toBeInTheDocument();
     expect(screen.getByText("새로 확인할 보탬이 없어요")).toBeInTheDocument();
@@ -80,7 +80,7 @@ describe("BotemPopup 개설자 확인 대기 행", () => {
 
 describe("BotemPopup 개설자의 내 보탬", () => {
   it("개설자가 보태지 않았으면 수정 행 없이 보태기 버튼을 보여준다", () => {
-    renderPopup({ isHost: true, hasMyBotem: false });
+    renderPopup({ viewer: "host", hasMyBotem: false });
 
     expect(screen.queryByText("내 보탬 수정하기")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "메세지 보태기" })).toBeInTheDocument();
@@ -88,14 +88,14 @@ describe("BotemPopup 개설자의 내 보탬", () => {
   });
 
   it("내 보탬 조회 중에는 신규 참여 버튼을 비활성화한다", () => {
-    renderPopup({ isHost: true, isCheckingMyBotem: true });
+    renderPopup({ viewer: "host", isCheckingMyBotem: true });
 
     expect(screen.getByRole("button", { name: "메세지 보태기" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "보태기" })).toBeDisabled();
   });
 
   it("개설자가 이미 보탰으면 보태기 버튼을 숨기고 수정 행을 보여준다", () => {
-    const { onEditClick } = renderPopup({ isHost: true, hasMyBotem: true });
+    const { onEditClick } = renderPopup({ viewer: "host", hasMyBotem: true });
 
     expect(screen.queryByRole("button", { name: "메세지 보태기" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "보태기" })).not.toBeInTheDocument();
@@ -104,7 +104,7 @@ describe("BotemPopup 개설자의 내 보탬", () => {
   });
 
   it("개설자가 보탰어도 마감됐으면 수정 행은 숨긴다", () => {
-    renderPopup({ isHost: true, hasMyBotem: true, isClosed: true });
+    renderPopup({ viewer: "host", hasMyBotem: true, isClosed: true });
 
     expect(screen.queryByText("내 보탬 수정하기")).not.toBeInTheDocument();
   });
@@ -124,14 +124,14 @@ describe("BotemPopup 마감 상태", () => {
   });
 
   it("마감된 서프라이즈 개설자 팝업에는 메세지 보태기·보태기 버튼이 없다", () => {
-    renderPopup({ isHost: true, isClosed: true });
+    renderPopup({ viewer: "host", isClosed: true });
 
     expect(screen.queryByRole("button", { name: "메세지 보태기" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "보태기" })).not.toBeInTheDocument();
   });
 
   it("마감 전 서프라이즈 개설자 팝업은 기존대로 두 버튼을 보여준다", () => {
-    renderPopup({ isHost: true, isClosed: false });
+    renderPopup({ viewer: "host", isClosed: false });
 
     expect(screen.getByRole("button", { name: "메세지 보태기" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "보태기" })).toBeInTheDocument();
@@ -251,7 +251,7 @@ describe("BotemPopup 펀딩 주인", () => {
   ];
 
   it("확인대기가 있으면 건수와 안내를 보여주고 클릭하면 onUnconfirmedClick이 호출된다", () => {
-    const { onUnconfirmedClick } = renderPopup({ isOwner: true, unconfirmedCount: 2 });
+    const { onUnconfirmedClick } = renderPopup({ viewer: "owner", unconfirmedCount: 2 });
 
     expect(screen.getByText("확인대기 2건")).toBeInTheDocument();
     expect(screen.getByText("통장에 들어왔는지 확인해주세요")).toBeInTheDocument();
@@ -261,7 +261,7 @@ describe("BotemPopup 펀딩 주인", () => {
   });
 
   it("확인대기가 없어도 전부 들어왔다는 문구를 보여주고 클릭하면 onUnconfirmedClick이 호출된다", () => {
-    const { onUnconfirmedClick } = renderPopup({ isOwner: true, unconfirmedCount: 0 });
+    const { onUnconfirmedClick } = renderPopup({ viewer: "owner", unconfirmedCount: 0 });
 
     expect(screen.getByText("확인대기 0건")).toBeInTheDocument();
     expect(screen.getByText("통장에 전부 들어왔어요")).toBeInTheDocument();
@@ -271,7 +271,7 @@ describe("BotemPopup 펀딩 주인", () => {
   });
 
   it("메세지 건수 행을 보여주고 수정 행과 하단 보태기 버튼은 없다", () => {
-    renderPopup({ isOwner: true, messageCount: 8 });
+    renderPopup({ viewer: "owner", messageCount: 8 });
 
     expect(screen.getByText("메세지 8건")).toBeInTheDocument();
     expect(screen.getByText("펀딩 완료 후 볼 수 있어요")).toBeInTheDocument();
@@ -281,7 +281,7 @@ describe("BotemPopup 펀딩 주인", () => {
   });
 
   it("친구별 확인 날짜를 보여주고 입금 확인된 친구에게 감사카드 배지를 띄운다", () => {
-    renderPopup({ isOwner: true, friends: OWNER_FRIENDS });
+    renderPopup({ viewer: "owner", friends: OWNER_FRIENDS });
 
     expect(screen.getByText("2026.10.13 확인")).toBeInTheDocument();
     expect(screen.getByText("2026.10.11 확인")).toBeInTheDocument();
@@ -291,7 +291,7 @@ describe("BotemPopup 펀딩 주인", () => {
 
   it("감사카드를 이미 보낸 친구도 '{이름}에게 감사카드 보내기' 버튼을 그대로 보여준다", () => {
     const onThankCardClick = vi.fn();
-    renderPopup({ isOwner: true, friends: OWNER_FRIENDS, onThankCardClick });
+    renderPopup({ viewer: "owner", friends: OWNER_FRIENDS, onThankCardClick });
 
     fireEvent.click(screen.getByRole("button", { name: "김서진에게 감사카드 보내기" }));
 
@@ -300,7 +300,7 @@ describe("BotemPopup 펀딩 주인", () => {
   });
 
   it("입금 확인된 보탬이 없는 친구에게는 감사카드 배지를 보여주지 않는다", () => {
-    renderPopup({ isOwner: true, friends: OWNER_FRIENDS });
+    renderPopup({ viewer: "owner", friends: OWNER_FRIENDS });
 
     const row = screen.getByText("박준희").closest("li");
     expect(row).not.toHaveTextContent("감사카드 보내기");
@@ -308,7 +308,7 @@ describe("BotemPopup 펀딩 주인", () => {
 
   it("감사카드 배지를 클릭하면 onThankCardClick이 해당 친구로 호출된다", () => {
     const onThankCardClick = vi.fn();
-    renderPopup({ isOwner: true, friends: OWNER_FRIENDS, onThankCardClick });
+    renderPopup({ viewer: "owner", friends: OWNER_FRIENDS, onThankCardClick });
 
     fireEvent.click(screen.getByRole("button", { name: "이동현에게 감사카드 보내기" }));
 

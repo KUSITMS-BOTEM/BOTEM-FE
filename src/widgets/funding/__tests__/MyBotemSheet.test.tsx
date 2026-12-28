@@ -16,7 +16,13 @@ beforeAll(() => {
 
 const FRIENDS: MyBotemSheetFriend[] = [
   { id: 1, name: "김민영", contributedAt: "2026-10-10T09:00:00" },
-  { id: 2, name: "이동현", contributedAt: "2026-10-13T09:00:00", isMine: true, isConfirmed: false },
+  {
+    id: 2,
+    name: "이동현",
+    contributedAt: "2026-10-13T09:00:00",
+    isMine: true,
+    status: "unconfirmed",
+  },
   { id: 3, name: "박준희", contributedAt: "2026-10-06T09:00:00" },
 ];
 
@@ -64,8 +70,7 @@ describe("MyBotemSheet", () => {
           name: "이동현",
           contributedAt: "2026-10-13T09:00:00",
           isMine: true,
-          isConfirmed: false,
-          isRejected: true,
+          status: "rejected",
         },
       ],
     });
@@ -82,7 +87,7 @@ describe("MyBotemSheet", () => {
           name: "이동현",
           contributedAt: "2026-10-13T09:00:00",
           isMine: true,
-          isConfirmed: true,
+          status: "confirmed",
         },
       ],
     });

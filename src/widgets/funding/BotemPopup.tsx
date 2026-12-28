@@ -24,16 +24,17 @@ export type BotemPopupFriend = {
   thankCardContributionId?: number;
 };
 
+// host: 서프라이즈 펀딩 개설자, owner: 내 펀딩의 주인, member: 그 밖의 참여자
+type BotemPopupViewer = "member" | "host" | "owner";
+
 type BotemPopupProps = {
   open: boolean;
   unconfirmedCount: number;
   friends: BotemPopupFriend[];
   ownerName: string;
   isClosed: boolean;
-  // 펀딩(서프라이즈) 개설자가 보는 팝업이면 첫 행을 '확인 대기'로 표시한다
-  isHost?: boolean;
-  // 내 펀딩의 주인이 보는 팝업이면 받은 보탬 확인·메세지·감사카드만 보여주고 보태기 버튼은 없다
-  isOwner?: boolean;
+  // host면 첫 행을 '확인 대기'로 표시한다. owner면 받은 보탬 확인·메세지·감사카드만 보여주고 보태기 버튼은 없다
+  viewer?: BotemPopupViewer;
   // 개설자가 이 펀딩에 이미 보탰는지. 보탰으면 보태기 버튼 대신 수정 행을 보여준다
   hasMyBotem?: boolean;
   // 내 보탬 조회 중이면 이미 보탰는지 몰라 신규 참여 버튼을 막는다
@@ -50,22 +51,20 @@ type BotemPopupProps = {
 export const getUnconfirmedText = ({
   count,
   ownerName,
-  isHost,
-  isOwner,
+  viewer,
 }: {
   count: number;
   ownerName: string;
-  isHost: boolean;
-  isOwner: boolean;
+  viewer: BotemPopupViewer;
 }) => {
   const hasUnconfirmed = count > 0;
-  if (isOwner) {
+  if (viewer === "owner") {
     return {
       title: `확인대기 ${count}건`,
       description: hasUnconfirmed ? "통장에 들어왔는지 확인해주세요" : "통장에 전부 들어왔어요",
     };
   }
-  if (isHost) {
+  if (viewer === "host") {
     return {
       title: `확인 대기 ${count}건`,
       description: hasUnconfirmed ? "통장에 들어왔는지 확인해주세요" : "새로 확인할 보탬이 없어요",
@@ -86,8 +85,7 @@ export default function BotemPopup({
   friends,
   ownerName,
   isClosed,
-  isHost = false,
-  isOwner = false,
+  viewer = "member",
   hasMyBotem = false,
   isCheckingMyBotem = false,
   messageCount = 0,
@@ -100,12 +98,13 @@ export default function BotemPopup({
 }: BotemPopupProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const isHost = viewer === "host";
+  const isOwner = viewer === "owner";
   const hasUnconfirmed = unconfirmedCount > 0;
   const unconfirmedText = getUnconfirmedText({
     count: unconfirmedCount,
     ownerName,
-    isHost,
-    isOwner,
+    viewer,
   });
 
   useEffect(() => {

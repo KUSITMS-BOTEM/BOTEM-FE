@@ -1,11 +1,14 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { DayPicker, type ChevronProps } from "react-day-picker";
-import { ko } from "react-day-picker/locale";
-import { BIRTH_YEAR, getInitialDate, parseDateString, toDateString } from "@/utils/date/dateString";
-import Asset from "@/components/Asset";
-import IconLeft from "@/assets/icons/icon-left.svg?react";
-import IconRight from "@/assets/icons/icon-right.svg?react";
+import dynamic from "next/dynamic";
+import LazyLoadBoundary from "@/components/LazyLoadBoundary";
+import { retryImport } from "@/utils/retryImport";
+
+// react-day-picker는 달력을 열 때만 필요하다
+const DatePickerCalendar = dynamic(
+  () => retryImport(() => import("@/components/DatePickerCalendar")),
+  { ssr: false },
+);
 
 type DatePickerPopoverProps = {
   variant: "birth" | "deadline";
@@ -26,32 +29,6 @@ type DatePickerPopoverProps = {
   };
   children: ReactNode;
 };
-
-const CLASS_NAMES = {
-  months: "relative",
-  month_caption: "flex h-5 items-center justify-center",
-  caption_label: "text-semantic-text-strong [font:var(--semantic-label-x-small)]",
-  nav: "absolute inset-x-0 top-0 flex h-5 items-center justify-between",
-  button_previous:
-    "text-semantic-icon-primary hover:bg-semantic-fill-neutral-weak flex size-5 cursor-pointer items-center justify-center rounded-full aria-disabled:pointer-events-none aria-disabled:opacity-30",
-  button_next:
-    "text-semantic-icon-primary hover:bg-semantic-fill-neutral-weak flex size-5 cursor-pointer items-center justify-center rounded-full aria-disabled:pointer-events-none aria-disabled:opacity-30",
-  month_grid: "mt-1 border-collapse",
-  weekday: "text-semantic-text-quaternary size-5 text-center [font:var(--semantic-subtext-small)]",
-  day: "p-0 text-center",
-  day_button:
-    "text-semantic-text-primary hover:bg-semantic-fill-neutral-weak flex size-5 cursor-pointer items-center justify-center rounded-full [font:var(--semantic-subtext-small)]",
-  today: "[&>button]:underline",
-  selected:
-    "[&>button]:bg-semantic-fill-brand! [&>button]:text-semantic-text-on-fill! [&>button]:cursor-default",
-  disabled: "[&>button]:text-semantic-text-quaternary [&>button]:pointer-events-none opacity-40",
-  hidden: "invisible",
-};
-
-function Chevron({ orientation }: ChevronProps) {
-  const Icon = orientation === "left" ? IconLeft : IconRight;
-  return <Asset icon={<Icon aria-hidden />} size="xsmall" />;
-}
 
 export default function DatePickerPopover({
   variant,
@@ -118,16 +95,8 @@ export default function DatePickerPopover({
     };
   }, [open]);
 
-  const earliest = (minDate && parseDateString(minDate)) || new Date();
-  const latest = maxDate ? parseDateString(maxDate) : undefined;
-  const picked = isBirth ? getInitialDate(value) : getInitialDate(value, earliest, latest);
-  const selected = isBirth ? new Date(BIRTH_YEAR, picked.getMonth(), picked.getDate()) : picked;
-  const disabledDates = isBirth
-    ? []
-    : [{ before: earliest }, ...(latest ? [{ after: latest }] : [])];
-
-  const handleSelect = (date: Date) => {
-    onSelect(toDateString(date));
+  const handleSelect = (date: string) => {
+    onSelect(date);
     closeToTrigger();
   };
 
@@ -155,27 +124,15 @@ export default function DatePickerPopover({
             aria-label={title ?? (isBirth ? "생일 선택" : "마감일 선택")}
             style={{ top: position.top, right: position.right }}
             className="bg-semantic-background-floated fixed z-50 w-fit rounded-xl p-2 shadow-[0_4px_16px_var(--color-semantic-shadow-default)]">
-            <DayPicker
-              mode="single"
-              required
-              autoFocus
-              locale={ko}
-              selected={selected}
-              onSelect={handleSelect}
-              classNames={CLASS_NAMES}
-              components={{ Chevron }}
-              defaultMonth={selected}
-              disabled={disabledDates}
-              {...(isBirth
-                ? {
-                    startMonth: new Date(BIRTH_YEAR, 0),
-                    endMonth: new Date(BIRTH_YEAR, 11),
-                    // 연도가 없는 값이라 BIRTH_YEAR 기준 요일은 실제와 달라 숨긴다
-                    hideWeekdays: true,
-                    formatters: { formatCaption: (month: Date) => `${month.getMonth() + 1}월` },
-                  }
-                : { startMonth: earliest, endMonth: latest })}
-            />
+            <LazyLoadBoundary open onClose={closeToTrigger}>
+              <DatePickerCalendar
+                variant={variant}
+                value={value}
+                minDate={minDate}
+                maxDate={maxDate}
+                onSelect={handleSelect}
+              />
+            </LazyLoadBoundary>
           </div>,
           position.portalTarget,
         )}

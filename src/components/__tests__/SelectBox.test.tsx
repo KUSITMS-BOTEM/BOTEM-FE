@@ -135,7 +135,7 @@ describe("SelectBox", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: "마감일 선택해주세요" }));
 
-      expect(screen.getByRole("dialog", { name: "마감일 선택" })).toBeInTheDocument();
+      expect(await screen.findByRole("dialog", { name: "마감일 선택" })).toBeInTheDocument();
     });
 
     it("deadline은 확인을 누르면 연도를 포함한 날짜로 onDeadlineChange가 호출되고 onDateChange는 호출되지 않는다", async () => {
@@ -166,7 +166,7 @@ describe("SelectBox", () => {
       );
 
       await user.click(screen.getByRole("button", { name: "마감일 선택해주세요" }));
-      await user.click(screen.getByRole("button", { name: "12월" }));
+      await user.click(await screen.findByRole("button", { name: "12월" }));
 
       expect(handleDeadlineChange).not.toHaveBeenCalled();
     });
@@ -177,7 +177,7 @@ describe("SelectBox", () => {
 
       await user.click(screen.getByRole("button", { name: "마감일 선택해주세요" }));
 
-      expect(screen.getByRole("button", { name: "2026년" })).toHaveAttribute(
+      expect(await screen.findByRole("button", { name: "2026년" })).toHaveAttribute(
         "aria-pressed",
         "true",
       );
@@ -191,7 +191,7 @@ describe("SelectBox", () => {
 
       await user.click(screen.getByRole("button", { name: "마감일 선택해주세요" }));
 
-      expect(screen.getByRole("button", { name: "2027년" })).toHaveAttribute(
+      expect(await screen.findByRole("button", { name: "2027년" })).toHaveAttribute(
         "aria-pressed",
         "true",
       );
@@ -221,7 +221,7 @@ describe("SelectBox", () => {
       await user.click(screen.getByRole("button", { name: "마감일 선택해주세요" }));
       await pickWheelDate(user, { year: 2027, month: 1, day: 31 });
       await user.click(screen.getByRole("button", { name: "마감일 선택해주세요" }));
-      await user.click(screen.getByRole("button", { name: "2월" }));
+      await user.click(await screen.findByRole("button", { name: "2월" }));
       await user.click(screen.getByRole("button", { name: "확인" }));
 
       expect(handleDeadlineChange).toHaveBeenLastCalledWith("2027-02-28");
@@ -265,7 +265,10 @@ describe("SelectBox", () => {
 
       await user.click(screen.getByRole("button", { name: "생일 10월 13일" }));
 
-      expect(screen.getByRole("button", { name: "10월" })).toHaveAttribute("aria-pressed", "true");
+      expect(await screen.findByRole("button", { name: "10월" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
       expect(screen.getByRole("button", { name: "13일" })).toHaveAttribute("aria-pressed", "true");
     });
 
@@ -305,7 +308,7 @@ describe("SelectBox", () => {
 
       await user.click(screen.getByRole("button", { name: "마감일 선택해주세요" }));
 
-      expect(screen.getByRole("dialog", { name: "마감일 선택" })).toBeInTheDocument();
+      expect(await screen.findByRole("dialog", { name: "마감일 선택" })).toBeInTheDocument();
     });
 
     it("deadline은 날짜를 고르면 연도를 포함한 날짜로 onDeadlineChange가 호출되고 달력이 닫힌다", async () => {
@@ -322,7 +325,7 @@ describe("SelectBox", () => {
       );
 
       await user.click(screen.getByRole("button", { name: "마감일 선택해주세요" }));
-      await user.click(screen.getByRole("button", { name: /11월 20일/ }));
+      await user.click(await screen.findByRole("button", { name: /11월 20일/ }));
 
       expect(handleDeadlineChange).toHaveBeenCalledWith("2026-11-20");
       expect(handleDateChange).not.toHaveBeenCalled();
@@ -335,7 +338,7 @@ describe("SelectBox", () => {
 
       await user.click(screen.getByRole("button", { name: "마감일 선택해주세요" }));
 
-      expect(screen.getByRole("button", { name: /11월 12일/ })).toBeDisabled();
+      expect(await screen.findByRole("button", { name: /11월 12일/ })).toBeDisabled();
       expect(screen.getByRole("button", { name: /11월 13일/ })).toBeEnabled();
     });
 
@@ -345,7 +348,7 @@ describe("SelectBox", () => {
 
       await user.click(screen.getByRole("button", { name: "마감일 선택해주세요" }));
 
-      expect(screen.getByRole("button", { name: /11월 19일/ })).toBeDisabled();
+      expect(await screen.findByRole("button", { name: /11월 19일/ })).toBeDisabled();
       expect(screen.getByRole("button", { name: /11월 20일/ })).toBeEnabled();
     });
 
@@ -363,7 +366,7 @@ describe("SelectBox", () => {
       );
 
       await user.click(screen.getByRole("button", { name: "생일 선택해주세요" }));
-      await user.click(screen.getByRole("button", { name: /11월 20일/ }));
+      await user.click(await screen.findByRole("button", { name: /11월 20일/ }));
 
       expect(handleDateChange).toHaveBeenCalledWith(11, 20);
       expect(handleDeadlineChange).not.toHaveBeenCalled();
@@ -375,7 +378,7 @@ describe("SelectBox", () => {
 
       await user.click(screen.getByRole("button", { name: "생일 10월 13일" }));
 
-      expect(screen.getByText("10월")).toBeInTheDocument();
+      expect(await screen.findByText("10월")).toBeInTheDocument();
       expect(screen.getByRole("gridcell", { selected: true })).toHaveTextContent("13");
     });
 
@@ -386,7 +389,7 @@ describe("SelectBox", () => {
       rerender(<SelectBox variant="birth" label="생일" value="10월 13일" dateValue="10-13" />);
       await user.click(screen.getByRole("button", { name: "생일 10월 13일" }));
 
-      expect(screen.getByRole("gridcell", { selected: true })).toHaveTextContent("13");
+      expect(await screen.findByRole("gridcell", { selected: true })).toHaveTextContent("13");
     });
 
     it("deadline은 직접 고른 뒤 부모가 dateValue를 바꾸면 달력이 부모 값을 따른다", async () => {
@@ -394,13 +397,13 @@ describe("SelectBox", () => {
       const { rerender } = render(<SelectBox variant="deadline" label="마감일" dateValue="" />);
 
       await user.click(screen.getByRole("button", { name: "마감일 선택해주세요" }));
-      await user.click(screen.getByRole("button", { name: /11월 25일/ }));
+      await user.click(await screen.findByRole("button", { name: /11월 25일/ }));
       rerender(
         <SelectBox variant="deadline" label="마감일" value="2026.11.22" dateValue="2026-11-22" />,
       );
       await user.click(screen.getByRole("button", { name: "마감일 2026.11.22" }));
 
-      expect(screen.getByRole("gridcell", { selected: true })).toHaveTextContent("22");
+      expect(await screen.findByRole("gridcell", { selected: true })).toHaveTextContent("22");
     });
 
     it("birth는 연도 없이 월만 보여주고 2월 29일도 고를 수 있다", async () => {
@@ -409,7 +412,7 @@ describe("SelectBox", () => {
       render(<SelectBox variant="birth" label="생일" onDateChange={handleDateChange} />);
 
       await user.click(screen.getByRole("button", { name: "생일 선택해주세요" }));
-      expect(screen.getByText("11월")).toBeInTheDocument();
+      expect(await screen.findByText("11월")).toBeInTheDocument();
 
       for (let i = 0; i < 9; i++) {
         await user.click(screen.getByRole("button", { name: /이전/ }));
@@ -424,7 +427,7 @@ describe("SelectBox", () => {
       render(<SelectBox variant="birth" label="생일" />);
 
       await user.click(screen.getByRole("button", { name: "생일 선택해주세요" }));
-      await user.click(screen.getByRole("button", { name: /다음/ }));
+      await user.click(await screen.findByRole("button", { name: /다음/ }));
 
       expect(screen.getByText("12월")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: /다음/ })).toHaveAttribute("aria-disabled", "true");
@@ -455,7 +458,7 @@ describe("SelectBox", () => {
 
       await user.click(screen.getByRole("button", { name: "마감일 선택해주세요" }));
 
-      expect(screen.getByRole("button", { name: /11월 20일/ })).toBeEnabled();
+      expect(await screen.findByRole("button", { name: /11월 20일/ })).toBeEnabled();
       expect(screen.getByRole("button", { name: /11월 21일/ })).toBeDisabled();
     });
 

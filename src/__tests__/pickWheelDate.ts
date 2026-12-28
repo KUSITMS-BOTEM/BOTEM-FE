@@ -6,6 +6,8 @@ export async function pickWheelDate(
   user: UserEvent,
   { year, month, day }: { year?: number; month: number; day: number },
 ) {
+  // 시트 코드는 처음 열 때 받아 오므로 뜰 때까지 기다린다
+  await screen.findByRole("button", { name: "확인" });
   if (year) await user.click(screen.getByRole("button", { name: `${year}년` }));
   await user.click(screen.getByRole("button", { name: `${month}월` }));
   await user.click(screen.getByRole("button", { name: `${day}일` }));
