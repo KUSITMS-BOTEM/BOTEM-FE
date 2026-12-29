@@ -462,12 +462,13 @@ describe("FundingDetailView", () => {
     });
   });
 
-  it("로그인 쿠키가 있는 회원은 쿼리가 없어도(새로고침) 서버에 보탬이 있으면 하단에 '내 보탬 확인'만 보이고 시트는 열리지 않는다", () => {
+  it("로그인 쿠키가 있는 회원은 서버에 보탬이 있으면 하단에 '내 보탬 확인'만 보이고 시트는 열리지 않는다", () => {
     myContributions = { data: { contributions: [{}] }, isPending: false };
     render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
 
     expect(screen.getByRole("button", { name: "내 보탬 확인" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "보태러 가기" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "보태기" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "메시지 보태기" })).not.toBeInTheDocument();
     expect(screen.queryByRole("dialog", { name: "내 보탬 확인" })).not.toBeInTheDocument();
   });
 
