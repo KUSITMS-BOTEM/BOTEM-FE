@@ -1,0 +1,28 @@
+name: Dependabot PR Title
+
+# Dependabot은 제목 언어를 설정할 수 없어 PR이 열리면 바꾼다. edited는 Dependabot이 영어로 되돌릴 때 대비
+on:
+  pull_request:
+    types: [opened, edited]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  rename:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Translate title
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          NEW=$(echo "$TITLE" | sed -E \
+            -e 's/Bump the (.+) group( across .+)? with ([0-9]+) updates?/\1 그룹 업데이트 \3건/' \
+            -e 's/Bump (.+) from (.+) to ([^ ]+)( in the .+ group.*)?/\1 \2 → \3 업데이트/')
+
+          if [ "$NEW" != "$TITLE" ]; then
+            gh pr edit "$PR_URL" --title "$NEW"
+          fi
