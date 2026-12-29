@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 import { DEFAULT_ERROR_MESSAGE, ERROR_MESSAGES } from "@/constants/errorMessages";
 import { useAccessGuestContributionMutation } from "@/hooks/mutations/contribution/useAccessGuestContributionMutation";
@@ -6,19 +6,17 @@ import { useMyContributionsQuery } from "@/hooks/queries/contribution/useMyContr
 import { useGuestBotemStore } from "@/store/guestBotemStore";
 import { ApiError } from "@/types/api";
 import type { FundingDetailParticipant } from "@/types/funding/fundingDetail";
-import type { ShareMemberIntent } from "@/utils/funding/shareMemberIntent";
 import { toMyBotemSheetFriends } from "@/utils/funding/toMyBotemSheetFriends";
 
 type Params = {
   shareKey: string;
   isGuest: boolean;
   isMember: boolean;
-  memberIntent?: ShareMemberIntent;
   participants: FundingDetailParticipant[];
 };
 
 // 공유 화면에서 내가 이 펀딩에 보탠 내역(회원은 내 보탬 조회, 비회원은 본인 확인 응답)과 그에 따른 하단 버튼·시트 상태
-export function useMyBotem({ shareKey, isGuest, isMember, memberIntent, participants }: Params) {
+export function useMyBotem({ shareKey, isGuest, isMember, participants }: Params) {
   const accessGuest = useAccessGuestContributionMutation(shareKey);
   const { mutate: accessGuestMutate, reset: resetAccessGuest } = accessGuest;
   const guestFindError = accessGuest.error
@@ -30,7 +28,6 @@ export function useMyBotem({ shareKey, isGuest, isMember, memberIntent, particip
   // 회원은 서버가 이 펀딩에 보탠 내역이 있는지 알려준다. 비로그인 화면에서는 401이 나가지 않도록 조회하지 않는다 (서프라이즈 개설자도 회원이라 조회한다)
   const myContributions = useMyContributionsQuery(shareKey, isMember);
   const memberHasBotem = myContributions.data && myContributions.data.contributions.length > 0;
-  const memberHasNoBotem = myContributions.data && myContributions.data.contributions.length === 0;
   // 회원 조회가 끝나기 전에는 하단 버튼을 정할 수 없어 비워 둔다. 조회에 실패하면 두 버튼을 보여주고 중복은 서버가 막는다
   const isCheckingMember = isGuest && isMember && myContributions.isPending;
   const hasConfirmedMyBotem = hasGuestIdentity || !!memberHasBotem;
@@ -75,22 +72,14 @@ export function useMyBotem({ shareKey, isGuest, isMember, memberIntent, particip
     hasUnconfirmed: myUnconfirmedCount > 0,
     isRejected: myStatuses.includes("REJECTED"),
   });
-  // 보탠 내역이 없는 회원이 '내 보탬 확인'으로 돌아오면 안내만 하고 시트는 열지 않는다
-  const [isNoBotemNoticeClosed, setIsNoBotemNoticeClosed] = useState(false);
-  const showNoBotemNotice =
-    memberIntent === "myBotem" && !!memberHasNoBotem && !isNoBotemNoticeClosed;
-
   return {
     accessGuest,
     guestFindError,
     myContributions,
-    memberHasNoBotem,
     isCheckingMember,
     isCheckingMyBotem,
     hasConfirmedMyBotem,
     myUnconfirmedCount,
     myBotemFriends,
-    showNoBotemNotice,
-    closeNoBotemNotice: () => setIsNoBotemNoticeClosed(true),
   };
 }

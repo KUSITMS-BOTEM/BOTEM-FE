@@ -64,11 +64,11 @@ const render = (ui: ReactElement) => {
 };
 
 describe("FundingShareContainer", () => {
-  it("비회원 공유 화면으로 렌더되어 하단에 '내 보탬 확인'·'보태러가기'가 보인다", () => {
+  it("비로그인 공유 화면은 하단에 카카오 로그인 버튼만 보인다", () => {
     render(<FundingShareContainer shareKey="1" />);
 
-    expect(screen.getByRole("button", { name: "내 보탬 확인" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "보태러 가기" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "카카오로 3초 만에 보태기" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "내 보탬 확인" })).not.toBeInTheDocument();
   });
 
   it("로그인 회원이 이 펀딩에 보탰으면 '내 보탬 확인'만 보인다", () => {
@@ -76,7 +76,7 @@ describe("FundingShareContainer", () => {
     render(<FundingShareContainer shareKey="1" isLoggedIn />);
 
     expect(screen.getByRole("button", { name: "내 보탬 확인" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "보태러 가기" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "보태기" })).not.toBeInTheDocument();
   });
 
   it("로그인 회원이 이 펀딩에 보태지 않았으면 '메시지 보태기'/'보태기'만 보인다", () => {
