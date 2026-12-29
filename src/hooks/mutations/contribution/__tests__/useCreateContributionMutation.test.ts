@@ -45,7 +45,7 @@ describe("useCreateContributionMutation", () => {
     const invalidate = vi.spyOn(queryClient, "invalidateQueries");
     const { result } = renderHook(() => useCreateContributionMutation("share-key-5"), { wrapper });
 
-    result.current.mutate({ letter, requestKey: "k", guestPassword: "1234", amount: 30000 });
+    result.current.mutate({ letter, requestKey: "k", amount: 30000 });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(fundingService.createRollingPaperAttachmentUploadUrl).not.toHaveBeenCalled();
@@ -55,8 +55,6 @@ describe("useCreateContributionMutation", () => {
         requestKey: "k",
         amount: 30000,
         paperTemplateCode: "ORANGE_VIVID_SOLID",
-        participantName: "민지",
-        guestPassword: "1234",
       }),
     );
     expect(invalidate).toHaveBeenCalledWith({ queryKey: myContributionsQueryKey("share-key-5") });

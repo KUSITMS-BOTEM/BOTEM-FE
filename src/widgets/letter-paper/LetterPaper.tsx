@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import type { StaticImageData } from "next/image";
 
@@ -45,10 +45,6 @@ export type LetterPaperProps = {
   slotsInert?: boolean;
   // 있으면 text 대신 본문 영역에 이 내용을 넣는다(편지 작성 화면의 입력 영역). 줄 수·글씨 크기·슬롯 회피는 그대로 적용된다
   textSlot?: ReactNode;
-  // 있으면 'Profile + From. 이름' 영역이 버튼이 된다(편지 작성 화면에서 이름 입력란을 다시 연다)
-  onSenderClick?: () => void;
-  // 있으면 'Profile + From. 이름' 대신 이 내용을 우하단에 넣는다(편지 작성 화면의 이름 입력란)
-  senderSlot?: ReactNode;
   // 글자 수와 무관하게 작은 글씨로 고정한다(편지 작성 화면에서 글이 큰 글씨 영역을 넘칠 때)
   forceSmallText?: boolean;
   className?: string;
@@ -92,13 +88,10 @@ export default function LetterPaper({
   onPhotoChange,
   slotsInert = false,
   textSlot,
-  onSenderClick,
-  senderSlot,
   forceSmallText = false,
   className,
 }: LetterPaperProps) {
   const size = forceSmallText ? "small" : getLetterTextSize(text);
-  const SenderTag = onSenderClick ? "button" : "div";
   // 슬롯에는 input·div가 들어가므로 p 안에 넣지 않는다
   const BodyTag = textSlot ? "div" : "p";
   const dotColorClass = LETTER_PAPER_DOT_COLOR_CLASS[style]?.[color];
@@ -134,25 +127,14 @@ export default function LetterPaper({
         {hasVoiceMessage && (
           <VoiceMessage color={color} audio={voiceAudio} audioUrl={voiceAudioUrl} />
         )}
-        {senderSlot ?? (
-          <SenderTag
-            {...(onSenderClick
-              ? {
-                  type: "button",
-                  onClick: onSenderClick,
-                  // 누르는 순간 입력란이 포커스를 잃어 먼저 사라지지 않게 한다
-                  onMouseDown: (event: MouseEvent) => event.preventDefault(),
-                }
-              : {})}
-            className={cn(
-              "ml-auto flex items-center gap-1.5 [font:var(--semantic-subtext-medium-strong)]",
-              onSenderClick && "cursor-pointer",
-              LETTER_PAPER_FROM_TEXT_CLASS[style][color],
-            )}>
-            <Profile color={color} showIconButton={false} className="size-5" />
-            <span>From. {senderName}</span>
-          </SenderTag>
-        )}
+        <div
+          className={cn(
+            "ml-auto flex items-center gap-1.5 [font:var(--semantic-subtext-medium-strong)]",
+            LETTER_PAPER_FROM_TEXT_CLASS[style][color],
+          )}>
+          <Profile color={color} showIconButton={false} className="size-5" />
+          <span>From. {senderName}</span>
+        </div>
       </div>
       <div inert={slotsInert} className="pointer-events-none absolute -inset-px">
         <AssetSlot

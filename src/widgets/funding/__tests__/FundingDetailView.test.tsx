@@ -931,17 +931,16 @@ describe("FundingDetailView", () => {
 
     expect(await screen.findByText(/3333-01-1234567/)).toBeInTheDocument();
     expect(submitted).toHaveBeenCalledWith(expect.objectContaining({ amount: 50000 }));
-    expect(submitted.mock.calls[0][0]).not.toHaveProperty("guestPassword");
   });
 
-  it("송금했어요 완료 시 transfer-sent에 비밀번호 없이 보낸다", async () => {
+  it("송금했어요 완료 시 transfer-sent를 호출한다", async () => {
     const user = userEvent.setup();
     const sent = vi.fn();
     server.use(
       http.post(
         "*/api/fundings/share/:shareKey/contributions/:contributionId/transfer-sent",
-        async ({ params, request }) => {
-          sent(params.contributionId, await request.json());
+        ({ params }) => {
+          sent(params.contributionId);
           return HttpResponse.json({
             success: true,
             data: { contributionId: 2, status: "PENDING_CONFIRMATION" },
@@ -955,7 +954,7 @@ describe("FundingDetailView", () => {
     await user.click(screen.getByRole("checkbox", { name: "송금했어요" }));
     await completeTransfer(user);
 
-    await waitFor(() => expect(sent).toHaveBeenCalledWith("2", { guestPassword: null }));
+    await waitFor(() => expect(sent).toHaveBeenCalledWith("2"));
   });
 
   it("송금 확인이 실패하면 완료 페이지로 이동하지 않고 다시 누를 수 있다", async () => {
@@ -1058,7 +1057,6 @@ describe("FundingDetailView", () => {
       expect(useFundingContributionStore.getState()).toMatchObject({
         amount: 0,
         letter: null,
-        password: "",
       });
     });
   });

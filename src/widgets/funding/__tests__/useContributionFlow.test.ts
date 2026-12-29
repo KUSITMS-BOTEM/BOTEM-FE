@@ -161,9 +161,7 @@ describe("useContributionFlow", () => {
     await waitFor(() => expect(result.current.submitted).not.toBeNull());
     await act(() => result.current.completeTransfer());
 
-    expect(contributionService.markTransferSent).toHaveBeenCalledWith("share-key-5", 98, {
-      guestPassword: null,
-    });
+    expect(contributionService.markTransferSent).toHaveBeenCalledWith("share-key-5", 98);
     expect(replace).toHaveBeenCalledWith("/share/share-key-5/complete");
   });
 
