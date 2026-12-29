@@ -5,7 +5,7 @@ import FundingProgressCardSkeleton from "@/widgets/funding/skeleton/FundingProgr
 type FundingDetailViewSkeletonProps = {
   // guest: 공유 링크 화면 / owner: 개설자 화면
   variant?: "guest" | "owner";
-  // 공유 화면은 로그인한 방문자에게만 뒤로가기가 있다. 개설자 화면에는 항상 있다
+  // 공유 화면에서 로그인한 방문자는 뒤로가기와 하단 버튼 2개, 아니면 하단 버튼 1개다. 개설자 화면에는 뒤로가기가 항상 있다
   showBack?: boolean;
 };
 
@@ -38,7 +38,7 @@ export default function FundingDetailViewSkeleton({
       {!isOwner && (
         <BottomCTA>
           <ShimmerBar className="h-14 rounded-full" />
-          <ShimmerBar className="h-14 rounded-full" />
+          {showBack && <ShimmerBar className="h-14 rounded-full" />}
         </BottomCTA>
       )}
     </main>

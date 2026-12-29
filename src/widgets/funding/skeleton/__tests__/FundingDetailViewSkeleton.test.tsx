@@ -16,11 +16,11 @@ const getHeaderPlaceholders = () =>
   within(screen.getByRole("main").firstElementChild as HTMLElement).getAllByTestId("shimmer");
 
 describe("FundingDetailViewSkeleton", () => {
-  it("기본(guest)은 불러오는 중으로 노출되고 하단 버튼 자리 2개를 보여준다", () => {
+  it("기본(guest)은 불러오는 중으로 노출되고 하단 버튼 자리 1개를 보여준다", () => {
     render(<FundingDetailViewSkeleton />);
 
     expect(screen.getByLabelText("펀딩 불러오는 중")).toHaveAttribute("aria-busy", "true");
-    expect(within(screen.getByTestId("bottom-cta")).getAllByTestId("shimmer")).toHaveLength(2);
+    expect(within(screen.getByTestId("bottom-cta")).getAllByTestId("shimmer")).toHaveLength(1);
   });
 
   it("owner는 하단 버튼 자리가 없다", () => {
@@ -29,12 +29,13 @@ describe("FundingDetailViewSkeleton", () => {
     expect(screen.queryByTestId("bottom-cta")).not.toBeInTheDocument();
   });
 
-  it("showBack이면 헤더에 뒤로가기 자리가 하나 늘어난다", () => {
+  it("showBack이면 뒤로가기 자리와 하단 버튼 자리가 하나씩 늘어난다", () => {
     const { rerender } = render(<FundingDetailViewSkeleton />);
     const baseCount = getHeaderPlaceholders().length;
 
     rerender(<FundingDetailViewSkeleton showBack />);
 
     expect(getHeaderPlaceholders()).toHaveLength(baseCount + 1);
+    expect(within(screen.getByTestId("bottom-cta")).getAllByTestId("shimmer")).toHaveLength(2);
   });
 });
