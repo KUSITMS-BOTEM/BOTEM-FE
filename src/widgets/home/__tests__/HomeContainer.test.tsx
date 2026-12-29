@@ -1,10 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ERROR_MESSAGES } from "@/constants/errorMessages";
 import { useHomeFundingsQuery } from "@/hooks/queries/home/useHomeFundingsQuery";
 import { useErrorDialogStore } from "@/store/errorDialogStore";
-import { useFundingCloseToastStore } from "@/store/fundingCloseToastStore";
+import { useFundingCloseToastStore } from "@/store/pendingToastStore";
 import { markWishPromptPending } from "@/utils/wish/wishPromptStorage";
 import HomeContainer from "@/widgets/home/HomeContainer";
 
@@ -53,7 +53,7 @@ describe("HomeContainer", () => {
     replace.mockClear();
     closedFundingsQuery.mockClear();
     useErrorDialogStore.getState().closeErrorDialog();
-    useFundingCloseToastStore.setState({ pending: false });
+    useFundingCloseToastStore.setState({ pending: null });
     searchParams = new URLSearchParams();
     window.history.replaceState(null, "", "/home");
     vi.mocked(useHomeFundingsQuery).mockReturnValue({
@@ -67,7 +67,7 @@ describe("HomeContainer", () => {
     render(<HomeContainer />);
 
     expect(screen.getByText("펀딩을 마감했어요.")).toBeInTheDocument();
-    expect(useFundingCloseToastStore.getState().pending).toBe(false);
+    expect(useFundingCloseToastStore.getState().pending).toBeNull();
   });
 
   it("마감 없이 들어오면 마감 토스트를 보여주지 않는다", () => {
@@ -167,7 +167,9 @@ describe("HomeContainer", () => {
 
     expect(useErrorDialogStore.getState().message).toBe(ERROR_MESSAGES.FUNDING_019.message);
     expect(screen.queryByText("펀딩 열기 시트")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "펀딩 추가" })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "펀딩 추가" })).not.toBeInTheDocument(),
+    );
     expect(screen.getByRole("button", { name: "추가 메뉴 열기" })).toHaveAttribute(
       "aria-expanded",
       "false",
@@ -221,7 +223,9 @@ describe("HomeContainer", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "추가 메뉴 열기" }));
 
-    expect(screen.queryByRole("button", { name: "펀딩 추가" })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "펀딩 추가" })).not.toBeInTheDocument(),
+    );
     expect(screen.getByRole("button", { name: "위시 추가" })).toBeInTheDocument();
   });
 
@@ -254,7 +258,7 @@ describe("HomeContainer", () => {
   });
 
   it("마감하고 돌아온 게 아니면 마감 토스트를 보여주지 않는다", () => {
-    useFundingCloseToastStore.setState({ pending: false });
+    useFundingCloseToastStore.setState({ pending: null });
     render(<HomeContainer />);
 
     expect(screen.queryByText("펀딩을 마감했어요.")).not.toBeInTheDocument();

@@ -123,7 +123,7 @@ describe("ProfileCheckContainer", () => {
     renderContainer();
     await user.click(await screen.findByRole("button", { name: "생일 10월 13일" }));
 
-    expect(screen.getByText("10월")).toBeInTheDocument();
+    expect(await screen.findByText("10월")).toBeInTheDocument();
     expect(screen.getByRole("gridcell", { selected: true })).toHaveTextContent("13");
   });
 

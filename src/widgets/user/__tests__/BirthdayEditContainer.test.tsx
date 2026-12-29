@@ -51,7 +51,7 @@ describe("BirthdayEditContainer", () => {
     await user.click(screen.getByRole("button", { name: "생일 선택해주세요" }));
     await pickWheelDate(user, { month: 3, day: 7 });
 
-    expect(screen.getByText("3월 7일")).toBeInTheDocument();
+    expect(await screen.findByText("3월 7일")).toBeInTheDocument();
     expect(submit).toBeEnabled();
   });
 });

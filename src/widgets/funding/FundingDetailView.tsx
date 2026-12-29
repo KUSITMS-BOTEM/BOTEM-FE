@@ -15,7 +15,7 @@ import ProfileBox from "@/components/ProfileBox";
 import ToastMessage from "@/components/ToastMessage";
 import Tooltip from "@/components/Tooltip";
 import { usePendingToast } from "@/hooks/usePendingToast";
-import { useFundingExtendToastStore } from "@/store/fundingExtendToastStore";
+import { useFundingExtendToastStore } from "@/store/pendingToastStore";
 import { useShareLink } from "@/hooks/useShareLink";
 import { usePageExit } from "@/hooks/usePageExit";
 import { useKakaoLogin } from "@/hooks/mutations/auth/useKakaoLogin";
@@ -335,7 +335,7 @@ export default function FundingDetailView({
               show={showExtendedToast}
               state
               text="기간이 연장됐어요"
-              className="pointer-events-none absolute inset-x-0 top-full z-20 w-full max-w-none"
+              className="absolute inset-x-0 top-full z-20 w-full max-w-none"
             />
           </div>
           {!isGuest &&
@@ -344,7 +344,7 @@ export default function FundingDetailView({
               <button
                 type="button"
                 onClick={() => setIsPopupOpen(true)}
-                className="flex cursor-pointer items-center gap-2 self-end">
+                className="flex cursor-pointer items-center gap-2 self-end transition-transform active:scale-95">
                 {/* 입금 확인 주체(개설자)는 확인 대기 안내, 그 외 참여자는 마감 상태별 참여 안내 */}
                 {confirmsDeposits
                   ? showParticipantTooltip && (
@@ -524,8 +524,7 @@ export default function FundingDetailView({
               friends={funding.friends}
               ownerName={funding.hostName}
               isClosed={isClosed}
-              isHost={isSurprise}
-              isOwner={isOwner}
+              viewer={isOwner ? "owner" : isSurprise ? "host" : "member"}
               messageCount={funding.messageCount}
               onClose={closePopup}
               // 팝업은 닫지 않는다 — 나중에 showModal된 다이얼로그가 top layer에서 위에 쌓인다

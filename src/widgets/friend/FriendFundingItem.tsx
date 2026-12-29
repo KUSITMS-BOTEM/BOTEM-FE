@@ -10,7 +10,7 @@ import { cn } from "@/utils/cn";
 import { formatParticipantCaption } from "@/utils/friend/formatParticipantCaption";
 import { formatDeadlineShort } from "@/utils/funding/formatDeadline";
 import { getDDayLabel } from "@/utils/funding/getDDayLabel";
-import { isValidUrl } from "@/utils/isValidUrl";
+import { toSafeImageUrl } from "@/utils/isValidUrl";
 import FriendSurpriseInfoButton from "@/widgets/friend/FriendSurpriseInfoButton";
 import ProgressBar from "@/components/ProgressBar";
 import IconSurprise from "@/assets/icons/multicolor/icon-surprise.svg?react";
@@ -31,14 +31,13 @@ export default function FriendFundingItem({ funding }: FriendFundingItemProps) {
     funding.firstParticipantName,
     funding.participantCount,
   );
-  const imageUrl =
-    funding.productImageUrl && isValidUrl(funding.productImageUrl)
-      ? funding.productImageUrl
-      : undefined;
+  const imageUrl = toSafeImageUrl(funding.productImageUrl);
 
   return (
     <div className="relative w-full">
-      <Link href={`/share/${funding.shareKey}`} className="flex w-full flex-col">
+      <Link
+        href={`/share/${funding.shareKey}`}
+        className="flex w-full flex-col transition-transform active:scale-95">
         <div className="flex w-full items-center gap-3 py-3">
           <div className="border-semantic-border-weak bg-semantic-fill-neutral-weak rounded-large relative size-14 shrink-0 overflow-hidden border">
             {imageUrl && (

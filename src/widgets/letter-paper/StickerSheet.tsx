@@ -55,7 +55,7 @@ export default function StickerSheet({
                 aria-pressed={sticker.id === selectedId}
                 onClick={() => onSelect(sticker)}
                 className={cn(
-                  "flex size-full cursor-pointer items-center justify-center rounded-lg",
+                  "flex size-full cursor-pointer items-center justify-center rounded-lg transition-transform active:scale-95",
                   sticker.id === selectedId && "ring-semantic-icon-default ring-[1.5px]",
                 )}>
                 <sticker.Icon aria-hidden className="size-full" />

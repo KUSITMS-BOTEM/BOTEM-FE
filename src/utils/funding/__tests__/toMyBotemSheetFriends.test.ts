@@ -22,7 +22,7 @@ describe("toMyBotemSheetFriends", () => {
     expect(friends.map(friend => friend.name)).toEqual(["서준이", "하린이", "도윤이"]);
     expect(friends[0]).toMatchObject({
       isMine: true,
-      isConfirmed: true,
+      status: "confirmed",
       contributedAt: "2026-11-15",
     });
   });
@@ -30,7 +30,7 @@ describe("toMyBotemSheetFriends", () => {
   it("미확인 보탬이 있으면 내 보탬을 확인 전으로 표시한다", () => {
     const [mine] = toMyBotemSheetFriends({ participants, myName: "하린이", hasUnconfirmed: true });
 
-    expect(mine.isConfirmed).toBe(false);
+    expect(mine.status).toBe("unconfirmed");
   });
 
   it("못 받았다고 한 보탬이면 내 보탬에 거절 표시를 한다", () => {
@@ -41,7 +41,7 @@ describe("toMyBotemSheetFriends", () => {
       isRejected: true,
     });
 
-    expect(mine).toMatchObject({ isConfirmed: false, isRejected: true });
+    expect(mine).toMatchObject({ status: "rejected" });
   });
 
   it("프로필 사진이 없으면 비워 기본 프로필이 나오게 한다", () => {

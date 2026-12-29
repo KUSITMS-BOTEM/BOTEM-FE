@@ -20,7 +20,7 @@ export default function MyMenuProfileRow({
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full cursor-pointer items-center gap-4 text-left">
+      className="flex w-full cursor-pointer items-center gap-4 text-left transition-transform active:scale-95">
       <Profile imageUrl={profileImageUrl} showIconButton={false} className="size-9 shrink-0" />
       <span className="flex min-w-0 flex-1 items-center gap-3 py-3">
         <ListText title={nickname} description={birthdayText} className="flex-1" />

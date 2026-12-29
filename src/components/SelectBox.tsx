@@ -5,15 +5,22 @@ import {
   useId,
   useState,
 } from "react";
+import dynamic from "next/dynamic";
 import { cn } from "@/utils/cn";
 import { BIRTH_YEAR } from "@/utils/date/dateString";
-import { useIsCoarsePointer } from "@/hooks/useIsCoarsePointer";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import Asset from "@/components/Asset";
 import DatePickerPopover from "@/components/DatePickerPopover";
-import DateWheelSheet from "@/components/DateWheelSheet";
+import { withLazyLoadBoundary } from "@/components/LazyLoadBoundary";
+import MountOnOpen from "@/components/MountOnOpen";
 import FieldMessage from "@/components/FieldMessage";
+import { retryImport } from "@/utils/retryImport";
 import IconDown from "@/assets/icons/icon-down.svg?react";
 import IconCalendar from "@/assets/icons/icon-calendar.svg?react";
+
+const DateWheelSheet = withLazyLoadBoundary(
+  dynamic(() => retryImport(() => import("@/components/DateWheelSheet")), { ssr: false }),
+);
 
 // birth의 "MM-DD"를 달력이 쓰는 "YYYY-MM-DD"로 맞춘다
 const toPickerDate = (variant: SelectBoxVariant, date: string) =>
@@ -87,7 +94,8 @@ export default function SelectBox({
   }
   const currentDate = pickedDate ?? toPickerDate(variant, dateValue);
 
-  const isCoarsePointer = useIsCoarsePointer();
+  // 화면 너비가 아니라 주 입력 장치로 판별한다. 서버에서는 마우스로 본다
+  const isCoarsePointer = useMediaQuery("(pointer: coarse)", false);
   const [wheelOpen, setWheelOpen] = useState(false);
 
   const applyDate = (date: string) => {
@@ -175,22 +183,24 @@ export default function SelectBox({
           disabled={disabled}
           aria-labelledby={`${labelId} ${valueId}`}
           aria-describedby={helperText !== undefined ? helperTextId : undefined}
-          className="bg-semantic-fill-neutral-weak flex w-full cursor-pointer flex-col items-start justify-center overflow-clip rounded-3xl border-2 border-transparent px-5 py-3 text-left disabled:cursor-not-allowed"
+          className="bg-semantic-fill-neutral-weak flex w-full cursor-pointer flex-col items-start justify-center overflow-clip rounded-3xl border-2 border-transparent px-5 py-3 text-left transition-transform active:scale-95 disabled:cursor-not-allowed"
           {...props}>
           {triggerContent}
         </button>
       )}
       {hasDatePicker && isCoarsePointer && (
-        <DateWheelSheet
-          variant={variant}
-          title={pickerTitle}
-          open={wheelOpen}
-          value={currentDate}
-          minDate={minDate}
-          maxDate={maxDate}
-          onSelect={applyDate}
-          onClose={() => setWheelOpen(false)}
-        />
+        <MountOnOpen open={wheelOpen}>
+          <DateWheelSheet
+            variant={variant}
+            title={pickerTitle}
+            open={wheelOpen}
+            value={currentDate}
+            minDate={minDate}
+            maxDate={maxDate}
+            onSelect={applyDate}
+            onClose={() => setWheelOpen(false)}
+          />
+        </MountOnOpen>
       )}
       {helperText !== undefined && <FieldMessage id={helperTextId}>{helperText}</FieldMessage>}
     </div>

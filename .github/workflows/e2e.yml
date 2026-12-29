@@ -15,14 +15,18 @@ permissions:
 jobs:
   e2e:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
     timeout-minutes: 20
+    outputs:
+      shard-total: ${{ strategy.job-total }}
+    # 러너를 나눠 병렬 실행한다. 목 서버의 상태가 테스트 간에 섞이지 않게 workers는 1로 두고, 샤드마다 dev 서버를 따로 띄운다
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     # 브라우저·시스템 라이브러리·글꼴이 든 Playwright 공식 이미지에서 실행해 매번 설치하지 않음
     # 태그는 package.json의 @playwright/test 버전과 일치해야 함(다르면 브라우저 실행 파일을 못 찾아 실패)
     container:
-      image: mcr.microsoft.com/playwright:v1.64.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
 
     steps:
       - uses: actions/checkout@v4
@@ -39,26 +43,80 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - run: pnpm e2e:typecheck
-      - name: E2E 실행
-        id: e2e
-        run: pnpm e2e
+        if: matrix.shard == 1
 
-      - name: Playwright 리포트 업로드
-        # 통과한 실행도 테스트별 상세 내용을 볼 수 있게 항상 올리고, 용량을 아끼려 보관은 7일로 둔다.
+      - name: E2E 실행
+        run: pnpm e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=blob
+
+      - name: 샤드 리포트 업로드
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
-          path: playwright-report
-          retention-days: 7
+          name: blob-report-${{ matrix.shard }}
+          path: blob-report
+          retention-days: 1
+          overwrite: true
           if-no-files-found: ignore
 
       - name: 테스트 결과 업로드
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results
+          name: test-results-${{ matrix.shard }}
           path: test-results
+          overwrite: true
+          if-no-files-found: ignore
+
+  # 샤드 결과를 합쳐 리포트 업로드·알림·PR 코멘트를 한 번만 한다
+  report:
+    needs: e2e
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: blob-report-*
+          path: all-blob-reports
+          merge-multiple: true
+
+      # 모든 샤드가 테스트 전에 실패하면 합칠 리포트가 없다
+      - name: 리포트 병합
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: e2e-results.json
+          SHARD_TOTAL: ${{ needs.e2e.outputs.shard-total }}
+        run: |
+          # 리포트를 남기지 못한 샤드는 테스트가 돌지 않은 것이라 알림에 따로 알린다
+          RAN=$(find all-blob-reports -name '*.zip' 2>/dev/null | wc -l)
+          echo "MISSING_SHARDS=$((SHARD_TOTAL - RAN))" >> "$GITHUB_ENV"
+          if [ -d all-blob-reports ]; then
+            pnpm exec playwright merge-reports --reporter=html,json all-blob-reports
+          fi
+
+      - name: Playwright 리포트 업로드
+        # 통과한 실행도 테스트별 상세 내용을 볼 수 있게 항상 올리고, 용량을 아끼려 보관은 7일로 둔다.
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+          overwrite: true
           if-no-files-found: ignore
 
       - name: 결과 요약 + 디스코드 알림
@@ -67,7 +125,7 @@ jobs:
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.BOTEM_DISCORD_PR_ISSUE_WEBHOOK_URL }}
           BOT_NAME: BOTEM 알림봇 💰
-          E2E_OUTCOME: ${{ steps.e2e.outcome }}
+          E2E_OUTCOME: ${{ needs.e2e.result }}
           EVENT_NAME: ${{ github.event_name }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_URL: ${{ github.event.pull_request.html_url }}

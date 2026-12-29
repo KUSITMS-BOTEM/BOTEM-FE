@@ -21,7 +21,7 @@ import { useUploadProfileImageMutation } from "@/hooks/mutations/user/useUploadP
 import { useWithdrawMutation } from "@/hooks/mutations/user/useWithdrawMutation";
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
 import { useErrorDialogStore } from "@/store/errorDialogStore";
-import { handleWithdrawClick } from "@/utils/auth/handleWithdrawClick";
+import { handleSessionEndClick } from "@/utils/auth/handleSessionEndClick";
 import { cn } from "@/utils/cn";
 import { formatBirthdayDisplay } from "@/utils/user/formatBirthdayDisplay";
 import { getDisplayName } from "@/utils/user/getDisplayName";
@@ -29,7 +29,7 @@ import MenuTrailing from "@/widgets/user/MenuTrailing";
 import MyProfileSkeleton from "@/widgets/user/skeleton/MyProfileSkeleton";
 import IconLeft from "@/assets/icons/icon-left.svg?react";
 
-// 첫 화면에서 닫혀 있는 시트는 초기 번들에서 뺀다. 생일 시트는 날짜 선택 라이브러리(react-day-picker·date-fns)까지 끌어온다
+// 첫 화면에서 닫혀 있는 시트는 초기 번들에서 뺀다.
 const NameEditContainer = dynamic(() => import("@/widgets/user/NameEditContainer"), {
   ssr: false,
 });
@@ -182,7 +182,7 @@ export default function MyProfileContainer() {
                 disabled={isWithdrawing}
                 onClick={() => {
                   setIsWithdrawing(true);
-                  handleWithdrawClick(withdraw, () => setIsWithdrawing(false));
+                  handleSessionEndClick(withdraw, () => setIsWithdrawing(false));
                 }}
                 className="text-semantic-text-secondary"
               />

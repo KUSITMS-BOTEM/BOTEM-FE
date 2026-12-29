@@ -63,7 +63,7 @@ describe("FundingExtendSheet", () => {
 
     await openCalendar(user);
 
-    expect(screen.getByRole("button", { name: /10월 13일/ })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: /10월 13일/ })).toBeDisabled();
     expect(screen.getByRole("button", { name: /10월 14일/ })).toBeEnabled();
     expect(screen.getByRole("button", { name: /10월 27일/ })).toBeEnabled();
     expect(screen.getByRole("button", { name: /10월 28일/ })).toBeDisabled();
@@ -73,7 +73,7 @@ describe("FundingExtendSheet", () => {
     const { onExtend, user } = renderSheet();
 
     await openCalendar(user);
-    await user.click(screen.getByRole("button", { name: /10월 20일/ }));
+    await user.click(await screen.findByRole("button", { name: /10월 20일/ }));
     expect(screen.getByText("10월 20일")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "연장하기" }));
@@ -86,7 +86,7 @@ describe("FundingExtendSheet", () => {
 
     await openCalendar(user);
 
-    expect(screen.getByRole("button", { name: /10월 12일/ })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: /10월 12일/ })).toBeDisabled();
     expect(screen.getByRole("button", { name: /10월 13일/ })).toBeEnabled();
     expect(screen.getByRole("button", { name: /10월 27일/ })).toBeEnabled();
     expect(screen.getByRole("button", { name: /10월 28일/ })).toBeDisabled();
@@ -96,7 +96,7 @@ describe("FundingExtendSheet", () => {
     const { onExtend, user } = renderSheet({ pending: true });
 
     await openCalendar(user);
-    await user.click(screen.getByRole("button", { name: /10월 20일/ }));
+    await user.click(await screen.findByRole("button", { name: /10월 20일/ }));
 
     expect(screen.getByRole("button", { name: /연장하기/ })).toBeDisabled();
     expect(onExtend).not.toHaveBeenCalled();

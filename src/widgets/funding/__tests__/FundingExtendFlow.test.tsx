@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 
 import { useExtendFundingMutation } from "@/hooks/mutations/funding/useExtendFundingMutation";
 import { useFundingManagementQuery } from "@/hooks/queries/funding/useFundingManagementQuery";
-import { useFundingExtendToastStore } from "@/store/fundingExtendToastStore";
+import { useFundingExtendToastStore } from "@/store/pendingToastStore";
 import { useGiftChangeStore } from "@/store/giftChangeStore";
 import type { OwnerFundingDetailResponse } from "@/types/funding/ownerFundingDetail";
 import FundingExtendFlow from "@/widgets/funding/FundingExtendFlow";
@@ -32,7 +32,7 @@ const mockManagement = (deadline?: string) => {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  useFundingExtendToastStore.setState({ pending: false });
+  useFundingExtendToastStore.setState({ pending: null });
 });
 
 describe("FundingExtendFlow", () => {
@@ -64,7 +64,7 @@ describe("FundingExtendFlow", () => {
     render(<FundingExtendFlow fundingId={7} open collectedAmount={0} onClose={vi.fn()} />);
 
     await user.click(screen.getByRole("button", { name: "새 마감일 날짜를 선택해주세요" }));
-    await user.click(screen.getByRole("button", { name: /11월 20일/ }));
+    await user.click(await screen.findByRole("button", { name: /11월 20일/ }));
     await user.click(screen.getByRole("button", { name: "연장하기" }));
     vi.useRealTimers();
 

@@ -43,6 +43,20 @@ html:has(dialog:modal) {
   }
 }
 
+/* motion-fallback: dialog-exit */
+@keyframes dialog-exit {
+  to {
+    opacity: 0;
+    scale: var(--scale-dialog);
+  }
+}
+
+@keyframes dim-exit {
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes dot-pulse {
   0%,
   100% {

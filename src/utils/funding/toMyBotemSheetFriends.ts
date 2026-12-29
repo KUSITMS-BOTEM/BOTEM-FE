@@ -21,6 +21,11 @@ export const toMyBotemSheetFriends = ({
   }));
   const mineIndex = myName ? friends.findIndex(friend => friend.name === myName) : -1;
   if (mineIndex === -1) return friends;
-  const mine = { ...friends[mineIndex], isMine: true, isConfirmed: !hasUnconfirmed, isRejected };
+  const status: MyBotemSheetFriend["status"] = !hasUnconfirmed
+    ? "confirmed"
+    : isRejected
+      ? "rejected"
+      : "unconfirmed";
+  const mine = { ...friends[mineIndex], isMine: true, status };
   return [mine, ...friends.filter((_, index) => index !== mineIndex)];
 };

@@ -2,7 +2,8 @@ import BottomSheet from "@/components/BottomSheet";
 import InfoBox from "@/components/InfoBox";
 import List from "@/components/List";
 import Title from "@/components/Title";
-import { formatWon, getShortfall } from "@/utils/funding/giftChangeAmount";
+import { formatWon } from "@/utils/formatWon";
+import { getShortfall } from "@/utils/funding/giftChangeAmount";
 import type { GiftChangeProduct } from "@/widgets/funding/FundingGiftChangeView";
 import IconFundingOpen from "@/assets/icons/multicolor/icon-funding-open.svg?react";
 

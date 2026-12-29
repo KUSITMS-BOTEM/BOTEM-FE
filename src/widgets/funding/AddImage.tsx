@@ -54,7 +54,7 @@ export default function AddImage({
           type="button"
           aria-label={`${label} 선택`}
           onClick={() => inputRef.current?.click()}
-          className="border-semantic-border-primary border-medium relative size-36 shrink-0 cursor-pointer overflow-hidden rounded-3xl border-dashed">
+          className="border-semantic-border-primary border-medium relative size-36 shrink-0 cursor-pointer overflow-hidden rounded-3xl border-dashed transition-transform active:scale-95">
           {previewUrl ? (
             <Image
               src={previewUrl}

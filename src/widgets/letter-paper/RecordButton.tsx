@@ -24,7 +24,7 @@ export default function RecordButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "size-10 shrink-0 rounded-full disabled:cursor-not-allowed disabled:opacity-30",
+        "size-10 shrink-0 rounded-full transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-30",
         isRecording ? RECORD_BUTTON_BG_CLASS[color] : "bg-semantic-text-quaternary",
         isRecording ? RECORD_BUTTON_ICON_CLASS[color] : "text-semantic-icon-on-fill",
         className,

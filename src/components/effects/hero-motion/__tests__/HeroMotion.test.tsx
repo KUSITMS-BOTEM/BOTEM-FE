@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 
 import HeroMotion from "@/components/effects/hero-motion/HeroMotion";
 import { BURST_CONFETTI, SNOW_CONFETTI } from "@/components/effects/hero-motion/heroMotionData";
@@ -60,5 +61,11 @@ describe("HeroMotion", () => {
     expect(container.querySelector(GLINT)).not.toBeInTheDocument();
     expect(container.querySelector("style, [style*='animation']")).not.toBeInTheDocument();
     expect(container.querySelector("svg")).toBeInTheDocument();
+  });
+
+  it("서버 렌더에서는 설정을 알 수 없어 애니메이션 없이 그린다", () => {
+    mockReducedMotion(false);
+
+    expect(renderToString(<HeroMotion />)).not.toContain("<style");
   });
 });

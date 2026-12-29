@@ -11,12 +11,12 @@ import { useHomeFundingsQuery } from "@/hooks/queries/home/useHomeFundingsQuery"
 import { usePendingToast } from "@/hooks/usePendingToast";
 import { ERROR_MESSAGES } from "@/constants/errorMessages";
 import { useErrorDialogStore } from "@/store/errorDialogStore";
-import { useFundingCloseToastStore } from "@/store/fundingCloseToastStore";
+import { useFundingCloseToastStore } from "@/store/pendingToastStore";
 import type { FundingWish } from "@/types/funding/funding";
 import type { HomeWishCardResponse } from "@/types/home/home";
 import { cn } from "@/utils/cn";
 import { getHomePath } from "@/utils/home/getHomePath";
-import { isValidUrl } from "@/utils/isValidUrl";
+import { toSafeImageUrl } from "@/utils/isValidUrl";
 import FloatingButton from "@/widgets/home/FloatingButton";
 import HomeFundingTab from "@/widgets/home/HomeFundingTab";
 import HomeHeader from "@/widgets/home/HomeHeader";
@@ -103,7 +103,7 @@ export default function HomeContainer({ autoOpenFunding = false }: HomeContainer
       id: wish.wishId,
       productName: wish.productName,
       price: wish.price,
-      productImageUrl: isValidUrl(wish.productImageUrl) ? wish.productImageUrl : undefined,
+      productImageUrl: toSafeImageUrl(wish.productImageUrl),
     });
   const handleFloatingMenuSelect = (item: MenuDropdownItem) => {
     if (item.label === WISH_ADD_LABEL) goToRecommendedWish();

@@ -18,7 +18,7 @@ import { ApiError } from "@/types/api";
 import { useFundingContributionStore } from "@/store/fundingContributionStore";
 import { useGuestBotemStore } from "@/store/guestBotemStore";
 import { FUNDING_DETAIL as DETAIL } from "@/widgets/funding/__tests__/fixtures/fundingDetail";
-import { useFundingExtendToastStore } from "@/store/fundingExtendToastStore";
+import { useFundingExtendToastStore } from "@/store/pendingToastStore";
 import type { OwnerFundingDetailResponse } from "@/types/funding/ownerFundingDetail";
 import FundingDetailView from "@/widgets/funding/FundingDetailView";
 
@@ -819,7 +819,7 @@ describe("FundingDetailView", () => {
   });
 
   it("연장 예약 없이 들어오면 연장 토스트를 보여주지 않는다", () => {
-    useFundingExtendToastStore.setState({ pending: false });
+    useFundingExtendToastStore.setState({ pending: null });
     render(<FundingDetailView detail={DETAIL} fundingId="1" />);
 
     expect(screen.queryByText("기간이 연장됐어요")).not.toBeInTheDocument();

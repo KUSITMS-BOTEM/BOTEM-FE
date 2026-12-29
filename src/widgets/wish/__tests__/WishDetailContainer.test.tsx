@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { useWishToastStore } from "@/store/wishToastStore";
+import { useWishToastStore } from "@/store/pendingToastStore";
 import { useDeleteWishMutation } from "@/hooks/mutations/wish/useDeleteWishMutation";
 import { useHomeFundingsQuery } from "@/hooks/queries/home/useHomeFundingsQuery";
 import { useWishQuery } from "@/hooks/queries/wish/useWishQuery";

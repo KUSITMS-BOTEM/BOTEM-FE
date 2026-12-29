@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import Image from "next/image";
 import { useReducedMotion } from "framer-motion";
+import { formatWon } from "@/utils/formatWon";
 import { cn } from "@/utils/cn";
 import Badge from "@/components/Badge";
 import FundingCardCompleteFx from "@/widgets/home/FundingCardCompleteFx";
@@ -80,6 +81,8 @@ export default function FundingCard({
   const reduceMotion = useReducedMotion();
   const [fxPhase, setFxPhase] = useState<FundingCardFxPhase>("idle");
   const fxAnimate = animate && !reduceMotion;
+  // 연출 중에 옆 카드로 넘어가면 처음 상태로 돌린다. 남으면 전체 화면을 덮는 투명한 막이 입력을 가로챈다
+  if (!animate && fxPhase !== "idle") setFxPhase("idle");
   const tooltip = TOOLTIP[type];
 
   const handleClick = () => {
@@ -155,7 +158,7 @@ export default function FundingCard({
             {targetAmount !== undefined && (
               <span className="flex items-center gap-0.5">
                 <span>목표</span>
-                <span>{targetAmount.toLocaleString("ko-KR")}원</span>
+                <span>{formatWon(targetAmount)}</span>
               </span>
             )}
           </div>

@@ -6,7 +6,7 @@ import { notFound, useParams, useRouter } from "next/navigation";
 
 import { useAddWishMutation } from "@/hooks/mutations/wish/useAddWishMutation";
 import { usePendingToast } from "@/hooks/usePendingToast";
-import { useWishToastStore } from "@/store/wishToastStore";
+import { useWishToastStore } from "@/store/pendingToastStore";
 import { useRecommendedProductQuery } from "@/hooks/queries/recommended-product/useRecommendedProductQuery";
 import ProductDetailFallback from "@/components/ProductDetailFallback";
 import ProductDetailView from "@/components/ProductDetailView";
@@ -36,7 +36,7 @@ export default function RecommendedProductDetailContainer() {
       show={showDeletedToast}
       state
       text="위시를 삭제했어요"
-      className="pointer-events-none fixed bottom-32 left-1/2 z-20 -translate-x-1/2"
+      className="fixed bottom-32 left-1/2 z-20 -translate-x-1/2"
     />
   );
 

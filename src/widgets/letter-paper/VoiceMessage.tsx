@@ -40,7 +40,10 @@ export default function VoiceMessage({
           type="button"
           aria-label={isPlaying ? "음성 메시지 정지" : "음성 메시지 재생"}
           onClick={toggle}
-          className={cn(buttonClass, "cursor-pointer")}>
+          className={cn(
+            buttonClass,
+            "cursor-pointer transition-[color,background-color,scale] active:scale-95",
+          )}>
           <IconRecord aria-hidden />
         </button>
       ) : (

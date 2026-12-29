@@ -98,7 +98,7 @@ export default function HomeWishTab({ onAddWish }: HomeWishTabProps) {
       <ul className="grid w-full grid-cols-2 gap-x-3 gap-y-4 pb-5">
         {wishes.map(wish => (
           <li key={wish.id} className="min-w-0">
-            <Link href={`/wish/${wish.id}`} className="block">
+            <Link href={`/wish/${wish.id}`} className="block transition-transform active:scale-95">
               <WishCard
                 type={
                   inProgressFundingIds.some(id => id === wish.fundingId) ? "funding" : "default"

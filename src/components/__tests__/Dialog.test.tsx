@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import Dialog from "@/components/Dialog";
+import { sheetOpeners } from "@/hooks/useSheetDialog";
 
 // jsdom은 HTMLDialogElement의 showModal/close를 구현하지 않아 open 속성만 토글하도록 대체한다
 beforeAll(() => {
@@ -259,5 +260,81 @@ describe("Dialog", () => {
     rerender(<Dialog open={false} kind="alert" title="타이틀" onConfirm={vi.fn()} />);
 
     expect(dialog).not.toHaveAttribute("open");
+  });
+
+  describe("닫힘 모션", () => {
+    let finish: () => void;
+
+    beforeEach(() => {
+      const finished = new Promise<void>(resolve => (finish = resolve));
+      HTMLElement.prototype.getAnimations = () =>
+        [{ animationName: "dialog-exit", finished }] as unknown as Animation[];
+    });
+    afterEach(() => {
+      delete (HTMLElement.prototype as Partial<HTMLElement>).getAnimations;
+    });
+
+    const dialogAlert = (open: boolean) => (
+      <Dialog open={open} kind="alert" title="타이틀" onConfirm={vi.fn()} />
+    );
+
+    it("퇴장 애니메이션이 끝난 뒤에 닫는다", async () => {
+      const { container, rerender } = render(dialogAlert(true));
+      const dialog = container.querySelector("dialog")!;
+
+      rerender(dialogAlert(false));
+      expect(dialog).toHaveAttribute("open");
+      expect(dialog).toHaveAttribute("data-closing");
+
+      await act(async () => finish());
+      expect(dialog).not.toHaveAttribute("open");
+      expect(dialog).not.toHaveAttribute("data-closing");
+    });
+
+    it("닫히는 중에 다시 열면 닫지 않고 포커스를 창으로 옮긴다", async () => {
+      const { container, rerender } = render(dialogAlert(true));
+      const dialog = container.querySelector("dialog")!;
+
+      rerender(dialogAlert(false));
+      dialog.blur();
+      rerender(dialogAlert(true));
+      await act(async () => finish());
+
+      expect(dialog).toHaveAttribute("open");
+      expect(dialog).not.toHaveAttribute("data-closing");
+      expect(dialog).toHaveFocus();
+    });
+  });
+});
+
+describe("Dialog 포커스 복귀", () => {
+  it("연 버튼이 시트와 함께 사라졌으면 시트를 연 요소로 포커스를 돌려준다", () => {
+    const opener = document.body.appendChild(document.createElement("button"));
+    const sheet = document.body.appendChild(document.createElement("dialog"));
+    sheet.setAttribute("open", "");
+    const trigger = sheet.appendChild(document.createElement("button"));
+    sheetOpeners.set(sheet, opener);
+    trigger.focus();
+    const view = (open: boolean) => (
+      <Dialog open={open} kind="alert" title="타이틀" onConfirm={vi.fn()} />
+    );
+    const { rerender } = render(view(true));
+
+    trigger.remove();
+    rerender(view(false));
+
+    expect(opener).toHaveFocus();
+    opener.remove();
+    sheet.remove();
+  });
+});
+
+describe("Dialog 닫는 중 문구", () => {
+  it("닫으면서 문구가 비워져도 마지막 문구를 유지한다", () => {
+    const { rerender } = render(<Dialog kind="alert" open title="오류 안내" onConfirm={vi.fn()} />);
+
+    rerender(<Dialog kind="alert" open={false} title="" onConfirm={vi.fn()} />);
+
+    expect(screen.getByText("오류 안내")).toBeInTheDocument();
   });
 });
