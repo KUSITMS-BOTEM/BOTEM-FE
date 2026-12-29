@@ -41,7 +41,7 @@ jobs:
     timeout-minutes: 15
     # 스토리는 브라우저에서 돌아서, E2E와 같은 Playwright 공식 이미지를 쓴다(태그는 @playwright/test 버전과 일치)
     container:
-      image: mcr.microsoft.com/playwright:v1.64.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
     steps:
       - uses: actions/checkout@v4
 
