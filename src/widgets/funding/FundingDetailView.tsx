@@ -20,7 +20,6 @@ import { useShareLink } from "@/hooks/useShareLink";
 import { usePageExit } from "@/hooks/usePageExit";
 import { useKakaoLogin } from "@/hooks/mutations/auth/useKakaoLogin";
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
-import { useGuestBotemStore } from "@/store/guestBotemStore";
 import { cn } from "@/utils/cn";
 import { retryImport } from "@/utils/retryImport";
 import type { FundingDetailResponse } from "@/types/funding/fundingDetail";
@@ -31,7 +30,6 @@ import type { BotemPopupFriend } from "@/widgets/funding/BotemPopup";
 import { useContributionFlow } from "@/widgets/funding/useContributionFlow";
 import { useMyBotem } from "@/widgets/funding/useMyBotem";
 import FundingMessage from "@/widgets/funding/FundingMessage";
-import FundingPasswordSheet from "@/widgets/funding/FundingPasswordSheet";
 import FundingProgressCard from "@/widgets/funding/FundingProgressCard";
 import FundingTransferGuideSheet from "@/widgets/funding/FundingTransferGuideSheet";
 import IconShare from "@/assets/icons/icon-share.svg?react";
@@ -182,7 +180,6 @@ export default function FundingDetailView({
   // 서프라이즈 개설자 화면은 로그인한 개설자만 열 수 있다
   const isMember = isLoggedIn || isSurprise;
   const {
-    accessGuest,
     myContributions,
     isCheckingMember,
     isCheckingMyBotem,
@@ -190,7 +187,7 @@ export default function FundingDetailView({
     myUnconfirmedCount,
     myBotemFriends,
   } = useMyBotem({ shareKey, isGuest, isMember, participants: source.detail?.participants ?? [] });
-  // 비회원 화면에서는 401 요청이 나가지 않도록 로그인 복귀한 회원일 때만 조회한다
+  // 비로그인 화면에서는 401 요청이 나가지 않도록 로그인한 회원일 때만 조회한다
   const { data: profile } = useMyProfileQuery(isMember);
   const memberName = profile?.name ?? undefined;
   // 받은 입금을 확인해야 하는 쪽(서프라이즈 개설자·펀딩 주인)
@@ -211,10 +208,7 @@ export default function FundingDetailView({
     setIsContributeOpen,
     isLetterOpen,
     setIsLetterOpen,
-    isPasswordOpen,
-    setIsPasswordOpen,
     isExitOpen,
-    isMessageOnly,
     setIsExitOpen,
     flowKey,
     contributeAmount,
@@ -223,7 +217,6 @@ export default function FundingDetailView({
     cancelAmountConfirm,
     confirmAmount,
     setLetter,
-    setPassword,
     isSubmitting,
     markTransferSent,
     submitted,
@@ -234,7 +227,7 @@ export default function FundingDetailView({
     submitContribution,
     completeTransfer,
     handleExitConfirm,
-  } = useContributionFlow({ shareKey, isMember });
+  } = useContributionFlow({ shareKey });
   // 금액 달성(마감)·기간 마감·서버가 알려준 조기 마감 모두 닫힌 펀딩이다
   const closedLabel = getClosedLabel({ percent: funding.progress, deadline: funding.deadline });
   const isClosed = funding.closed || closedLabel !== null;
@@ -401,16 +394,7 @@ export default function FundingDetailView({
               onClose={closePopup}
               onEditClick={() => {
                 closePopup();
-                if (isMember) {
-                  setIsEditOpen(true);
-                  return;
-                }
-                // 비회원은 수정 전에 이름·비밀번호로 내 보탬(과 접근 토큰)을 먼저 받아 온다
-                const { name, password } = useGuestBotemStore.getState();
-                accessGuest.mutate(
-                  { participantName: name ?? "", guestPassword: password ?? "" },
-                  { onSuccess: () => setIsEditOpen(true) },
-                );
+                setIsEditOpen(true);
               }}
             />
           </MountOnOpen>
@@ -499,11 +483,7 @@ export default function FundingDetailView({
             open={isEditOpen}
             recipientName={funding.hostName}
             shareKey={shareKey}
-            contribution={
-              (isMember ? myContributions.data?.contributions[0] : accessGuest.data) ?? undefined
-            }
-            skipIdentity={hasConfirmedMyBotem}
-            isLoggedIn={isMember}
+            contribution={myContributions.data?.contributions[0]}
             memberName={memberName}
             onClose={() => setIsEditOpen(false)}
           />
@@ -535,7 +515,6 @@ export default function FundingDetailView({
             key={`letter-${flowKey}`}
             open={isLetterOpen}
             recipientName={funding.hostName}
-            isLoggedIn={isMember}
             memberName={memberName}
             onClose={() => setIsLetterOpen(false)}
             onExit={requestExit}
@@ -543,8 +522,7 @@ export default function FundingDetailView({
             onNext={values => {
               setLetter(values);
               // 회원은 비밀번호를 정하지 않으므로 바로 제출한다
-              if (!isMember) setIsPasswordOpen(true);
-              else submitContribution();
+              submitContribution();
             }}
           />
         </MountOnOpen>
@@ -561,18 +539,6 @@ export default function FundingDetailView({
             onComplete={completeTransfer}
           />
         )}
-        <FundingPasswordSheet
-          open={isPasswordOpen}
-          hostName={funding.hostName}
-          messageOnly={isMessageOnly}
-          isPending={isSubmitting}
-          onClose={requestExit}
-          onPrev={() => setIsPasswordOpen(false)}
-          onComplete={password => {
-            setPassword(password);
-            submitContribution(password);
-          }}
-        />
         <Dialog
           kind="confirm"
           open={isExitOpen}

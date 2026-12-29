@@ -15,7 +15,6 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 
 import { useFundingContributionStore } from "@/store/fundingContributionStore";
-import { useGuestBotemStore } from "@/store/guestBotemStore";
 import { FUNDING_DETAIL as DETAIL } from "@/widgets/funding/__tests__/fixtures/fundingDetail";
 import { useFundingExtendToastStore } from "@/store/pendingToastStore";
 import type { OwnerFundingDetailResponse } from "@/types/funding/ownerFundingDetail";
@@ -52,45 +51,6 @@ vi.mock("@/hooks/queries/contribution/useMyContributionsQuery", () => ({
   useMyContributionsQuery: (fundingId: number, enabled: boolean) =>
     myContributionsQueryMock(fundingId, enabled),
 }));
-
-// 비회원 보탬 확인(POST guest/access). 실패는 훅처럼 error 상태로 돌려줘 시트 안내를 그리게 한다
-let accessGuestFailure: Error | null = null;
-const accessGuestMock = vi.fn();
-vi.mock("@/hooks/mutations/contribution/useAccessGuestContributionMutation", async () => {
-  const { useState } = await import("react");
-  return {
-    useAccessGuestContributionMutation: () => {
-      const [error, setError] = useState<Error | null>(null);
-      const [data, setData] = useState<Record<string, unknown> | undefined>();
-      return {
-        error,
-        data,
-        isPending: false,
-        reset: () => setError(null),
-        mutate: (body: unknown, options?: { onSuccess?: () => void }) => {
-          accessGuestMock(body);
-          if (accessGuestFailure) setError(accessGuestFailure);
-          else {
-            setData({
-              contributionId: 31,
-              participantName: "민지",
-              status: "PENDING_CONFIRMATION",
-              message: "지유야 생일 축하해!\n올해도 같이 많이 웃자",
-              paperTemplateCode: "LIME_VIVID_SOLID",
-              decorationCode: null,
-              photoUrl: null,
-              voiceUrl: null,
-              voiceDurationSeconds: null,
-              voiceTranscript: null,
-              accessToken: "mock-guest-token",
-            });
-            options?.onSuccess?.();
-          }
-        },
-      };
-    },
-  };
-});
 
 vi.mock("next/image", () => ({
   default: ({ alt, ...props }: { alt: string } & Record<string, unknown>) => (
@@ -315,13 +275,10 @@ describe("FundingDetailView", () => {
 
   afterEach(() => {
     useFundingContributionStore.getState().reset();
-    useGuestBotemStore.getState().reset();
     replaceMock.mockClear();
     kakaoLoginMock.mockClear();
-    accessGuestMock.mockClear();
     myContributionsQueryMock.mockClear();
     myContributions = { isPending: false };
-    accessGuestFailure = null;
   });
 
   it("펀딩 제목과 하단 카카오 로그인 버튼을 보여주고 프로필 묶음 버튼은 없다", () => {
@@ -503,16 +460,6 @@ describe("FundingDetailView", () => {
       );
       expect(screen.queryByRole("heading", { name: "보탬을 수정했어요" })).not.toBeInTheDocument();
     });
-  });
-
-  it("보태기를 마치면 돌아왔을 때 하단이 '내 보탬 확인'이 되도록 본인 확인을 기록한다", async () => {
-    const user = userEvent.setup();
-    render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
-    await user.click(screen.getByRole("button", { name: "메시지 보태기" }));
-    await writeLetter(user);
-
-    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/share/share-key-1/complete"));
-    expect(useGuestBotemStore.getState().shareKey).toBe("share-key-1");
   });
 
   it("로그인 쿠키가 있는 회원은 쿼리가 없어도(새로고침) 서버에 보탬이 있으면 하단에 '내 보탬 확인'만 보이고 시트는 열리지 않는다", () => {

@@ -25,14 +25,6 @@ vi.mock("@/hooks/queries/contribution/useMyContributionsQuery", () => ({
     isPending: false,
   }),
 }));
-vi.mock("@/hooks/mutations/contribution/useAccessGuestContributionMutation", () => ({
-  useAccessGuestContributionMutation: () => ({
-    mutate: vi.fn(),
-    isPending: false,
-    error: null,
-    reset: vi.fn(),
-  }),
-}));
 vi.mock("@/hooks/queries/user/useMyProfileQuery", () => ({
   useMyProfileQuery: () => ({ data: { name: "민지" } }),
 }));
