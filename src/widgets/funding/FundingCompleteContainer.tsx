@@ -33,7 +33,7 @@ export default function FundingCompleteContainer({
     if (!contribution.hasLetter) router.replace(`/share/${shareKey}`);
   }, [contribution.hasLetter, router, shareKey]);
 
-  // 완료 페이지를 떠나면 보태기 플로우의 비밀번호 등 입력값을 메모리에서 지운다
+  // 완료 페이지를 떠나면 보태기 플로우의 입력값을 메모리에서 지운다
   useEffect(() => () => useFundingContributionStore.getState().reset(), []);
 
   if (isError)

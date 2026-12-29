@@ -24,13 +24,4 @@ describe("toMessageContributionRequest", () => {
     expect(both.decorationCode).toBe("PARTY_POPPER|HEART");
     expect(smallOnly.decorationCode).toBe("|HEART");
   });
-
-  it("비밀번호가 있을 때(비회원)만 이름·비밀번호를 보낸다", () => {
-    expect(toMessageContributionRequest(letter, { requestKey: "k" })).not.toHaveProperty(
-      "participantName",
-    );
-    expect(
-      toMessageContributionRequest(letter, { requestKey: "k", guestPassword: "1234" }),
-    ).toMatchObject({ participantName: "민지", guestPassword: "1234" });
-  });
 });

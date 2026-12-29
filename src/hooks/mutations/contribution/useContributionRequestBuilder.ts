@@ -15,8 +15,6 @@ export type ContributionRequestVariables = {
   letter: ContributionLetter;
   // 실패 후 재시도해도 같은 키를 써서 서버가 중복 참여를 만들지 않게 한다
   requestKey: string;
-  // 비회원일 때만 있다
-  guestPassword?: string;
 };
 
 // 업로드에 성공한 파일은 fileUrl을 기억해, 뒤 단계가 실패해 재시도할 때 같은 파일을 S3에 다시 올려 고아 파일을 늘리지 않는다
@@ -53,10 +51,10 @@ export const useAttachmentUploader = (shareKey: string) => {
 export const useContributionRequestBuilder = (shareKey: string) => {
   const uploadAttachments = useAttachmentUploader(shareKey);
 
-  return async ({ letter, requestKey, guestPassword }: ContributionRequestVariables) => {
+  return async ({ letter, requestKey }: ContributionRequestVariables) => {
     const [photoUrl, voiceUrl] = await uploadAttachments(letter);
     return {
-      ...toMessageContributionRequest(letter, { requestKey, guestPassword }),
+      ...toMessageContributionRequest(letter, { requestKey }),
       photoUrl,
       ...(voiceUrl && {
         voiceUrl,

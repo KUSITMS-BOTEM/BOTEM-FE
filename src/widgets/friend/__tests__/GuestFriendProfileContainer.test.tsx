@@ -132,11 +132,11 @@ describe("GuestFriendProfileContainer", () => {
     expect(push).toHaveBeenCalledWith("/");
   });
 
-  it("펀딩이 있으면 로그인 없이 보탤 수 있다는 안내를 보여준다", () => {
+  it("펀딩이 있으면 로그인하고 보탤 수 있다는 안내를 보여준다", () => {
     mockQuery({ data: profile() });
     render(<GuestFriendProfileContainer wishProfileKey="abc123" isLoggedIn={false} />);
 
-    expect(screen.getByText("로그인 없이 바로 보탤 수 있어요")).toBeInTheDocument();
+    expect(screen.getByText("카카오 로그인하고 바로 보탤 수 있어요")).toBeInTheDocument();
   });
 
   it("펀딩이 없으면 펀딩 섹션을 보여주지 않는다", () => {
@@ -144,7 +144,7 @@ describe("GuestFriendProfileContainer", () => {
     render(<GuestFriendProfileContainer wishProfileKey="abc123" isLoggedIn={false} />);
 
     expect(screen.queryByRole("heading", { name: /진행중인 펀딩/ })).not.toBeInTheDocument();
-    expect(screen.queryByText("로그인 없이 바로 보탤 수 있어요")).not.toBeInTheDocument();
+    expect(screen.queryByText("카카오 로그인하고 바로 보탤 수 있어요")).not.toBeInTheDocument();
   });
 
   it("카카오 버튼을 누르면 로그인 후 이 위시 프로필 링크로 돌아오도록 카카오 로그인을 시작한다", async () => {

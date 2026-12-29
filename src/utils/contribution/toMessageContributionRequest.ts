@@ -27,12 +27,6 @@ const toDecorationCode = (letter: LetterInput) => {
   return `${largeSticker ? toCode(largeSticker.id) : ""}|${smallSticker ? toCode(smallSticker.id) : ""}`;
 };
 
-type Options = {
-  requestKey: string;
-  // 비회원일 때만 이름·비밀번호를 보낸다
-  guestPassword?: string;
-};
-
 // 생성·수정이 같은 편지 본문 필드를 보낸다
 export const toLetterFields = (letter: LetterInput) => ({
   message: letter.text,
@@ -43,11 +37,10 @@ export const toLetterFields = (letter: LetterInput) => ({
 // 사진·음성 URL은 업로드 뒤에 채우므로 여기서는 다루지 않는다
 export function toMessageContributionRequest(
   letter: LetterInput,
-  { requestKey, guestPassword }: Options,
+  { requestKey }: { requestKey: string },
 ): CreateMessageContributionRequest {
   return {
     requestKey,
     ...toLetterFields(letter),
-    ...(guestPassword !== undefined && { participantName: letter.name, guestPassword }),
   };
 }

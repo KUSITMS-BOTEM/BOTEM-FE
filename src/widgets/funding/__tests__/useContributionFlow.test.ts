@@ -5,7 +5,6 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 
 import { contributionService } from "@/apis/contribution/contributionService";
 import { useFundingContributionStore } from "@/store/fundingContributionStore";
-import { useGuestBotemStore } from "@/store/guestBotemStore";
 import { ApiError } from "@/types/api";
 import type { LetterWriteValues } from "@/types/contribution/letter";
 import { useContributionFlow } from "@/widgets/funding/useContributionFlow";
@@ -32,53 +31,37 @@ const letter = {
   paperStyle: "vividSolid",
 } as LetterWriteValues;
 
-const render = (isMember = false) =>
-  renderHook(() => useContributionFlow({ shareKey: "share-key-5", isMember }), { wrapper });
+const render = () =>
+  renderHook(() => useContributionFlow({ shareKey: "share-key-5" }), { wrapper });
 
 beforeEach(() => {
   vi.clearAllMocks();
   queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
   useFundingContributionStore.getState().reset();
-  useGuestBotemStore.getState().reset();
 });
 
 // 시작하면 입력값이 초기화되므로 편지는 시작한 뒤 작성한 것처럼 넣는다
 const writeLetter = () => useFundingContributionStore.getState().setLetter(letter);
 
 describe("useContributionFlow", () => {
-  it("메시지 보태기를 제출하면 본인 확인 정보를 저장하고 완료 화면으로 이동한다", async () => {
+  it("메시지 보태기를 제출하면 완료 화면으로 이동한다", async () => {
     vi.mocked(contributionService.createMessageContribution).mockResolvedValue({} as never);
     const { result } = render();
 
     act(() => result.current.startMessage());
     writeLetter();
-    act(() => result.current.submitContribution("1234"));
+    act(() => result.current.submitContribution());
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/share/share-key-5/complete"));
     expect(contributionService.createMessageContribution).toHaveBeenCalledWith(
       "share-key-5",
-      expect.objectContaining({ guestPassword: "1234", message: "축하해" }),
+      expect.objectContaining({ message: "축하해" }),
     );
-    expect(useGuestBotemStore.getState()).toMatchObject({
-      shareKey: "share-key-5",
-      name: "민지",
-      password: "1234",
-    });
     expect(result.current.isLetterOpen).toBe(true);
   });
 
-  it("비회원은 비밀번호 시트가 열릴 때 완료 화면을 전부 미리 받는다", () => {
+  it("편지 시트가 열릴 때 완료 화면을 미리 받는다", () => {
     const { result } = render();
-
-    act(() => result.current.startMessage());
-    expect(prefetch).not.toHaveBeenCalled();
-    act(() => result.current.setIsPasswordOpen(true));
-
-    expect(prefetch).toHaveBeenCalledWith("/share/share-key-5/complete", { kind: "full" });
-  });
-
-  it("회원은 비밀번호가 없어 편지 시트가 열릴 때 완료 화면을 미리 받는다", () => {
-    const { result } = render(true);
 
     act(() => result.current.startContribute());
     expect(prefetch).not.toHaveBeenCalled();
@@ -96,7 +79,7 @@ describe("useContributionFlow", () => {
 
     act(() => result.current.startContribute());
     writeLetter();
-    act(() => result.current.submitContribution("1234"));
+    act(() => result.current.submitContribution());
 
     await waitFor(() => expect(result.current.isMemberGuideOpen).toBe(true));
     expect(result.current.isContributeOpen).toBe(true);
@@ -116,7 +99,7 @@ describe("useContributionFlow", () => {
 
     act(() => result.current.startContribute());
     writeLetter();
-    act(() => result.current.submitContribution("1234"));
+    act(() => result.current.submitContribution());
     await waitFor(() => expect(result.current.isMemberGuideOpen).toBe(true));
     expect(result.current.isSubmitting).toBe(true);
 
@@ -133,7 +116,7 @@ describe("useContributionFlow", () => {
 
     act(() => result.current.startMessage());
     writeLetter();
-    act(() => result.current.submitContribution("1234"));
+    act(() => result.current.submitContribution());
     expect(result.current.isSubmitting).toBe(true);
 
     await waitFor(() => expect(result.current.isSubmitting).toBe(false));
@@ -146,7 +129,7 @@ describe("useContributionFlow", () => {
 
     act(() => result.current.startContribute());
     writeLetter();
-    act(() => result.current.submitContribution("1234"));
+    act(() => result.current.submitContribution());
 
     await waitFor(() => expect(contributionService.createContribution).toHaveBeenCalled());
     await waitFor(() => expect(result.current.isSubmitting).toBe(false));
@@ -159,55 +142,18 @@ describe("useContributionFlow", () => {
     const { result } = render();
 
     act(() => result.current.startMessage());
-    act(() => result.current.submitContribution("1234"));
+    act(() => result.current.submitContribution());
 
     expect(contributionService.createMessageContribution).not.toHaveBeenCalled();
   });
 
-  it("이름이 겹쳐 실패(FUNDING_032)하면 비밀번호 시트만 닫는다", async () => {
-    vi.mocked(contributionService.createMessageContribution).mockRejectedValue(
-      new ApiError("FUNDING_032"),
-    );
-    const { result } = render();
-
-    act(() => result.current.startMessage());
-    writeLetter();
-    act(() => result.current.setIsPasswordOpen(true));
-    act(() => result.current.submitContribution("1234"));
-
-    await waitFor(() => expect(result.current.isPasswordOpen).toBe(false));
-    expect(result.current.isLetterOpen).toBe(true);
-    expect(replace).not.toHaveBeenCalled();
-  });
-
-  it("비회원은 저장된 비밀번호로 송금 확인을 하고 완료 화면으로 이동한다", async () => {
+  it("송금 확인을 하면 완료 화면으로 이동한다", async () => {
     vi.mocked(contributionService.createContribution).mockResolvedValue({
       contributionId: 98,
       payoutAccount: { bankName: "토스뱅크", accountNumber: "1000", accountHolder: "김민재" },
     } as never);
     vi.mocked(contributionService.markTransferSent).mockResolvedValue({} as never);
     const { result } = render();
-
-    act(() => result.current.startContribute());
-    writeLetter();
-    act(() => result.current.setPassword("1234"));
-    act(() => result.current.submitContribution("1234"));
-    await waitFor(() => expect(result.current.submitted).not.toBeNull());
-    await act(() => result.current.completeTransfer());
-
-    expect(contributionService.markTransferSent).toHaveBeenCalledWith("share-key-5", 98, {
-      guestPassword: "1234",
-    });
-    expect(replace).toHaveBeenCalledWith("/share/share-key-5/complete");
-  });
-
-  it("회원은 비밀번호 없이 송금 확인을 한다", async () => {
-    vi.mocked(contributionService.createContribution).mockResolvedValue({
-      contributionId: 98,
-      payoutAccount: { bankName: "토스뱅크", accountNumber: "1000", accountHolder: "김민재" },
-    } as never);
-    vi.mocked(contributionService.markTransferSent).mockResolvedValue({} as never);
-    const { result } = render(true);
 
     act(() => result.current.startContribute());
     writeLetter();
@@ -215,12 +161,11 @@ describe("useContributionFlow", () => {
     await waitFor(() => expect(result.current.submitted).not.toBeNull());
     await act(() => result.current.completeTransfer());
 
-    expect(contributionService.markTransferSent).toHaveBeenCalledWith("share-key-5", 98, {
-      guestPassword: null,
-    });
+    expect(contributionService.markTransferSent).toHaveBeenCalledWith("share-key-5", 98);
+    expect(replace).toHaveBeenCalledWith("/share/share-key-5/complete");
   });
 
-  it("송금 확인 요청 중에는 종료 확인을 열지 않아 입력한 이름으로 본인 확인을 저장한다", async () => {
+  it("송금 확인 요청 중에는 종료 확인을 열지 않는다", async () => {
     vi.mocked(contributionService.createContribution).mockResolvedValue({
       contributionId: 98,
       payoutAccount: { bankName: "토스뱅크", accountNumber: "1000", accountHolder: "김민재" },
@@ -233,8 +178,7 @@ describe("useContributionFlow", () => {
 
     act(() => result.current.startContribute());
     writeLetter();
-    act(() => result.current.setPassword("1234"));
-    act(() => result.current.submitContribution("1234"));
+    act(() => result.current.submitContribution());
     await waitFor(() => expect(result.current.submitted).not.toBeNull());
     let transfer: Promise<void> = Promise.resolve();
     act(() => {
@@ -249,7 +193,7 @@ describe("useContributionFlow", () => {
       resolveTransfer({} as never);
       await transfer;
     });
-    expect(useGuestBotemStore.getState()).toMatchObject({ name: "민지", password: "1234" });
+    expect(replace).toHaveBeenCalledWith("/share/share-key-5/complete");
   });
 
   it("다른 보태기를 시작하면 먼저 연 시트를 닫아 두 흐름이 섞이지 않는다", () => {
@@ -289,7 +233,7 @@ describe("useContributionFlow", () => {
     expect(result.current).toMatchObject({ isAmountConfirmOpen: true, isLetterOpen: false });
   });
 
-  it("송금 확인이 FUNDING_028이면 본인 확인을 남기고 이동 없이 흐름을 끝낸다", async () => {
+  it("송금 확인이 FUNDING_028이면 이동 없이 흐름을 끝낸다", async () => {
     vi.mocked(contributionService.createContribution).mockResolvedValue({
       contributionId: 98,
       payoutAccount: { bankName: "토스뱅크", accountNumber: "1000", accountHolder: "김민재" },
@@ -299,13 +243,11 @@ describe("useContributionFlow", () => {
 
     act(() => result.current.startContribute());
     writeLetter();
-    act(() => result.current.setPassword("1234"));
-    act(() => result.current.submitContribution("1234"));
+    act(() => result.current.submitContribution());
     await waitFor(() => expect(result.current.submitted).not.toBeNull());
     await act(() => result.current.completeTransfer());
 
     expect(result.current).toMatchObject({ isMemberGuideOpen: false, isContributeOpen: false });
-    expect(useGuestBotemStore.getState()).toMatchObject({ name: "민지", password: "1234" });
     expect(replace).not.toHaveBeenCalled();
   });
 
@@ -315,7 +257,7 @@ describe("useContributionFlow", () => {
       payoutAccount: { bankName: "토스뱅크", accountNumber: "1000", accountHolder: "김민재" },
     } as never);
     vi.mocked(contributionService.markTransferSent).mockRejectedValue(new ApiError("FUNDING_026"));
-    const { result } = render(true);
+    const { result } = render();
 
     act(() => result.current.startContribute());
     writeLetter();
@@ -357,7 +299,7 @@ describe("useContributionFlow", () => {
 
   it("같은 금액을 다시 확정하면 같은 요청 키로, 다른 금액이면 새 요청 키로 제출한다", async () => {
     vi.mocked(contributionService.createContribution).mockRejectedValue(new Error("fail"));
-    const { result } = render(true);
+    const { result } = render();
     const submitWith = async (amount: number) => {
       act(() => result.current.requestAmountConfirm(amount));
       act(() => result.current.confirmAmount());
@@ -381,7 +323,6 @@ describe("useContributionFlow", () => {
     const { result } = render();
     act(() => result.current.startContribute());
     act(() => result.current.setIsLetterOpen(true));
-    act(() => result.current.setIsPasswordOpen(true));
     act(() => result.current.requestExit());
     expect(result.current.isExitOpen).toBe(true);
     const before = result.current.flowKey;
@@ -392,7 +333,6 @@ describe("useContributionFlow", () => {
       isExitOpen: false,
       isContributeOpen: false,
       isLetterOpen: false,
-      isPasswordOpen: false,
       isMemberGuideOpen: false,
       flowKey: before + 1,
     });

@@ -48,7 +48,7 @@ describe("useCreateMessageContributionMutation", () => {
       wrapper,
     });
 
-    result.current.mutate({ letter, requestKey: "k", guestPassword: "1234" });
+    result.current.mutate({ letter, requestKey: "k" });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(fundingService.createRollingPaperAttachmentUploadUrl).not.toHaveBeenCalled();
@@ -57,8 +57,6 @@ describe("useCreateMessageContributionMutation", () => {
       expect.objectContaining({
         requestKey: "k",
         paperTemplateCode: "ORANGE_VIVID_SOLID",
-        participantName: "민지",
-        guestPassword: "1234",
       }),
     );
     expect(invalidate).toHaveBeenCalledWith({ queryKey: myContributionsQueryKey("share-key-5") });

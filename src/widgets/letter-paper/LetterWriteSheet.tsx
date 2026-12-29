@@ -26,7 +26,6 @@ import LetterPaperSheet from "@/widgets/letter-paper/LetterPaperSheet";
 import LetterToolSheet from "@/widgets/letter-paper/LetterToolSheet";
 import LetterWriteBody from "@/widgets/letter-paper/LetterWriteBody";
 import PaletteArea from "@/widgets/letter-paper/PaletteArea";
-import SenderNameInput from "@/widgets/letter-paper/SenderNameInput";
 import StickerSheet from "@/widgets/letter-paper/StickerSheet";
 import { STICKERS } from "@/widgets/letter-paper/stickers";
 import IconReset from "@/assets/icons/icon-reset.svg?react";
@@ -69,7 +68,6 @@ type LetterWriteSheetProps = {
   // 우측 상단 X·ESC에서 호출된다. 편지는 비우지 않고 부모가 나가기 확인을 받게 한다
   onExit?: () => void;
   recipientName: string;
-  isLoggedIn: boolean;
   // 로그인한 회원의 이름. 있으면 편지지 보낸 사람으로 쓴다
   memberName?: string;
   onNext?: (values: LetterWriteValues) => void;
@@ -91,7 +89,6 @@ export default function LetterWriteSheet({
   onClose,
   onExit,
   recipientName,
-  isLoggedIn,
   memberName,
   onNext,
   isNextPending = false,
@@ -100,12 +97,9 @@ export default function LetterWriteSheet({
   isSavePending = false,
 }: LetterWriteSheetProps) {
   const isEdit = initialValues !== undefined;
-  // 수정 모드에서는 보탠 사람의 이름을 바꿀 수 없어 로그인 상태처럼 이름 입력란을 두지 않는다
-  const hideName = isLoggedIn || isEdit;
   const [text, setText] = useState(initialValues?.text ?? "");
-  const [typedName, setName] = useState(initialValues?.name ?? "");
-  // 로그인한 회원은 프로필 이름이 편지지에 채워진다. 프로필이 늦게 도착해도 따라가도록 상태에 복사하지 않는다
-  const name = (isLoggedIn && memberName) || typedName;
+  // 프로필 이름이 편지지에 채워진다. 프로필이 늦게 도착해도 따라가도록 상태에 복사하지 않는다
+  const name = memberName || initialValues?.name || "";
   const [shrunk, setShrunk] = useState(false);
   const [color, setColor] = useState<Color>(initialValues?.color ?? "orange");
   // 툴은 한 번에 하나만 열린다. photo는 툴 영역을 접고 사진 슬롯만 강조하는 상태다
@@ -137,13 +131,9 @@ export default function LetterWriteSheet({
   const [tooltipDismissed, setTooltipDismissed] = useState(false);
   // iOS는 키보드 열림·닫힘 이벤트가 없어 필드의 focus·blur를 키보드가 올라온 시점으로 본다
   const [isTyping, setIsTyping] = useState(false);
-  // 비로그인 이름 입력란은 이름을 적고 포커스를 벗어나면 접히고, From 영역을 누르면 다시 열린다
-  const [nameOpen, setNameOpen] = useState(true);
-  const [nameReopened, setNameReopened] = useState(false);
   // Title 인트로는 컴포넌트가 처음 마운트됐을 때 한 번만 보인다. 수정 모드에는 Title이 없어 건너뛴다
   const [showTitle, setShowTitle] = useState(!isEdit);
   const [afterTitle, setAfterTitle] = useState(false);
-  const showNameInput = !hideName && nameOpen;
   const contentTransition = afterTitle ? CONTENT_AFTER_TITLE_TRANSITION : CONTENT_TRANSITION;
 
   useEffect(() => {
@@ -199,7 +189,7 @@ export default function LetterWriteSheet({
       toolAreaRef.current?.scrollIntoView({ block: "nearest", behavior: scrollBehavior });
   }, [activeTool, toolOpen, scrollBehavior]);
 
-  const canNext = text.trim() !== "" && (hideName || name.trim() !== "");
+  const canNext = text.trim() !== "";
 
   // 사진·스티커·녹음은 원본과 같은 참조/id인지로 비교한다. 이름은 수정할 수 없어 비교하지 않는다
   const isDirty =
@@ -220,16 +210,9 @@ export default function LetterWriteSheet({
     if (isTextEntry) setTooltipDismissed(true);
   };
 
-  // 확정된 'From. 이름'을 누르면 이름 입력란을 다시 연다
-  const handleSenderClick = () => {
-    setNameOpen(true);
-    setNameReopened(true);
-  };
-
   const restore = (values?: LetterWriteValues) => {
     setText(values?.text ?? "");
     setShrunk(false);
-    setName(values?.name ?? "");
     setColor(values?.color ?? "orange");
     setPaperStyle(values?.paperStyle ?? "vividSolid");
     recorder.reset();
@@ -247,8 +230,6 @@ export default function LetterWriteSheet({
     restore(initialValues);
     setTooltipDismissed(false);
     setIsTyping(false);
-    setNameOpen(true);
-    setNameReopened(false);
     onClose();
   };
 
@@ -382,18 +363,6 @@ export default function LetterWriteSheet({
                 forceSmallText={shrunk}
                 hasVoiceMessage={voice !== null}
                 voiceAudio={voice?.blob}
-                onSenderClick={hideName || nameOpen ? undefined : handleSenderClick}
-                senderSlot={
-                  showNameInput ? (
-                    <SenderNameInput
-                      name={name}
-                      onNameChange={setName}
-                      onBlur={() => name.trim() !== "" && setNameOpen(false)}
-                      color={color}
-                      autoFocus={nameReopened}
-                    />
-                  ) : undefined
-                }
                 largeIcon={largeSticker && <largeSticker.Icon aria-hidden className="size-full" />}
                 smallIcon={smallSticker && <smallSticker.Icon aria-hidden className="size-full" />}
                 // 스티커 시트가 열려 있을 때만 슬롯이 눌리게 한다(닫혀 있으면 슬롯 버튼이 disabled)

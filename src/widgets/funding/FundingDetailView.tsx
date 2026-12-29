@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import dynamic from "next/dynamic";
 
@@ -20,8 +20,6 @@ import { useShareLink } from "@/hooks/useShareLink";
 import { usePageExit } from "@/hooks/usePageExit";
 import { useKakaoLogin } from "@/hooks/mutations/auth/useKakaoLogin";
 import { useMyProfileQuery } from "@/hooks/queries/user/useMyProfileQuery";
-import { useGuestBotemStore } from "@/store/guestBotemStore";
-import { getShareReturnPath, type ShareMemberIntent } from "@/utils/funding/shareMemberIntent";
 import { cn } from "@/utils/cn";
 import { retryImport } from "@/utils/retryImport";
 import type { FundingDetailResponse } from "@/types/funding/fundingDetail";
@@ -32,7 +30,6 @@ import type { BotemPopupFriend } from "@/widgets/funding/BotemPopup";
 import { useContributionFlow } from "@/widgets/funding/useContributionFlow";
 import { useMyBotem } from "@/widgets/funding/useMyBotem";
 import FundingMessage from "@/widgets/funding/FundingMessage";
-import FundingPasswordSheet from "@/widgets/funding/FundingPasswordSheet";
 import FundingProgressCard from "@/widgets/funding/FundingProgressCard";
 import FundingTransferGuideSheet from "@/widgets/funding/FundingTransferGuideSheet";
 import IconShare from "@/assets/icons/icon-share.svg?react";
@@ -40,14 +37,11 @@ import IconDotVertical from "@/assets/icons/icon-dotvertical.svg?react";
 import IconLeft from "@/assets/icons/icon-left.svg?react";
 import ProfilePink from "@/assets/icons/multicolor/profile-pink.svg?react";
 
-// 첫 화면에서 닫혀 있는 시트는 초기 번들에서 뺀다. 송금 안내·비밀번호 시트는 코드를 받지 못하면
+// 첫 화면에서 닫혀 있는 시트는 초기 번들에서 뺀다. 송금 안내 시트는 코드를 받지 못하면
 // 작성한 편지나 접수한 보탬의 계좌 안내를 잃을 수 있어 함께 싣는다
 // 지연 로딩한 시트는 코드를 받지 못하면 재시도하고, 그래도 실패하면 그 시트만 비우고 안내한다
 const BotemEditFlow = withLazyLoadBoundary(
   dynamic(() => retryImport(() => import("@/widgets/funding/BotemEditFlow")), { ssr: false }),
-);
-const BotemEditSheet = withLazyLoadBoundary(
-  dynamic(() => retryImport(() => import("@/widgets/funding/BotemEditSheet")), { ssr: false }),
 );
 const BotemPopup = withLazyLoadBoundary(
   dynamic(() => retryImport(() => import("@/widgets/funding/BotemPopup")), { ssr: false }),
@@ -82,12 +76,10 @@ const RollingPaperContainer = withLazyLoadBoundary(
 
 type FundingDetailViewBaseProps = {
   fundingId: string;
-  // guest: 비회원 공유 링크 / surprise: 친구 몰래 연 개설자 화면 / owner: 내 펀딩을 연 주인 화면
+  // guest: 공유 링크 / surprise: 친구 몰래 연 개설자 화면 / owner: 내 펀딩을 연 주인 화면
   variant?: "guest" | "surprise" | "owner";
   onBack?: () => void;
-  // 공유 화면에서 로그인해 돌아온 회원이 어느 버튼에서 출발했는지
-  memberIntent?: ShareMemberIntent;
-  // 서버가 쿠키로 확인한 로그인 여부. 새로고침해 복귀 쿼리가 사라져도 회원임을 유지한다
+  // 서버가 쿠키로 확인한 로그인 여부
   isLoggedIn?: boolean;
   // 마감된 내 펀딩(생일·서프라이즈)의 '롤링페이퍼 보기'를 누를 수 있는지 (롤링페이퍼 공개 여부)
   rollingPaperOpened?: boolean;
@@ -167,7 +159,6 @@ export default function FundingDetailView({
   fundingId,
   variant = "guest",
   onBack,
-  memberIntent,
   isLoggedIn = false,
   rollingPaperOpened = false,
   rollingPaperLoading = false,
@@ -185,51 +176,25 @@ export default function FundingDetailView({
   const isOwner = variant === "owner";
   const isGuest = variant === "guest";
   const showRollingPaperCta = (isOwner || isSurprise) && funding.closed;
-  // 하단 CTA 버튼을 누르면 회원/비회원 구분 Dialog를 띄운다. 값은 어느 버튼에서 왔는지
-  // 어느 버튼에서 왔는지에 따라 '예'(로그인 후 복귀 경로)·'아니오'(비회원 플로우)가 갈린다
-  const [memberCheckFrom, setMemberCheckFrom] = useState<ShareMemberIntent | null>(null);
   const { login, isLocked: isLoginLocked } = useKakaoLogin();
-  // 로그인을 요청한 버튼에만 로딩을 표시하고 다른 버튼은 비활성으로 둔다
-  const [loginFrom, setLoginFrom] = useState<ShareMemberIntent | null>(null);
-  const [isGuestFindOpen, setIsGuestFindOpen] = useState(false);
-  // 확인에 성공해도 시트가 닫히기 전까지 잠가 둔다. 실패하거나 다시 열 때 푼다
-  const [isGuestFinding, setIsGuestFinding] = useState(false);
   // 서프라이즈 개설자 화면은 로그인한 개설자만 열 수 있다
-  const isMember = memberIntent !== undefined || isLoggedIn || isSurprise;
-  // 비회원이 '보태러가기'에서 확인을 마치거나 회원이 보태러가기로 돌아오면 하단이 '메시지 보태기'/'보태기'로 바뀐다
-  const [isContributeReady, setIsContributeReady] = useState(memberIntent === "contribute");
+  const isMember = isLoggedIn || isSurprise;
   const {
-    accessGuest,
-    guestFindError,
     myContributions,
-    memberHasNoBotem,
     isCheckingMember,
     isCheckingMyBotem,
     hasConfirmedMyBotem,
     myUnconfirmedCount,
     myBotemFriends,
-    showNoBotemNotice,
-    closeNoBotemNotice,
-  } = useMyBotem({
-    shareKey,
-    isGuest,
-    isMember,
-    memberIntent,
-    participants: source.detail?.participants ?? [],
-  });
-  // 비회원 화면에서는 401 요청이 나가지 않도록 로그인 복귀한 회원일 때만 조회한다
+  } = useMyBotem({ shareKey, isGuest, isMember, participants: source.detail?.participants ?? [] });
+  // 비로그인 화면에서는 401 요청이 나가지 않도록 로그인한 회원일 때만 조회한다
   const { data: profile } = useMyProfileQuery(isMember);
   const memberName = profile?.name ?? undefined;
   // 받은 입금을 확인해야 하는 쪽(서프라이즈 개설자·펀딩 주인)
   const confirmsDeposits = isSurprise || isOwner;
   const hasParticipants = profiles.length + funding.extraParticipantCount > 0;
   const showParticipantTooltip = confirmsDeposits ? unconfirmedCount > 0 : funding.canParticipate;
-  // 회원이 '내 보탬 확인'으로 로그인해 돌아오면 팝업을 바로 연다. 보태러가기로 돌아오면 자동으로 열지 않는다
-  const [isPopupOpen, setIsPopupOpen] = useState(memberIntent === "myBotem");
-  // 시트를 자동으로 여는 신호는 한 번만 쓴다. 쿼리가 남으면 새로고침 때마다 시트가 다시 열린다 (보태러가기 쿼리는 새로고침해도 모드가 유지되도록 둔다)
-  useEffect(() => {
-    if (memberIntent === "myBotem") window.history.replaceState(null, "", window.location.pathname);
-  }, [memberIntent]);
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
   const showExtendedToast = usePendingToast(useFundingExtendToastStore);
   const [isDepositOpen, setIsDepositOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -243,10 +208,7 @@ export default function FundingDetailView({
     setIsContributeOpen,
     isLetterOpen,
     setIsLetterOpen,
-    isPasswordOpen,
-    setIsPasswordOpen,
     isExitOpen,
-    isMessageOnly,
     setIsExitOpen,
     flowKey,
     contributeAmount,
@@ -255,7 +217,6 @@ export default function FundingDetailView({
     cancelAmountConfirm,
     confirmAmount,
     setLetter,
-    setPassword,
     isSubmitting,
     markTransferSent,
     submitted,
@@ -266,14 +227,13 @@ export default function FundingDetailView({
     submitContribution,
     completeTransfer,
     handleExitConfirm,
-  } = useContributionFlow({ shareKey, isMember });
+  } = useContributionFlow({ shareKey });
   // 금액 달성(마감)·기간 마감·서버가 알려준 조기 마감 모두 닫힌 펀딩이다
   const closedLabel = getClosedLabel({ percent: funding.progress, deadline: funding.deadline });
   const isClosed = funding.closed || closedLabel !== null;
   // 메시지 보태기까지 닫히면(마감 후) 보태기 버튼을 모두 숨긴다. 이전에 보탠 사람의 '내 보탬 확인'은 남긴다
-  const isContributeMode = !hasConfirmedMyBotem && (isContributeReady || memberHasNoBotem);
   const showBottomCta =
-    isGuest && !isCheckingMember && (!isContributeMode || funding.canParticipate);
+    isGuest && isMember && !isCheckingMember && (hasConfirmedMyBotem || funding.canParticipate);
 
   return (
     <PageExitMotion exit={pageExit}>
@@ -392,13 +352,24 @@ export default function FundingDetailView({
             />
           </MountOnOpen>
         )}
+        {/* 비로그인은 보탤 수 없어 로그인부터 받는다. 로그인·가입 뒤 이 화면으로 돌아온다 */}
+        {isGuest && !isMember && (
+          <BottomCTA
+            type="kakao"
+            label={
+              funding.canParticipate ? "카카오로 3초 만에 보태기" : "카카오 로그인하고 내 보탬 확인"
+            }
+            isLoading={isLoginLocked}
+            onClick={() => login(`/share/${encodeURIComponent(shareKey)}`)}
+          />
+        )}
         {showBottomCta && (
           <BottomCTA>
             {hasConfirmedMyBotem ? (
               <Button size="xlarge" variant="fill" onClick={() => setIsPopupOpen(true)}>
                 내 보탬 확인
               </Button>
-            ) : isContributeMode ? (
+            ) : (
               <>
                 <Button size="xlarge" variant="weak" onClick={startMessage}>
                   메시지 보태기
@@ -409,87 +380,9 @@ export default function FundingDetailView({
                   </Button>
                 )}
               </>
-            ) : (
-              <>
-                <Button
-                  size="xlarge"
-                  variant="weak"
-                  disabled={isLoginLocked && loginFrom !== "myBotem"}
-                  states={isLoginLocked && loginFrom === "myBotem" ? "loading" : "default"}
-                  onClick={() => setMemberCheckFrom("myBotem")}>
-                  내 보탬 확인
-                </Button>
-                {funding.canParticipate && (
-                  <Button
-                    size="xlarge"
-                    variant="fill"
-                    disabled={isLoginLocked && loginFrom !== "contribute"}
-                    states={isLoginLocked && loginFrom === "contribute" ? "loading" : "default"}
-                    onClick={() => setMemberCheckFrom("contribute")}>
-                    보태러 가기
-                  </Button>
-                )}
-              </>
             )}
           </BottomCTA>
         )}
-        {/* 일치하는 보탬이 있을 때만 확인 완료로 본다. 없으면 시트를 닫지 않고 안내해 재입력하게 한다 */}
-        <MountOnOpen open={isGuestFindOpen}>
-          <BotemEditSheet
-            open={isGuestFindOpen}
-            isPending={isGuestFinding || accessGuest.isPending}
-            errorMessage={guestFindError}
-            onClose={() => {
-              accessGuest.reset();
-              setIsGuestFindOpen(false);
-            }}
-            onSubmit={(name, password) => {
-              setIsGuestFinding(true);
-              accessGuest.mutate(
-                { participantName: name, guestPassword: password },
-                {
-                  onSuccess: () => {
-                    useGuestBotemStore.getState().setIdentity(shareKey, name, password);
-                    setIsGuestFindOpen(false);
-                    setIsPopupOpen(true);
-                  },
-                  onError: () => setIsGuestFinding(false),
-                },
-              );
-            }}
-          />
-        </MountOnOpen>
-        {/* 확인 시트 밖(수정 진입)에서 본인 확인이 실패했을 때 안내한다 */}
-        {!isGuestFindOpen && guestFindError && (
-          <Dialog kind="alert" open title={guestFindError} onConfirm={accessGuest.reset} />
-        )}
-        <Dialog
-          kind="alert"
-          open={showNoBotemNotice}
-          title="이 펀딩에 보탠 내역이 없어요"
-          onConfirm={() => closeNoBotemNotice()}
-        />
-        <Dialog
-          kind="confirm"
-          open={memberCheckFrom !== null}
-          title="이미 보탬 회원이신가요?"
-          description="비회원이여도 보태러갈 수 있어요"
-          confirmColor="neutral"
-          onCancel={() => {
-            if (memberCheckFrom === "myBotem") {
-              setIsGuestFinding(false);
-              setIsGuestFindOpen(true);
-            } else setIsContributeReady(true);
-            setMemberCheckFrom(null);
-          }}
-          onConfirm={() => {
-            if (memberCheckFrom) {
-              setLoginFrom(memberCheckFrom);
-              login(getShareReturnPath(shareKey, memberCheckFrom));
-            }
-            setMemberCheckFrom(null);
-          }}
-        />
         {isGuest ? (
           <MountOnOpen open={isPopupOpen && hasConfirmedMyBotem}>
             <MyBotemSheet
@@ -501,16 +394,7 @@ export default function FundingDetailView({
               onClose={closePopup}
               onEditClick={() => {
                 closePopup();
-                if (isMember) {
-                  setIsEditOpen(true);
-                  return;
-                }
-                // 비회원은 수정 전에 이름·비밀번호로 내 보탬(과 접근 토큰)을 먼저 받아 온다
-                const { name, password } = useGuestBotemStore.getState();
-                accessGuest.mutate(
-                  { participantName: name ?? "", guestPassword: password ?? "" },
-                  { onSuccess: () => setIsEditOpen(true) },
-                );
+                setIsEditOpen(true);
               }}
             />
           </MountOnOpen>
@@ -599,16 +483,12 @@ export default function FundingDetailView({
             open={isEditOpen}
             recipientName={funding.hostName}
             shareKey={shareKey}
-            contribution={
-              (isMember ? myContributions.data?.contributions[0] : accessGuest.data) ?? undefined
-            }
-            skipIdentity={hasConfirmedMyBotem}
-            isLoggedIn={isMember}
+            contribution={myContributions.data?.contributions[0]}
             memberName={memberName}
             onClose={() => setIsEditOpen(false)}
           />
         </MountOnOpen>
-        {/* 앞 단계 시트는 열어 둔 채 위에 다음 시트를 띄워(금액 → 편지 → 비밀번호), 이전을 누르면 직전 시트로 돌아온다 */}
+        {/* 앞 단계 시트는 열어 둔 채 위에 다음 시트를 띄워(금액 → 편지), 이전을 누르면 직전 시트로 돌아온다 */}
         <MountOnOpen open={isContributeOpen}>
           <FundingContributeSheet
             key={`contribute-${flowKey}`}
@@ -635,16 +515,13 @@ export default function FundingDetailView({
             key={`letter-${flowKey}`}
             open={isLetterOpen}
             recipientName={funding.hostName}
-            isLoggedIn={isMember}
             memberName={memberName}
             onClose={() => setIsLetterOpen(false)}
             onExit={requestExit}
             isNextPending={isSubmitting}
             onNext={values => {
               setLetter(values);
-              // 회원은 비밀번호를 정하지 않으므로 바로 제출한다
-              if (!isMember) setIsPasswordOpen(true);
-              else submitContribution();
+              submitContribution();
             }}
           />
         </MountOnOpen>
@@ -661,18 +538,6 @@ export default function FundingDetailView({
             onComplete={completeTransfer}
           />
         )}
-        <FundingPasswordSheet
-          open={isPasswordOpen}
-          hostName={funding.hostName}
-          messageOnly={isMessageOnly}
-          isPending={isSubmitting}
-          onClose={requestExit}
-          onPrev={() => setIsPasswordOpen(false)}
-          onComplete={password => {
-            setPassword(password);
-            submitContribution(password);
-          }}
-        />
         <Dialog
           kind="confirm"
           open={isExitOpen}

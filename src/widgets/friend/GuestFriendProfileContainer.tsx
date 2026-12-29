@@ -91,7 +91,7 @@ export default function GuestFriendProfileContainer({
               profile={data}
               fundingNotice={
                 <InfoBox
-                  text="로그인 없이 바로 보탤 수 있어요"
+                  text="카카오 로그인하고 바로 보탤 수 있어요"
                   icon={<IconFundingOpen aria-hidden />}
                 />
               }

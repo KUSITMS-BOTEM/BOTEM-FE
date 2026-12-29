@@ -105,12 +105,12 @@ describe("FundingCompleteContainer", () => {
   });
 
   it("완료 페이지를 떠나면 보태기 플로우 입력값이 초기화된다", () => {
-    useFundingContributionStore.getState().setPassword("1234");
+    useFundingContributionStore.getState().setAmount(50000);
     mockQuery({ data: detail, isError: false, refetch: vi.fn() });
     const { unmount } = renderContainer();
 
     unmount();
 
-    expect(useFundingContributionStore.getState().password).toBe("");
+    expect(useFundingContributionStore.getState().amount).toBe(0);
   });
 });
