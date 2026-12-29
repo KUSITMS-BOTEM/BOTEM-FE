@@ -85,7 +85,7 @@
     "style-dictionary": "^5.8.1",
     "subset-font": "^2.10.0",
     "tailwindcss": "^4",
-    "typescript": "^5",
+    "typescript": "^6",
     "vite": "latest",
     "vite-plugin-svgr": "^5.2.0",
     "vitest": "^5"
