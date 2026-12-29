@@ -182,8 +182,7 @@ jobs:
         if: ${{ !cancelled() && needs.unit-scope.result != 'cancelled' && needs.unit-shard.result != 'cancelled' }}
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.BOTEM_DISCORD_PR_ISSUE_WEBHOOK_URL }}
-          # Dependabot 알림은 새 채널의 웹훅 이름을 그대로 쓰도록 이름을 비운다
-          BOT_NAME: ${{ github.actor != 'dependabot[bot]' && 'BOTEM 알림봇 💰' || '' }}
+          BOT_NAME: BOTEM 알림봇 💰
           TEST_OUTCOME: ${{ steps.test.outcome }}
           MODE: ${{ needs.unit-scope.outputs.mode }}
           EVENT_NAME: ${{ github.event_name }}
@@ -250,18 +249,11 @@ jobs:
             exit 0
           fi
 
-          # Dependabot 알림(BOT_NAME 없음)은 디스코드 상태 문구만 바꾼다. 괄호 안 사유는 그대로 남는다
-          if [ -z "$BOT_NAME" ]; then
-            STATUS="${STATUS/#✅ 테스트 통과/✅ 테스트 통과, 하~ 깔끔하군.}"
-            STATUS="${STATUS/#❌ 테스트 실패/❌ 테스트 실패, 안주가 좀 탔어.}"
-            STATUS="${STATUS/#⚠️ 테스트 실행 못 함/⚠️ 테스트 실행 못 함, 술상 차리기 전부터 문제가 생겼군.}"
-          fi
-
           jq -n \
             --arg status "$STATUS" --argjson color "$COLOR" \
             --arg title "$TITLE" --arg link "$LINK" \
             --arg scope "$SCOPE" --arg tests "$TESTS" --arg coverage "$COVERAGE" \
-            'def t(a; b): if env.BOT_NAME == "" then b else a end; {
+            '{
               username: env.BOT_NAME,
               content: ("📢 **[FE] " + $status + "**"),
               embeds: [{
@@ -269,16 +261,16 @@ jobs:
                 url: $link,
                 color: $color,
                 fields: [
-                  {name: t("🌿 브랜치"; "🌿 오늘의 자리"), value: ("`" + env.HEAD_BRANCH + "`"), inline: true},
-                  {name: t("👤 실행한 사람"; "👤 잔을 든 사람"), value: env.ACTOR, inline: true},
-                  {name: t("🎯 범위"; "🎯 살펴본 구역"), value: $scope, inline: true},
-                  {name: t("🧪 테스트"; "🧪 시식 결과"), value: $tests, inline: true},
-                  {name: t("📊 커버리지"; "📊 맛본 범위"), value: $coverage, inline: false},
-                  {name: t("🔗 실행 로그"; "🔗 주방 기록"), value: ("[GitHub Actions에서 보기](" + env.RUN_URL + ")"), inline: false}
+                  {name: "🌿 브랜치", value: ("`" + env.HEAD_BRANCH + "`"), inline: true},
+                  {name: "👤 실행한 사람", value: env.ACTOR, inline: true},
+                  {name: "🎯 범위", value: $scope, inline: true},
+                  {name: "🧪 테스트", value: $tests, inline: true},
+                  {name: "📊 커버리지", value: $coverage, inline: false},
+                  {name: "🔗 실행 로그", value: ("[GitHub Actions에서 보기](" + env.RUN_URL + ")"), inline: false}
                 ],
-                footer: {text: t("BOTEM Frontend 💰 CI"; "BOTEM Frontend 💰 하~ 한 잔하고 가자고.")}
+                footer: {text: "BOTEM Frontend 💰 CI"}
               }]
-            } | if .username == "" then del(.username) else . end' | curl -sf -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK_URL"
+            }' | curl -sf -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK_URL"
 
       # 새 커밋이 올라오면 새로 쌓지 않고 같은 코멘트(header로 구분)를 갱신한다.
       # 포크 PR은 토큰이 읽기 전용이라 건너뛴다 — unit-test는 필수 체크라 이 단계로 실패하면 안 된다
