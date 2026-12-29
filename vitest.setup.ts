@@ -41,6 +41,11 @@ if (typeof HTMLDialogElement !== "undefined") {
 // 날짜 휠 피커는 jsdom에서 조작할 수 없어 버튼으로 대체한다. 실제 휠 동작은 브라우저에서 확인한다
 vi.mock("react-mobile-picker", () => import("@/__tests__/mockMobilePicker"));
 
+// 완료 시트는 열리면 저장 이미지를 미리 만든다. jsdom은 그림을 그리지 못하는데 노드마다 스타일 복제만 몇 초씩 돌아 테스트가 시간 초과된다
+vi.mock("html-to-image", () => ({
+  toSvg: () => Promise.reject(new Error("jsdom에서는 이미지를 만들 수 없다")),
+}));
+
 // 병렬 실행 부하로 느려질 때 findBy·waitFor가 기본 1초에 먼저 실패하지 않게 한다. node 환경 테스트에는 DOM이 없다
 if (typeof document !== "undefined") {
   const { configure } = await import("@testing-library/react");
