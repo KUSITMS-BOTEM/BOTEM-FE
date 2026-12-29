@@ -25,16 +25,14 @@ beforeEach(() => {
 });
 
 describe("useMarkTransferSentMutation", () => {
-  it("회원은 비밀번호 없이(null) 호출하고 내 보탬·펀딩 상세 캐시를 무효화한다", async () => {
+  it("송금 완료를 표시하고 내 보탬·펀딩 상세 캐시를 무효화한다", async () => {
     const invalidate = vi.spyOn(queryClient, "invalidateQueries");
     const { result } = renderHook(() => useMarkTransferSentMutation("share-key-5"), { wrapper });
 
     result.current.mutate({ contributionId: 9 });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(contributionService.markTransferSent).toHaveBeenCalledWith("share-key-5", 9, {
-      guestPassword: null,
-    });
+    expect(contributionService.markTransferSent).toHaveBeenCalledWith("share-key-5", 9);
     expect(invalidate).toHaveBeenCalledWith({ queryKey: myContributionsQueryKey("share-key-5") });
     expect(invalidate).toHaveBeenCalledWith({
       queryKey: fundingDetailQueryKey("share-key-5"),
@@ -54,17 +52,6 @@ describe("useMarkTransferSentMutation", () => {
     expect(invalidate).toHaveBeenCalledWith({
       queryKey: fundingDetailQueryKey("share-key-5"),
       exact: true,
-    });
-  });
-
-  it("비회원은 비밀번호를 함께 보낸다", async () => {
-    const { result } = renderHook(() => useMarkTransferSentMutation("share-key-5"), { wrapper });
-
-    result.current.mutate({ contributionId: 9, guestPassword: "1234" });
-
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(contributionService.markTransferSent).toHaveBeenCalledWith("share-key-5", 9, {
-      guestPassword: "1234",
     });
   });
 });

@@ -9,7 +9,6 @@ import { useKakaoLogin } from "@/hooks/mutations/auth/useKakaoLogin";
 import { useFundingDetailQuery } from "@/hooks/queries/funding/useFundingDetailQuery";
 import { ApiError } from "@/types/api";
 import { formatRevealLabel } from "@/utils/funding/formatDeadline";
-import type { ShareMemberIntent } from "@/utils/funding/shareMemberIntent";
 import FundingDetailView from "@/widgets/funding/FundingDetailView";
 import FundingLockedView from "@/widgets/funding/FundingLockedView";
 import FundingDetailViewSkeleton from "@/widgets/funding/skeleton/FundingDetailViewSkeleton";
@@ -17,7 +16,6 @@ import FundingDetailViewSkeleton from "@/widgets/funding/skeleton/FundingDetailV
 type FundingDetailLoaderProps = {
   shareKey: string;
   onBack?: () => void;
-  memberIntent?: ShareMemberIntent;
   isLoggedIn?: boolean;
   // 서프라이즈 펀딩이면 넘긴다. 받는 사람의 403 응답에는 공개 시각이 없어 서버가 비로그인으로 받아 둔 값을 쓴다
   surprise?: { revealAt: string | null };

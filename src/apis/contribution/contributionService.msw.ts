@@ -147,66 +147,6 @@ export const contributionHandlers = [
       error: null,
     });
   }),
-  // 로컬 개발용: 이름 "민지" + 비밀번호 "1234"만 일치한다. 다른 값은 서버처럼 FUNDING_025(403)
-  http.post("*/api/fundings/share/:shareKey/contributions/guest/access", async ({ request }) => {
-    await delay(400);
-    const { participantName, guestPassword } = (await request.json()) as {
-      participantName: string;
-      guestPassword: string;
-    };
-    if (participantName !== "민지" || guestPassword !== "1234") {
-      return HttpResponse.json(
-        {
-          success: false,
-          data: null,
-          error: { code: "FUNDING_025", message: "비밀번호가 일치하지 않습니다.", detail: null },
-        },
-        { status: 403 },
-      );
-    }
-    return HttpResponse.json({
-      success: true,
-      data: {
-        contributionId: 31,
-        participantName,
-        amount: 10000,
-        status: "PENDING_CONFIRMATION",
-        message: "생일 축하해!",
-        paperTemplateCode: "BLUE_DOT_GRID",
-        decorationCode: "PARTY_POPPER",
-        photoUrl: null,
-        voiceUrl: null,
-        voiceDurationSeconds: null,
-        accessToken: "mock-guest-token",
-        accessTokenExpiresAt: "2026-12-31T00:00:00Z",
-      },
-      error: null,
-    });
-  }),
-  // 로컬 개발용: 접근 토큰 헤더가 없으면 서버처럼 FUNDING_033(401). 요청 body를 그대로 반영해 돌려준다
-  http.patch("*/api/fundings/share/:shareKey/contributions/guest", async ({ request }) => {
-    await delay(400);
-    if (!request.headers.get("X-Guest-Contribution-Token")) {
-      return HttpResponse.json(
-        {
-          success: false,
-          data: null,
-          error: {
-            code: "FUNDING_033",
-            message: "비회원 보탬 접근 토큰이 올바르지 않습니다.",
-            detail: null,
-          },
-        },
-        { status: 401 },
-      );
-    }
-    const body = (await request.json()) as Record<string, unknown>;
-    return HttpResponse.json({
-      success: true,
-      data: { contributionId: 31, amount: 10000, status: "PENDING_CONFIRMATION", ...body },
-      error: null,
-    });
-  }),
   http.patch(
     "*/api/fundings/share/:shareKey/contributions/:contributionId",
     async ({ request, params }) => {
@@ -248,10 +188,10 @@ export const contributionHandlers = [
   ),
   http.post("*/api/fundings/share/:shareKey/contributions/message-only", async ({ request }) => {
     await delay(500);
-    const body = (await request.json()) as { participantName?: string };
+    const body = (await request.json()) as Record<string, unknown>;
     const data = {
       contributionId: 99,
-      participantName: body.participantName ?? "회원",
+      participantName: "회원",
       status: "MESSAGE_ONLY",
     };
     myContribution = toMyContribution(data, body);
@@ -263,10 +203,10 @@ export const contributionHandlers = [
   }),
   http.post("*/api/fundings/share/:shareKey/contributions", async ({ request }) => {
     await delay(500);
-    const body = (await request.json()) as { participantName?: string; amount: number };
+    const body = (await request.json()) as Record<string, unknown> & { amount: number };
     const data = {
       contributionId: 98,
-      participantName: body.participantName ?? "회원",
+      participantName: "회원",
       amount: body.amount,
       status: "AWAITING_TRANSFER",
       payoutAccount: {

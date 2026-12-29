@@ -14,9 +14,7 @@ import { MotionGlobalConfig } from "framer-motion";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 
-import { ApiError } from "@/types/api";
 import { useFundingContributionStore } from "@/store/fundingContributionStore";
-import { useGuestBotemStore } from "@/store/guestBotemStore";
 import { FUNDING_DETAIL as DETAIL } from "@/widgets/funding/__tests__/fixtures/fundingDetail";
 import { useFundingExtendToastStore } from "@/store/pendingToastStore";
 import type { OwnerFundingDetailResponse } from "@/types/funding/ownerFundingDetail";
@@ -54,45 +52,6 @@ vi.mock("@/hooks/queries/contribution/useMyContributionsQuery", () => ({
     myContributionsQueryMock(fundingId, enabled),
 }));
 
-// 비회원 보탬 확인(POST guest/access). 실패는 훅처럼 error 상태로 돌려줘 시트 안내를 그리게 한다
-let accessGuestFailure: Error | null = null;
-const accessGuestMock = vi.fn();
-vi.mock("@/hooks/mutations/contribution/useAccessGuestContributionMutation", async () => {
-  const { useState } = await import("react");
-  return {
-    useAccessGuestContributionMutation: () => {
-      const [error, setError] = useState<Error | null>(null);
-      const [data, setData] = useState<Record<string, unknown> | undefined>();
-      return {
-        error,
-        data,
-        isPending: false,
-        reset: () => setError(null),
-        mutate: (body: unknown, options?: { onSuccess?: () => void }) => {
-          accessGuestMock(body);
-          if (accessGuestFailure) setError(accessGuestFailure);
-          else {
-            setData({
-              contributionId: 31,
-              participantName: "민지",
-              status: "PENDING_CONFIRMATION",
-              message: "지유야 생일 축하해!\n올해도 같이 많이 웃자",
-              paperTemplateCode: "LIME_VIVID_SOLID",
-              decorationCode: null,
-              photoUrl: null,
-              voiceUrl: null,
-              voiceDurationSeconds: null,
-              voiceTranscript: null,
-              accessToken: "mock-guest-token",
-            });
-            options?.onSuccess?.();
-          }
-        },
-      };
-    },
-  };
-});
-
 vi.mock("next/image", () => ({
   default: ({ alt, ...props }: { alt: string } & Record<string, unknown>) => (
     // eslint-disable-next-line @next/next/no-img-element
@@ -116,6 +75,19 @@ beforeAll(() => {
 });
 
 type User = ReturnType<typeof userEvent.setup>;
+
+const MY_CONTRIBUTION = {
+  contributionId: 31,
+  participantName: "민지",
+  status: "PENDING_CONFIRMATION",
+  message: "지유야 생일 축하해!\n올해도 같이 많이 웃자",
+  paperTemplateCode: "LIME_VIVID_SOLID",
+  decorationCode: null,
+  photoUrl: null,
+  voiceUrl: null,
+  voiceDurationSeconds: null,
+  voiceTranscript: null,
+};
 // 입금 확인 시트가 확인 대기 목록을 조회하므로 빈 목록 응답을 준비한다. 보태기 제출·송금 확인은 성공 응답을 준다
 const server = setupServer(
   http.post("*/api/fundings/share/:shareKey/contributions", () =>
@@ -150,8 +122,8 @@ const server = setupServer(
       error: null,
     }),
   ),
-  http.patch("*/api/fundings/share/:shareKey/contributions/guest", async ({ request }) =>
-    HttpResponse.json({ success: true, data: await request.json(), error: null }),
+  http.patch("*/api/fundings/share/:shareKey/contributions/:contributionId", () =>
+    HttpResponse.json({ success: true, data: MY_CONTRIBUTION, error: null }),
   ),
   http.get("*/api/fundings/:fundingId/contributions/pending", () =>
     HttpResponse.json({
@@ -263,29 +235,11 @@ const completeTransfer = async (user: User) => {
   await user.click(within(dialog).getByRole("button", { name: "예" }));
 };
 
-// 비회원 '보태러가기': 회원/비회원 Dialog에서 아니오를 고르면 하단이 '메시지 보태기'/'보태기'로 바뀐다
-const enterGuestContributeMode = async (user: User) => {
-  await user.click(screen.getByRole("button", { name: "보태러 가기" }));
-  await user.click(screen.getByRole("button", { name: "아니오" }));
-};
-
-// 비회원 '내 보탬 확인': 아니오 → 이름·비밀번호 입력 → 확인
-const confirmGuestMyBotem = async (user: User) => {
-  await user.click(screen.getByRole("button", { name: "내 보탬 확인" }));
-  await user.click(screen.getByRole("button", { name: "아니오" }));
-  await user.type(await screen.findByRole("textbox", { name: "이름" }), "민지");
-  await user.type(screen.getByLabelText("비밀번호 4자리"), "1234");
-  await user.click(screen.getByRole("button", { name: "확인" }));
-};
-
-const writeLetter = async (user: User, { withName }: { withName: boolean }) => {
+const writeLetter = async (user: User) => {
   const letter = await screen.findByRole("textbox", { name: "편지 내용" });
   // plaintext-only는 user-event가 편집 가능으로 보지 않아 내용을 넣고 input 이벤트를 직접 발생시킨다
   letter.textContent = "생일 축하해!";
   fireEvent.input(letter);
-  if (withName) {
-    await user.type(screen.getByRole("textbox", { name: "친구에게 보여질 이름" }), "민수");
-  }
   await clickTopmost(user, "다음");
 };
 
@@ -296,13 +250,18 @@ const confirmAmount = async (user: User) => {
   await user.click(within(dialog).getByRole("button", { name: "예" }));
 };
 
-// 금액 입력 → 편지 작성까지 진행해 비밀번호 시트 직전 단계로 간다
-const goToPasswordSheet = async (user: User) => {
-  await enterGuestContributeMode(user);
+// 금액 입력 → 확정까지 진행해 편지 시트를 연다
+const goToLetterSheet = async (user: User) => {
   await user.click(screen.getByRole("button", { name: "보태기" }));
   await user.type(await screen.findByRole("textbox", { name: "보탬 금액" }), "50000");
   await confirmAmount(user);
-  await writeLetter(user, { withName: true });
+  await screen.findByRole("textbox", { name: "편지 내용" });
+};
+
+const goToTransferGuide = async (user: User) => {
+  await goToLetterSheet(user);
+  await writeLetter(user);
+  await screen.findByRole("heading", { level: 1, name: /민재의 계좌로/ });
 };
 
 describe("FundingDetailView", () => {
@@ -316,21 +275,17 @@ describe("FundingDetailView", () => {
 
   afterEach(() => {
     useFundingContributionStore.getState().reset();
-    useGuestBotemStore.getState().reset();
     replaceMock.mockClear();
     kakaoLoginMock.mockClear();
-    accessGuestMock.mockClear();
     myContributionsQueryMock.mockClear();
     myContributions = { isPending: false };
-    accessGuestFailure = null;
   });
 
-  it("펀딩 제목과 하단 '내 보탬 확인'·'보태러가기' 버튼을 보여주고 프로필 묶음 버튼은 없다", () => {
+  it("펀딩 제목과 하단 카카오 로그인 버튼을 보여주고 프로필 묶음 버튼은 없다", () => {
     render(<FundingDetailView detail={DETAIL} fundingId="1" />);
 
     expect(screen.getByRole("heading", { level: 1, name: "민재의 펀딩" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "내 보탬 확인" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "보태러 가기" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "카카오로 3초 만에 보태기" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /나도 민재님께 보태볼까요\?/ })).toBeNull();
   });
 
@@ -396,148 +351,75 @@ describe("FundingDetailView", () => {
     const { unmount } = render(
       <FundingDetailView ownerDetail={ownerDetail} fundingId="1" variant="surprise" />,
     );
-    expect(screen.queryByRole("button", { name: "보태러 가기" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /카카오/ })).not.toBeInTheDocument();
     unmount();
 
     render(<FundingDetailView ownerDetail={ownerDetail} fundingId="1" variant="owner" />);
-    expect(screen.queryByRole("button", { name: "보태러 가기" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /카카오/ })).not.toBeInTheDocument();
   });
 
-  describe("회원/비회원 구분 Dialog", () => {
-    it.each(["내 보탬 확인", "보태러 가기"])("%s를 누르면 구분 Dialog를 연다", async name => {
+  describe("비로그인", () => {
+    it("카카오 버튼을 누르면 이 공유 화면을 복귀 경로로 로그인을 요청하고, 실패하면 다시 누를 수 있다", async () => {
       const user = userEvent.setup();
       render(<FundingDetailView detail={DETAIL} fundingId="1" />);
+      const button = screen.getByRole("button", { name: "카카오로 3초 만에 보태기" });
 
-      await user.click(screen.getByRole("button", { name }));
-
-      expect(
-        await screen.findByRole("heading", { name: "이미 보탬 회원이신가요?" }),
-      ).toBeInTheDocument();
-    });
-
-    it("'내 보탬 확인'에서 예를 누르면 내 보탬 확인 복귀 경로로 카카오 로그인을 요청한다", async () => {
-      const user = userEvent.setup();
-      render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-      await user.click(screen.getByRole("button", { name: "내 보탬 확인" }));
-
-      await user.click(screen.getByRole("button", { name: "예" }));
+      await user.click(button);
 
       expect(kakaoLoginMock).toHaveBeenCalledWith(
         expect.anything(),
-        "/share/share-key-1?member=myBotem",
+        "/share/share-key-1",
         expect.any(Function),
       );
-    });
-
-    it("로그인 요청 중에는 하단 두 버튼을 다시 누를 수 없고, 실패하면 풀린다", async () => {
-      const user = userEvent.setup();
-      render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-      await user.click(screen.getByRole("button", { name: "보태러 가기" }));
-
-      await user.click(screen.getByRole("button", { name: "예" }));
-
-      const myBotem = screen.getByRole("button", { name: "내 보탬 확인" });
-      const contribute = screen.getByRole("button", { name: "보태러 가기" });
-      expect(myBotem).toBeDisabled();
-      expect(contribute).toBeDisabled();
-      expect(contribute).toHaveAttribute("aria-busy", "true");
+      expect(button).toBeDisabled();
+      expect(button).toHaveAttribute("aria-busy", "true");
 
       act(() => kakaoLoginMock.mock.calls[0][2]());
 
-      expect(myBotem).toBeEnabled();
-      expect(contribute).toBeEnabled();
+      expect(button).toBeEnabled();
     });
 
-    it("'보태러가기'에서 예를 누르면 보태러가기 복귀 경로로 카카오 로그인을 요청한다", async () => {
-      const user = userEvent.setup();
-      render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-      await user.click(screen.getByRole("button", { name: "보태러 가기" }));
-
-      await user.click(screen.getByRole("button", { name: "예" }));
-
-      expect(kakaoLoginMock).toHaveBeenCalledWith(
-        expect.anything(),
-        "/share/share-key-1?member=contribute",
-        expect.any(Function),
-      );
-    });
-  });
-
-  describe("비회원 내 보탬 확인", () => {
-    it("이름·비밀번호를 입력하면 하단에 '내 보탬 확인'만 남고 시트가 자동으로 열리며 스토어에 담긴다", async () => {
-      const user = userEvent.setup();
-      render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-      expect(screen.queryByRole("dialog", { name: "내 보탬 확인" })).not.toBeInTheDocument();
-
-      await confirmGuestMyBotem(user);
-
-      expect(await screen.findByRole("dialog", { name: "내 보탬 확인" })).toBeInTheDocument();
-      expect(screen.getAllByRole("button", { name: "내 보탬 확인" })).toHaveLength(1);
-      expect(screen.queryByRole("button", { name: "보태러 가기" })).not.toBeInTheDocument();
-      expect(useGuestBotemStore.getState()).toMatchObject({
-        shareKey: "share-key-1",
-        name: "민지",
-        password: "1234",
-      });
-    });
-
-    it("일치하는 보탬이 없으면 시트에 안내만 띄우고 닫지 않으며 보태러 가기로 바뀌지 않는다", async () => {
-      accessGuestFailure = new ApiError("FUNDING_025");
-      const user = userEvent.setup();
+    it("보태기 버튼은 없고 회원 보탬 조회를 켜지 않는다", () => {
       render(<FundingDetailView detail={DETAIL} fundingId="1" />);
 
-      await confirmGuestMyBotem(user);
-
-      expect(await screen.findByText(/일치하는 보탬이 없어요/)).toBeInTheDocument();
-      expect(screen.getByRole("textbox", { name: "이름" })).toBeInTheDocument();
-      expect(screen.queryByRole("dialog", { name: "내 보탬 확인" })).not.toBeInTheDocument();
-      expect(useGuestBotemStore.getState().shareKey).toBeNull();
-      expect(accessGuestMock).toHaveBeenCalledWith({
-        participantName: "민지",
-        guestPassword: "1234",
-      });
-    });
-
-    it("비밀번호를 여러 번 틀려 잠기면 10분 뒤 다시 시도하라는 문구를 보여준다", async () => {
-      accessGuestFailure = new ApiError("FUNDING_029");
-      const user = userEvent.setup();
-      render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-
-      await confirmGuestMyBotem(user);
-
-      expect(await screen.findByText(/10분 후 다시 시도/)).toBeInTheDocument();
-      expect(useGuestBotemStore.getState().shareKey).toBeNull();
-    });
-
-    it("비회원 화면은 회원 보탬 조회를 켜지 않는다", () => {
-      render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-
+      expect(screen.queryByRole("button", { name: "보태기" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "메시지 보태기" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "내 보탬 확인" })).not.toBeInTheDocument();
       expect(myContributionsQueryMock).toHaveBeenLastCalledWith("share-key-1", false);
     });
 
-    it("이미 확인한 뒤에는 남은 '내 보탬 확인' 버튼으로 시트를 다시 연다", async () => {
+    it("보탤 수 없는 펀딩이면 내 보탬 확인용 문구를 보여준다", () => {
+      render(<FundingDetailView detail={{ ...DETAIL, canParticipate: false }} fundingId="1" />);
+
+      expect(
+        screen.getByRole("button", { name: "카카오 로그인하고 내 보탬 확인" }),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("내 보탬 시트", () => {
+    beforeEach(() => {
+      myContributions = { data: { contributions: [MY_CONTRIBUTION] }, isPending: false };
+    });
+
+    const openMyBotem = async (user: User) => {
+      await user.click(screen.getByRole("button", { name: "내 보탬 확인" }));
+      return screen.findByRole("dialog", { name: "내 보탬 확인" });
+    };
+
+    it("닫은 뒤에도 '내 보탬 확인' 버튼으로 다시 연다", async () => {
       const user = userEvent.setup();
-      render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-      await confirmGuestMyBotem(user);
+      render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
+      await openMyBotem(user);
       await user.click(await screen.findByRole("button", { name: "닫기" }));
       await waitFor(() =>
         expect(screen.queryByRole("dialog", { name: "내 보탬 확인" })).not.toBeInTheDocument(),
       );
 
-      await user.click(screen.getByRole("button", { name: "내 보탬 확인" }));
-
-      expect(await screen.findByRole("dialog", { name: "내 보탬 확인" })).toBeInTheDocument();
+      expect(await openMyBotem(user)).toBeInTheDocument();
     });
 
-    it("다른 펀딩에서 확인한 값은 이 펀딩의 확인 상태로 보지 않는다", () => {
-      useGuestBotemStore.getState().setIdentity("other", "민지", "1234");
-
-      render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-
-      expect(screen.getByRole("button", { name: "보태러 가기" })).toBeInTheDocument();
-    });
-
-    it("시트에서 내 보탬이 맨 위에 '내 보탬' 라벨과 미확인 안내와 함께 보인다", async () => {
+    it("내 보탬이 맨 위에 '내 보탬' 라벨과 미확인 안내와 함께 보인다", async () => {
       const user = userEvent.setup();
       const detail = {
         ...DETAIL,
@@ -546,25 +428,21 @@ describe("FundingDetailView", () => {
           { order: 4, name: "민지", profileImageUrl: null, contributedDate: "2026-11-16" },
         ],
       };
-      render(<FundingDetailView detail={detail} fundingId="1" />);
-      await confirmGuestMyBotem(user);
+      render(<FundingDetailView detail={detail} fundingId="1" isLoggedIn />);
 
-      const sheet = await screen.findByRole("dialog", { name: "내 보탬 확인" });
+      const sheet = await openMyBotem(user);
 
       expect(sheet).toHaveTextContent("내 보탬민지");
       expect(sheet).toHaveTextContent("내 보탬 · 미확인 1개");
       expect(sheet).toHaveTextContent("아직 확인하지 않았어요");
       expect(sheet).toHaveTextContent("2026.11.16");
-      expect(screen.queryByRole("button", { name: "메세지 보태기" })).not.toBeInTheDocument();
     });
 
     it("보탬을 수정해 저장하면 완료 안내를 띄우고, 확인을 눌러야 수정 화면이 닫힌다", async () => {
       const user = userEvent.setup();
-      render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-      await confirmGuestMyBotem(user);
+      render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
+      await openMyBotem(user);
       await user.click(await screen.findByRole("button", { name: /내 보탬 수정하기/ }));
-      // 이미 이름·비밀번호를 입력했으므로 다시 묻지 않고 바로 편지 수정으로 간다
-      expect(screen.queryByLabelText("비밀번호 4자리")).not.toBeInTheDocument();
 
       const letter = await screen.findByRole("textbox", { name: "편지 내용" });
       expect(letter).toHaveTextContent("올해도 같이 많이 웃자");
@@ -584,52 +462,35 @@ describe("FundingDetailView", () => {
     });
   });
 
-  it("보태기를 마치면 돌아왔을 때 하단이 '내 보탬 확인'이 되도록 본인 확인을 기록한다", async () => {
-    const user = userEvent.setup();
-    render(<FundingDetailView detail={DETAIL} fundingId="1" memberIntent="contribute" />);
-    await user.click(screen.getByRole("button", { name: "메시지 보태기" }));
-    await writeLetter(user, { withName: false });
-
-    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/share/share-key-1/complete"));
-    expect(useGuestBotemStore.getState().shareKey).toBe("share-key-1");
-  });
-
-  it("로그인 쿠키가 있는 회원은 쿼리가 없어도(새로고침) 서버에 보탬이 있으면 하단에 '내 보탬 확인'만 보이고 시트는 열리지 않는다", () => {
+  it("로그인 쿠키가 있는 회원은 서버에 보탬이 있으면 하단에 '내 보탬 확인'만 보이고 시트는 열리지 않는다", () => {
     myContributions = { data: { contributions: [{}] }, isPending: false };
     render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
 
     expect(screen.getByRole("button", { name: "내 보탬 확인" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "보태러 가기" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "보태기" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "메시지 보태기" })).not.toBeInTheDocument();
     expect(screen.queryByRole("dialog", { name: "내 보탬 확인" })).not.toBeInTheDocument();
   });
 
-  it("보태러가기로 돌아온 회원은 로그인 쿠키가 있어도 '메시지 보태기'/'보태기'를 보여준다", () => {
-    render(
-      <FundingDetailView detail={DETAIL} fundingId="1" memberIntent="contribute" isLoggedIn />,
-    );
+  describe("회원", () => {
+    it("서버에 보탠 내역이 없으면 '메시지 보태기'/'보태기'만 보인다", () => {
+      myContributions = { data: { contributions: [] }, isPending: false };
+      render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
 
-    expect(screen.getByRole("button", { name: "보태기" })).toBeInTheDocument();
-  });
+      expect(screen.getByRole("button", { name: "메시지 보태기" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "보태기" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "내 보탬 확인" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /카카오/ })).not.toBeInTheDocument();
+      expect(myContributionsQueryMock).toHaveBeenLastCalledWith("share-key-1", true);
+    });
 
-  it("내 보탬 확인으로 돌아오면 주소에서 member 쿼리를 지워 새로고침해도 시트가 다시 열리지 않는다", () => {
-    myContributions = { data: { contributions: [{}] }, isPending: false };
-    window.history.replaceState(null, "", "/share/share-key-1?member=myBotem");
-    render(<FundingDetailView detail={DETAIL} fundingId="1" memberIntent="myBotem" isLoggedIn />);
+    it("보탠 내역을 조회하는 동안에는 하단 버튼을 보여주지 않는다", () => {
+      myContributions = { isPending: true };
+      render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
 
-    expect(window.location.search).toBe("");
-  });
-
-  describe("비회원 보태러가기", () => {
-    it("아니오를 누르면 하단이 '메시지 보태기'/'보태기'로 바뀌고 시트는 자동으로 열리지 않는다", async () => {
-      const user = userEvent.setup();
-      render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-
-      await enterGuestContributeMode(user);
-
-      expect(screen.getByRole("button", { name: "메시지 보태기" })).toBeEnabled();
-      expect(screen.getByRole("button", { name: "보태기" })).toBeEnabled();
-      expect(screen.queryByRole("button", { name: "보태러 가기" })).not.toBeInTheDocument();
-      expect(screen.queryByRole("dialog", { name: "내 보탬 확인" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "내 보탬 확인" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "보태기" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /카카오/ })).not.toBeInTheDocument();
     });
 
     it("서버가 준 남은 금액을 최대 보탬 금액으로 안내한다 (달성률로 역산하지 않는다)", async () => {
@@ -643,134 +504,49 @@ describe("FundingDetailView", () => {
             remainingAmount: 145000,
           }}
           fundingId="1"
+          isLoggedIn
         />,
       );
 
-      await enterGuestContributeMode(user);
       await user.click(screen.getByRole("button", { name: "보태기" }));
       await user.type(await screen.findByRole("textbox", { name: "보탬 금액" }), "145500");
 
       expect(screen.getByText("최대 145,000원까지 보탤 수 있어요")).toBeInTheDocument();
     });
 
-    it("금액 보태기가 닫히면(목표 달성·조기 마감) '메시지 보태기'만 보인다", async () => {
-      const user = userEvent.setup();
+    it("금액 보태기가 닫히면(목표 달성·조기 마감) '메시지 보태기'만 보인다", () => {
       render(
-        <FundingDetailView detail={{ ...DETAIL, canContributeAmount: false }} fundingId="1" />,
+        <FundingDetailView
+          detail={{ ...DETAIL, canContributeAmount: false }}
+          fundingId="1"
+          isLoggedIn
+        />,
       );
-
-      await enterGuestContributeMode(user);
 
       expect(screen.getByRole("button", { name: "메시지 보태기" })).toBeEnabled();
       expect(screen.queryByRole("button", { name: "보태기" })).not.toBeInTheDocument();
     });
 
-    it("메시지 보태기까지 닫히면(마감 후) 보태기 버튼이 모두 사라지고 툴팁도 숨긴다", async () => {
-      const user = userEvent.setup();
+    it("메시지 보태기까지 닫히면(마감 후) 보태기 버튼이 모두 사라지고 툴팁도 숨긴다", () => {
       render(
         <FundingDetailView
           detail={{ ...DETAIL, canContributeAmount: false, canParticipate: false }}
           fundingId="1"
+          isLoggedIn
         />,
       );
 
-      expect(screen.queryByRole("button", { name: "보태러 가기" })).not.toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "내 보탬 확인" })).toBeInTheDocument();
-      expect(screen.queryByText(/메시지로 보탤까요|메시지만 보낼 수/)).not.toBeInTheDocument();
-
-      await user.click(screen.getByRole("button", { name: "내 보탬 확인" }));
-      await user.click(screen.getByRole("button", { name: "아니오" }));
       expect(screen.queryByRole("button", { name: "메시지 보태기" })).not.toBeInTheDocument();
-    });
-
-    it("메시지 보태기는 금액·송금 안내 없이 편지 → 비밀번호 → 완료 페이지로 이동하고 스토어에 편지·비밀번호만 담긴다", async () => {
-      const user = userEvent.setup();
-      render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-      await enterGuestContributeMode(user);
-      await user.click(screen.getByRole("button", { name: "메시지 보태기" }));
-      await writeLetter(user, { withName: true });
-
-      await user.type(await screen.findByLabelText("비밀번호 4자리"), "1234");
-      expect(screen.queryByRole("button", { name: "보태러 가기" })).not.toBeInTheDocument();
-      await user.click(screen.getByRole("button", { name: "완료하기" }));
-
-      await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/share/share-key-1/complete"));
-      const store = useFundingContributionStore.getState();
-      expect(store.amount).toBe(0);
-      expect(store.password).toBe("1234");
-      expect(store.letter?.text).toBe("생일 축하해!");
-    });
-  });
-
-  describe("회원 (공유 화면에서 로그인해 돌아온 경우)", () => {
-    it("내 보탬 확인으로 돌아오면 하단에 '내 보탬 확인'만 남기고 시트를 자동으로 연다", async () => {
-      myContributions = { data: { contributions: [{}] }, isPending: false };
-      render(<FundingDetailView detail={DETAIL} fundingId="1" memberIntent="myBotem" />);
-
-      expect(await screen.findByRole("dialog", { name: "내 보탬 확인" })).toBeInTheDocument();
-      expect(screen.getAllByRole("button", { name: "내 보탬 확인" })).toHaveLength(1);
-      expect(screen.queryByRole("button", { name: "보태러 가기" })).not.toBeInTheDocument();
-    });
-
-    it("서버에 보탠 내역이 없으면 구분 Dialog 없이 바로 '메시지 보태기'/'보태기'만 보인다", () => {
-      myContributions = { data: { contributions: [] }, isPending: false };
-      render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
-
-      expect(screen.getByRole("button", { name: "메시지 보태기" })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "보태기" })).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "내 보탬 확인" })).not.toBeInTheDocument();
-      expect(myContributionsQueryMock).toHaveBeenLastCalledWith("share-key-1", true);
-    });
-
-    it("보태러가기로 돌아왔어도 서버에 보탠 내역이 있으면 '내 보탬 확인'만 보인다", () => {
-      myContributions = { data: { contributions: [{}] }, isPending: false };
-      render(<FundingDetailView detail={DETAIL} fundingId="1" memberIntent="contribute" />);
-
-      expect(screen.getByRole("button", { name: "내 보탬 확인" })).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "보태기" })).not.toBeInTheDocument();
-    });
-
-    it("보탠 내역을 조회하는 동안에는 하단 버튼을 보여주지 않는다", () => {
-      myContributions = { isPending: true };
-      render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
-
-      expect(screen.queryByRole("button", { name: "내 보탬 확인" })).not.toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "보태기" })).not.toBeInTheDocument();
-    });
-
-    it("보탠 내역이 없는 회원이 내 보탬 확인으로 돌아오면 안내만 띄우고 시트는 열지 않는다", async () => {
-      myContributions = { data: { contributions: [] }, isPending: false };
-      const user = userEvent.setup();
-      render(<FundingDetailView detail={DETAIL} fundingId="1" memberIntent="myBotem" />);
-
-      expect(
-        await screen.findByRole("heading", { name: "이 펀딩에 보탠 내역이 없어요" }),
-      ).toBeInTheDocument();
-      expect(screen.queryByRole("dialog", { name: "내 보탬 확인" })).not.toBeInTheDocument();
-
-      await user.click(screen.getByRole("button", { name: "확인" }));
-
-      expect(screen.getByRole("button", { name: "보태기" })).toBeInTheDocument();
-    });
-
-    it("보태러가기로 돌아오면 '메시지 보태기'/'보태기'를 보여주고 시트는 자동으로 열지 않는다", () => {
-      render(<FundingDetailView detail={DETAIL} fundingId="1" memberIntent="contribute" />);
-
-      expect(screen.getByRole("button", { name: "메시지 보태기" })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "보태기" })).toBeInTheDocument();
-      expect(screen.queryByRole("dialog", { name: "내 보탬 확인" })).not.toBeInTheDocument();
+      expect(screen.queryByText(/메시지로 보탤까요|메시지만 보낼 수/)).not.toBeInTheDocument();
     });
 
     it("보태기는 이름·비밀번호 없이 금액 → 편지 → 송금 안내 → 완료 페이지로 이동한다", async () => {
       const user = userEvent.setup();
-      render(<FundingDetailView detail={DETAIL} fundingId="1" memberIntent="contribute" />);
-      await user.click(screen.getByRole("button", { name: "보태기" }));
-      await user.type(await screen.findByRole("textbox", { name: "보탬 금액" }), "50000");
-      await confirmAmount(user);
-
-      await screen.findByRole("textbox", { name: "편지 내용" });
+      render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
+      await goToLetterSheet(user);
       expect(screen.queryByRole("textbox", { name: "친구에게 보여질 이름" })).toBeNull();
-      await writeLetter(user, { withName: false });
+      await writeLetter(user);
 
       const heading = await screen.findByRole("heading", { level: 1, name: /민재의 계좌로/ });
       expect(heading).toHaveTextContent("50,000원");
@@ -784,12 +560,8 @@ describe("FundingDetailView", () => {
 
     it("송금 안내에서 뒤로 가기를 누르면 편지 시트로 돌아가지 않고 종료 확인을 띄운다", async () => {
       const user = userEvent.setup();
-      render(<FundingDetailView detail={DETAIL} fundingId="1" memberIntent="contribute" />);
-      await user.click(screen.getByRole("button", { name: "보태기" }));
-      await user.type(await screen.findByRole("textbox", { name: "보탬 금액" }), "50000");
-      await confirmAmount(user);
-      await writeLetter(user, { withName: false });
-      await screen.findByRole("heading", { level: 1, name: /민재의 계좌로/ });
+      render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
+      await goToTransferGuide(user);
 
       await clickTopmost(user, "뒤로 가기");
 
@@ -801,10 +573,10 @@ describe("FundingDetailView", () => {
 
     it("메시지 보태기는 편지 다음에 비밀번호 없이 바로 완료 페이지로 이동한다", async () => {
       const user = userEvent.setup();
-      render(<FundingDetailView detail={DETAIL} fundingId="1" memberIntent="contribute" />);
+      render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
       await user.click(screen.getByRole("button", { name: "메시지 보태기" }));
 
-      await writeLetter(user, { withName: false });
+      await writeLetter(user);
 
       await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/share/share-key-1/complete"));
       expect(screen.queryByLabelText("비밀번호 4자리")).not.toBeInTheDocument();
@@ -1120,47 +892,10 @@ describe("FundingDetailView", () => {
     ).toBeInTheDocument();
   });
 
-  it("편지 시트에서 다음을 누르면 비밀번호 입력 시트가 나타난다", async () => {
-    const user = userEvent.setup();
-    render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-    expect(screen.queryByLabelText("비밀번호 4자리")).not.toBeInTheDocument();
-
-    await goToPasswordSheet(user);
-
-    expect(await screen.findByLabelText("비밀번호 4자리")).toBeInTheDocument();
-  });
-
-  it("비밀번호 시트에서 이전을 누르면 편지 시트로 돌아온다", async () => {
-    const user = userEvent.setup();
-    render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-    await goToPasswordSheet(user);
-    await screen.findByLabelText("비밀번호 4자리");
-
-    await clickTopmost(user, "이전");
-
-    await waitFor(() => expect(screen.queryByLabelText("비밀번호 4자리")).not.toBeInTheDocument());
-    expect(screen.getByRole("textbox", { name: "편지 내용" })).toHaveTextContent("생일 축하해!");
-  });
-
-  it("비밀번호를 입력하고 보태러 가기를 누르면 입력한 금액이 담긴 송금 안내 시트가 나타난다", async () => {
-    const user = userEvent.setup();
-    render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-    await goToPasswordSheet(user);
-
-    await user.type(await screen.findByLabelText("비밀번호 4자리"), "1234");
-    await user.click(screen.getByRole("button", { name: "보태러 가기" }));
-
-    const heading = await screen.findByRole("heading", { level: 1, name: /민재의 계좌로/ });
-    expect(heading).toHaveTextContent("50,000원");
-  });
-
   it("송금 안내 시트에서 완료하기를 누르면 완료 페이지로 replace 이동한다", async () => {
     const user = userEvent.setup();
-    render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-    await goToPasswordSheet(user);
-    await user.type(await screen.findByLabelText("비밀번호 4자리"), "1234");
-    await user.click(screen.getByRole("button", { name: "보태러 가기" }));
-    await screen.findByRole("heading", { level: 1, name: /민재의 계좌로/ });
+    render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
+    await goToTransferGuide(user);
 
     await user.click(screen.getByRole("checkbox", { name: "송금했어요" }));
     await completeTransfer(user);
@@ -1168,7 +903,7 @@ describe("FundingDetailView", () => {
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/share/share-key-1/complete"));
   });
 
-  it("보태러 가기는 금액 보태기를 제출하고 응답 계좌를 송금 안내에 보여준다", async () => {
+  it("금액 보태기를 제출하고 응답 계좌를 송금 안내에 보여준다", async () => {
     const user = userEvent.setup();
     const submitted = vi.fn();
     server.use(
@@ -1192,25 +927,21 @@ describe("FundingDetailView", () => {
         });
       }),
     );
-    render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-    await goToPasswordSheet(user);
-    await user.type(await screen.findByLabelText("비밀번호 4자리"), "1234");
-    await user.click(screen.getByRole("button", { name: "보태러 가기" }));
+    render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
+    await goToTransferGuide(user);
 
     expect(await screen.findByText(/3333-01-1234567/)).toBeInTheDocument();
-    expect(submitted).toHaveBeenCalledWith(
-      expect.objectContaining({ amount: 50000, participantName: "민수", guestPassword: "1234" }),
-    );
+    expect(submitted).toHaveBeenCalledWith(expect.objectContaining({ amount: 50000 }));
   });
 
-  it("송금했어요 완료 시 transfer-sent에 비회원 비밀번호를 보낸다", async () => {
+  it("송금했어요 완료 시 transfer-sent를 호출한다", async () => {
     const user = userEvent.setup();
     const sent = vi.fn();
     server.use(
       http.post(
         "*/api/fundings/share/:shareKey/contributions/:contributionId/transfer-sent",
-        async ({ params, request }) => {
-          sent(params.contributionId, await request.json());
+        ({ params }) => {
+          sent(params.contributionId);
           return HttpResponse.json({
             success: true,
             data: { contributionId: 2, status: "PENDING_CONFIRMATION" },
@@ -1219,15 +950,12 @@ describe("FundingDetailView", () => {
         },
       ),
     );
-    render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-    await goToPasswordSheet(user);
-    await user.type(await screen.findByLabelText("비밀번호 4자리"), "1234");
-    await user.click(screen.getByRole("button", { name: "보태러 가기" }));
-    await screen.findByRole("heading", { level: 1, name: /민재의 계좌로/ });
+    render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
+    await goToTransferGuide(user);
     await user.click(screen.getByRole("checkbox", { name: "송금했어요" }));
     await completeTransfer(user);
 
-    await waitFor(() => expect(sent).toHaveBeenCalledWith("2", { guestPassword: "1234" }));
+    await waitFor(() => expect(sent).toHaveBeenCalledWith("2"));
   });
 
   it("송금 확인이 실패하면 완료 페이지로 이동하지 않고 다시 누를 수 있다", async () => {
@@ -1245,11 +973,8 @@ describe("FundingDetailView", () => {
         },
       ),
     );
-    render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-    await goToPasswordSheet(user);
-    await user.type(await screen.findByLabelText("비밀번호 4자리"), "1234");
-    await user.click(screen.getByRole("button", { name: "보태러 가기" }));
-    await screen.findByRole("heading", { level: 1, name: /민재의 계좌로/ });
+    render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
+    await goToTransferGuide(user);
     await user.click(screen.getByRole("checkbox", { name: "송금했어요" }));
     await completeTransfer(user);
 
@@ -1262,13 +987,10 @@ describe("FundingDetailView", () => {
     expect(replaceMock).not.toHaveBeenCalled();
   });
 
-  it("완료하기를 누르면 금액·편지·비밀번호가 스토어에 모두 담겨 있다", async () => {
+  it("완료하기를 누르면 금액·편지가 스토어에 모두 담겨 있다", async () => {
     const user = userEvent.setup();
-    render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-    await goToPasswordSheet(user);
-    await user.type(await screen.findByLabelText("비밀번호 4자리"), "1234");
-    await user.click(screen.getByRole("button", { name: "보태러 가기" }));
-    await screen.findByRole("heading", { level: 1, name: /민재의 계좌로/ });
+    render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
+    await goToTransferGuide(user);
 
     await user.click(screen.getByRole("checkbox", { name: "송금했어요" }));
     await completeTransfer(user);
@@ -1276,8 +998,7 @@ describe("FundingDetailView", () => {
     await waitFor(() => expect(replaceMock).toHaveBeenCalled());
     expect(useFundingContributionStore.getState()).toMatchObject({
       amount: 50000,
-      letter: { text: "생일 축하해!", name: "민수" },
-      password: "1234",
+      letter: { text: "생일 축하해!", name: "민지" },
     });
   });
 
@@ -1289,11 +1010,11 @@ describe("FundingDetailView", () => {
 
     it("편지 시트의 X를 누르면 나가기 확인 Dialog가 뜨고, 아니오를 누르면 Dialog만 닫힌다", async () => {
       const user = userEvent.setup();
-      render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-      await goToPasswordSheet(user);
-      await screen.findByLabelText("비밀번호 4자리");
-      await clickTopmost(user, "이전");
-      await screen.findByRole("textbox", { name: "편지 내용" });
+      render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
+      await goToLetterSheet(user);
+      const letter = screen.getByRole("textbox", { name: "편지 내용" });
+      letter.textContent = "생일 축하해!";
+      fireEvent.input(letter);
 
       const title = await openExitDialog(user);
       expect(title).toHaveTextContent("민재에게");
@@ -1310,15 +1031,13 @@ describe("FundingDetailView", () => {
 
     it("예를 누르면 열린 시트가 모두 닫히고, 다시 시작하면 입력이 비어 있다", async () => {
       const user = userEvent.setup();
-      render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-      await goToPasswordSheet(user);
-      await screen.findByLabelText("비밀번호 4자리");
+      render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
+      await goToLetterSheet(user);
 
       await user.click(screen.getAllByRole("button", { name: "닫기", hidden: true }).at(-1)!);
       await user.click(await screen.findByRole("button", { name: "예" }));
 
       await waitFor(() => {
-        expect(screen.queryByLabelText("비밀번호 4자리")).not.toBeInTheDocument();
         expect(screen.queryByRole("textbox", { name: "편지 내용" })).not.toBeInTheDocument();
         expect(screen.queryByRole("textbox", { name: "보탬 금액" })).not.toBeInTheDocument();
       });
@@ -1329,9 +1048,8 @@ describe("FundingDetailView", () => {
 
     it("예를 누르면 스토어에 쌓인 입력값이 초기화된다", async () => {
       const user = userEvent.setup();
-      render(<FundingDetailView detail={DETAIL} fundingId="1" />);
-      await goToPasswordSheet(user);
-      await screen.findByLabelText("비밀번호 4자리");
+      render(<FundingDetailView detail={DETAIL} fundingId="1" isLoggedIn />);
+      await goToLetterSheet(user);
       expect(useFundingContributionStore.getState().amount).toBe(50000);
 
       await user.click(screen.getAllByRole("button", { name: "닫기", hidden: true }).at(-1)!);
@@ -1340,7 +1058,6 @@ describe("FundingDetailView", () => {
       expect(useFundingContributionStore.getState()).toMatchObject({
         amount: 0,
         letter: null,
-        password: "",
       });
     });
   });

@@ -6,7 +6,7 @@ import type { LetterWriteValues } from "@/types/contribution/letter";
 import LetterWriteSheet from "@/widgets/letter-paper/LetterWriteSheet";
 
 const sheet = (props: Partial<React.ComponentProps<typeof LetterWriteSheet>> = {}) => (
-  <LetterWriteSheet open onClose={vi.fn()} recipientName="지유" isLoggedIn {...props} />
+  <LetterWriteSheet open onClose={vi.fn()} recipientName="지유" {...props} />
 );
 
 // 처음 열면 Title이 떴다 사라진 뒤에 편지지가 나타나므로, 편지지가 보일 때까지 기다린다
@@ -127,49 +127,14 @@ describe("LetterWriteSheet", () => {
     expect(letterInput()).toHaveTextContent("안녕");
   });
 
-  it("로그인 상태에서는 이름 입력란이 없다", async () => {
-    await renderSheet({ isLoggedIn: true });
+  it("이름 입력란이 없고 From 영역은 버튼이 아니다", async () => {
+    await renderSheet({ memberName: "민지" });
 
     expect(nameInput()).not.toBeInTheDocument();
-  });
-
-  it("비로그인 상태에서는 이름 입력란이 있고 이름을 적을 수 있다", async () => {
-    await renderSheet({ isLoggedIn: false });
-
-    await userEvent.type(nameInput()!, "민수");
-
-    expect(nameInput()).toHaveValue("민수");
-  });
-
-  it("이름을 적고 포커스를 벗어나면 입력란이 사라지고 From 영역을 누르면 다시 나타난다", async () => {
-    await renderSheet({ isLoggedIn: false });
-
-    await userEvent.type(nameInput()!, "민수");
-    await userEvent.tab();
-    expect(nameInput()).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /From\. 민수/ })).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole("button", { name: /From\. 민수/ }));
-    expect(nameInput()).toHaveValue("민수");
-    expect(nameInput()).toHaveFocus();
-  });
-
-  it("이름이 비어 있으면 포커스를 벗어나도 입력란이 남는다", async () => {
-    await renderSheet({ isLoggedIn: false });
-
-    await userEvent.click(nameInput()!);
-    await userEvent.tab();
-
-    expect(nameInput()).toBeInTheDocument();
-  });
-
-  it("로그인 상태에서는 From 영역이 버튼이 아니다", async () => {
-    await renderSheet({ isLoggedIn: true });
-
     expect(screen.queryByRole("button", { name: /From\./ })).not.toBeInTheDocument();
   });
 
-  it("로그인 상태에서는 편지가 비어 있으면 다음이 비활성이고 적으면 활성이다", async () => {
+  it("편지가 비어 있으면 다음이 비활성이고 적으면 활성이다", async () => {
     await renderSheet();
     expect(screen.getByRole("button", { name: "다음" })).toBeDisabled();
 
@@ -178,28 +143,17 @@ describe("LetterWriteSheet", () => {
     expect(screen.getByRole("button", { name: "다음" })).toBeEnabled();
   });
 
-  it("비로그인 상태에서는 이름까지 적어야 다음이 활성이다", async () => {
-    await renderSheet({ isLoggedIn: false });
-
-    typeLetter("생일 축하해");
-    expect(screen.getByRole("button", { name: "다음" })).toBeDisabled();
-
-    await userEvent.type(nameInput()!, "민수");
-    expect(screen.getByRole("button", { name: "다음" })).toBeEnabled();
-  });
-
   it("다음을 누르면 입력한 값과 선택한 색으로 onNext가 호출된다", async () => {
     const onNext = vi.fn();
-    await renderSheet({ isLoggedIn: false, onNext });
+    await renderSheet({ memberName: "민지", onNext });
 
     typeLetter("생일 축하해");
-    await userEvent.type(nameInput()!, "민수");
     await userEvent.click(screen.getByRole("button", { name: "파랑" }));
     await userEvent.click(screen.getByRole("button", { name: "다음" }));
 
     expect(onNext).toHaveBeenCalledWith({
       text: "생일 축하해",
-      name: "민수",
+      name: "민지",
       color: "blue",
       paperStyle: "vividSolid",
     });
@@ -230,9 +184,9 @@ describe("LetterWriteSheet", () => {
     typeLetter("생일 축하해");
 
     await userEvent.click(screen.getByRole("button", { name: "이전" }));
-    rerender(<LetterWriteSheet open={false} onClose={vi.fn()} recipientName="지유" isLoggedIn />);
+    rerender(<LetterWriteSheet open={false} onClose={vi.fn()} recipientName="지유" />);
     await waitFor(() => expect(screen.queryByRole("textbox", { name: "편지 내용" })).toBeNull());
-    rerender(<LetterWriteSheet open onClose={vi.fn()} recipientName="지유" isLoggedIn />);
+    rerender(<LetterWriteSheet open onClose={vi.fn()} recipientName="지유" />);
 
     expect(await screen.findByRole("button", { name: "다음" })).toBeDisabled();
     expect(letterInput()).toBeEmptyDOMElement();
@@ -247,7 +201,7 @@ describe("LetterWriteSheet", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("로그인해서 이름이 채워져 있으면 말풍선이 보이고, 편지지에 포커스가 가면 사라진다", async () => {
+  it("이름이 채워져 있으면 말풍선이 보이고, 편지지에 포커스가 가면 사라진다", async () => {
     await renderSheet({ memberName: "민지" });
     expect(screen.getByRole("tooltip")).toBeInTheDocument();
 
@@ -256,11 +210,8 @@ describe("LetterWriteSheet", () => {
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 
-  it("이름이 비어 있으면 말풍선이 보이지 않고, 비로그인 상태에서 이름 입력란에 포커스가 가도 마찬가지다", async () => {
-    await renderSheet({ isLoggedIn: false });
-    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
-
-    await userEvent.click(nameInput()!);
+  it("이름이 비어 있으면 말풍선이 보이지 않는다", async () => {
+    await renderSheet();
 
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
@@ -494,9 +445,9 @@ describe("LetterWriteSheet", () => {
       await userEvent.click(slots()[0]);
 
       await userEvent.click(screen.getByRole("button", { name: "이전" }));
-      rerender(<LetterWriteSheet open={false} onClose={vi.fn()} recipientName="지유" isLoggedIn />);
+      rerender(<LetterWriteSheet open={false} onClose={vi.fn()} recipientName="지유" />);
       await waitFor(() => expect(screen.queryByRole("textbox", { name: "편지 내용" })).toBeNull());
-      rerender(<LetterWriteSheet open onClose={vi.fn()} recipientName="지유" isLoggedIn />);
+      rerender(<LetterWriteSheet open onClose={vi.fn()} recipientName="지유" />);
 
       await screen.findByRole("button", { name: "다음" });
       expect(screen.queryByRole("button", { name: /아이콘 삭제/ })).not.toBeInTheDocument();
@@ -667,7 +618,7 @@ describe("LetterWriteSheet", () => {
     } satisfies LetterWriteValues;
 
     const renderEdit = (props: Partial<React.ComponentProps<typeof LetterWriteSheet>> = {}) =>
-      renderSheet({ isLoggedIn: false, initialValues, onSave: vi.fn(), ...props });
+      renderSheet({ initialValues, onSave: vi.fn(), ...props });
     const saveButton = () => screen.getByRole("button", { name: "이대로 저장하기" });
 
     it("작성했던 편지를 그대로 보여주고 이름 입력란과 제목 문구는 없다", async () => {

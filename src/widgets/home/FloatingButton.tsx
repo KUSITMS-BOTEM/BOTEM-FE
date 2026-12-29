@@ -46,7 +46,7 @@ export default function FloatingButton({ items, onSelect, className }: FloatingB
           <motion.div
             key="dim"
             aria-hidden
-            className="bg-semantic-background-dim fixed inset-0"
+            className="bg-semantic-background-dim fixed inset-0 z-10"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

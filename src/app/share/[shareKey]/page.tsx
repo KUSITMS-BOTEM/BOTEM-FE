@@ -3,13 +3,11 @@ import type { Metadata } from "next";
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 
 import { fundingDetailQueryKey } from "@/hooks/queries/funding/useFundingDetailQuery";
-import { parseShareMemberIntent, SHARE_MEMBER_PARAM } from "@/utils/funding/shareMemberIntent";
 import { getShareFunding } from "@/app/share/[shareKey]/getShareFunding";
 import FundingShareContainer from "@/widgets/funding/FundingShareContainer";
 
 type FundingSharePageProps = {
   params: Promise<{ shareKey: string }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
 // 카톡 공유 미리보기용. 조회에 실패하면 기본 메타를 쓴다
@@ -35,14 +33,10 @@ export async function generateMetadata({ params }: FundingSharePageProps): Promi
   }
 }
 
-export default async function FundingSharePage({ params, searchParams }: FundingSharePageProps) {
+export default async function FundingSharePage({ params }: FundingSharePageProps) {
   const { shareKey } = await params;
   // 참여 회원은 share에 머문다. 개설자는 토큰이 있어야 알 수 있어, 클라이언트가 재조회한 ownerPreview로 기존 펀딩 화면에 보낸다
   const isLoggedIn = (await cookies()).get("isLoggedIn")?.value === "true";
-  // 로그인하지 않은 방문자가 복귀 URL을 직접 열어도 회원 흐름으로 들어가지 못하게 한다
-  const memberIntent = isLoggedIn
-    ? parseShareMemberIntent((await searchParams)[SHARE_MEMBER_PARAM])
-    : undefined;
   const funding = await getShareFunding(shareKey);
 
   const isSurprise = funding.type === "SURPRISE";
@@ -56,7 +50,6 @@ export default async function FundingSharePage({ params, searchParams }: Funding
     <HydrationBoundary state={dehydrate(queryClient)}>
       <FundingShareContainer
         shareKey={shareKey}
-        memberIntent={memberIntent}
         isLoggedIn={isLoggedIn}
         surprise={isSurprise ? { revealAt: funding.revealAt } : undefined}
       />
