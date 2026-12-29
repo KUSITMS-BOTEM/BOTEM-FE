@@ -117,7 +117,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: vitest-blob-${{ matrix.shard }}
-          path: .vitest-reports
+          path: .vitest/blob
           include-hidden-files: true
           retention-days: 1
           overwrite: true
@@ -158,7 +158,7 @@ jobs:
         if: needs.unit-scope.outputs.mode == 'full'
         with:
           pattern: vitest-blob-*
-          path: .vitest-reports
+          path: .vitest/blob
           merge-multiple: true
 
       - name: 단위 테스트 + 커버리지
@@ -208,7 +208,7 @@ jobs:
           esac
           # 일부 샤드가 죽으면 남은 리포트만 병합돼 "N/N 통과"처럼 보인다
           if [ "$MODE" = "full" ]; then
-            RAN=$(find .vitest-reports -name 'blob-*.json' 2>/dev/null | wc -l)
+            RAN=$(find .vitest/blob -name 'blob-*.json' 2>/dev/null | wc -l)
             MISSING=$((SHARD_TOTAL - RAN))
             if [ "$RAN" -gt 0 ] && [ "$MISSING" -gt 0 ]; then
               STATUS="❌ 테스트 실패 (샤드 ${MISSING}개 실행 못 함 — 아래 수치는 불완전)"; COLOR=15158332

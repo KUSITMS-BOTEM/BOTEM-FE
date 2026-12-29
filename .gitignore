@@ -12,7 +12,7 @@
 
 # testing
 /coverage
-/.vitest-reports/
+/.vitest/
 
 # next.js
 /.next/
