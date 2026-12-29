@@ -15,23 +15,23 @@ const SHARE_KEY = toMockShareKey(12);
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 test.describe("공유 링크 참여", () => {
-  test("비회원은 금액·편지·비밀번호를 거쳐 송금을 마치면 완료 화면에서 보낸 이름을 본다", async ({
-    page,
-  }) => {
+  test("비로그인은 카카오 로그인 버튼만 본다", async ({ page }) => {
     await page.goto(`/share/${SHARE_KEY}`);
-    const joinButton = page.getByRole("button", { name: "보태러 가기" });
+
+    await expect(page.getByRole("button", { name: "카카오로 3초 만에 보태기" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "보태기", exact: true })).toBeHidden();
+    await expectNoA11yViolations(page, "비로그인 공유 펀딩 상세");
+  });
+
+  test("회원은 금액·편지를 거쳐 송금을 마치면 완료 화면에서 보낸 이름을 본다", async ({ page }) => {
+    await seedLoginCookies(page);
+    await page.goto(`/share/${SHARE_KEY}`);
+    const joinButton = page.getByRole("button", { name: "보태기", exact: true });
     await expect(joinButton).toBeVisible();
     await expectNoA11yViolations(page, "공유 펀딩 상세");
-
     await joinButton.click();
-    // 회원 확인에서 '아니오'를 고르면 비회원으로 보탠다
-    await page
-      .getByRole("dialog", { name: "이미 보탬 회원이신가요?" })
-      .getByRole("button", { name: "아니오" })
-      .click();
-    await page.getByRole("button", { name: "보태기", exact: true }).click();
 
-    // 금액 → 편지 → 비밀번호 시트는 앞 시트를 연 채 위에 쌓이고 제목이 같아, 시트마다 고유한 입력칸으로 구분한다
+    // 금액 → 편지 시트는 앞 시트를 연 채 위에 쌓이고 제목이 같아, 시트마다 고유한 입력칸으로 구분한다
     const sheetWith = (field: Locator) =>
       page.getByRole("dialog", { name: /에게 보태기/ }).filter({ has: field });
     const amountField = page.getByRole("textbox", { name: "보탬 금액" });
@@ -46,14 +46,8 @@ test.describe("공유 링크 참여", () => {
 
     const letter = page.getByRole("textbox", { name: "편지 내용" });
     await letter.fill("생일 축하해!");
-    await page.getByRole("textbox", { name: "친구에게 보여질 이름" }).fill("민수");
     await expectNoA11yViolations(page, "편지 쓰기");
     await sheetWith(letter).getByRole("button", { name: "다음" }).click();
-
-    const passwordField = page.getByLabel("비밀번호 4자리");
-    await passwordField.pressSequentially("1234");
-    await expectNoA11yViolations(page, "비밀번호");
-    await sheetWith(passwordField).getByRole("button", { name: "보태러 가기" }).click();
 
     await page.getByText("송금했어요", { exact: true }).click();
     await expectNoA11yViolations(page, "송금 안내");
@@ -64,7 +58,7 @@ test.describe("공유 링크 참여", () => {
       .click();
 
     await expect(page).toHaveURL(`/share/${SHARE_KEY}/complete`);
-    await expect(page.getByText(/민수가 민재에게\s*보탰어요!/)).toBeVisible();
+    await expect(page.getByText(/이정민이 민재에게\s*보탰어요!/)).toBeVisible();
     await expectNoA11yViolations(page, "보태기 완료");
   });
 

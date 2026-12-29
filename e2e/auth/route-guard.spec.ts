@@ -28,6 +28,6 @@ test.describe("라우트 가드", () => {
     await page.goto(sharePath);
 
     await expect(page).toHaveURL(sharePath);
-    await expect(page.getByRole("button", { name: "보태러 가기" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "카카오로 3초 만에 보태기" })).toBeVisible();
   });
 });
