@@ -79,7 +79,7 @@ describe("LetterWriteBody", () => {
       setHeights(270);
       type("안녕하세요");
 
-      expect(letterInput()).toHaveTextContent(/^안녕$/);
+      expect(letterInput().textContent).toMatch(/^안녕$/);
       expect(onTextChange).toHaveBeenLastCalledWith("안녕");
     });
 
@@ -91,7 +91,7 @@ describe("LetterWriteBody", () => {
       setHeights(270);
       type("가\n가");
 
-      expect(letterInput()).toHaveTextContent(/^가가가$/);
+      expect(letterInput().textContent).toMatch(/^가가가$/);
     });
 
     it("한글 조합 중인 글자가 영역을 넘치면 조합이 끝나기를 기다리지 않고 되돌린다", () => {
@@ -103,7 +103,7 @@ describe("LetterWriteBody", () => {
       fireEvent.compositionStart(letterInput());
       type("안녕ㅎ");
 
-      expect(letterInput()).toHaveTextContent(/^안녕$/);
+      expect(letterInput().textContent).toMatch(/^안녕$/);
     });
 
     it("한글 조합 중인 글자가 영역 안이면 덮어쓰지 않는다", () => {

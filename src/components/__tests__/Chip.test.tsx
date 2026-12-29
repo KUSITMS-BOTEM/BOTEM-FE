@@ -82,6 +82,6 @@ describe("Chip", () => {
     const button = screen.getByRole("button");
 
     expect(button.querySelector("svg, img")).toBeNull();
-    expect(button).toHaveTextContent(/^카카오$/);
+    expect(button.textContent).toMatch(/^카카오$/);
   });
 });

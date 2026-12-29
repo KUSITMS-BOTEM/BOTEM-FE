@@ -262,7 +262,7 @@ describe("DepositConfirmSheet 처리와 토스트", () => {
     await userEvent.click(checkbox("하린이의 보탬"));
     await userEvent.click(screen.getByRole("button", { name: "받았어요" }));
 
-    await waitFor(() => expect(status).toHaveTextContent(/1건의 입금을 모두 확인했어요/));
+    await waitFor(() => expect(status.textContent).toMatch(/1건의 입금을 모두 확인했어요/));
   });
 
   it("개별 선택 후 받았어요를 누르면 CONFIRM으로 처리 요청하고 재조회한 목록과 안내 토스트를 보여준다", async () => {
