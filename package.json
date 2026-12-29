@@ -46,7 +46,7 @@
     "@chromatic-com/storybook": "latest",
     "@faker-js/faker": "^10.6.0",
     "@lhci/cli": "^0.17.0",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@storybook/addon-a11y": "^11.1.0",
     "@storybook/addon-docs": "^11.1.0",
     "@storybook/addon-mcp": "^11.1.0",

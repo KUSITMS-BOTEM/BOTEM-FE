@@ -2,7 +2,8 @@ name: Chromatic Design Review Notify
 
 on:
   push:
-    branches-ignore: [dev, main]
+    # Dependabot push에는 Actions 시크릿이 전달되지 않아 Chromatic 업로드가 실패한다
+    branches-ignore: [dev, main, "dependabot/**"]
     paths:
       - "**/*.stories.*"
 

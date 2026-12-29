@@ -26,7 +26,7 @@ jobs:
     # 브라우저·시스템 라이브러리·글꼴이 든 Playwright 공식 이미지에서 실행해 매번 설치하지 않음
     # 태그는 package.json의 @playwright/test 버전과 일치해야 함(다르면 브라우저 실행 파일을 못 찾아 실패)
     container:
-      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
 
     steps:
       - uses: actions/checkout@v4
