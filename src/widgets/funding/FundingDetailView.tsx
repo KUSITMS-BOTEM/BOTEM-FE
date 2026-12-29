@@ -37,7 +37,7 @@ import IconDotVertical from "@/assets/icons/icon-dotvertical.svg?react";
 import IconLeft from "@/assets/icons/icon-left.svg?react";
 import ProfilePink from "@/assets/icons/multicolor/profile-pink.svg?react";
 
-// 첫 화면에서 닫혀 있는 시트는 초기 번들에서 뺀다. 송금 안내·비밀번호 시트는 코드를 받지 못하면
+// 첫 화면에서 닫혀 있는 시트는 초기 번들에서 뺀다. 송금 안내 시트는 코드를 받지 못하면
 // 작성한 편지나 접수한 보탬의 계좌 안내를 잃을 수 있어 함께 싣는다
 // 지연 로딩한 시트는 코드를 받지 못하면 재시도하고, 그래도 실패하면 그 시트만 비우고 안내한다
 const BotemEditFlow = withLazyLoadBoundary(
@@ -488,7 +488,7 @@ export default function FundingDetailView({
             onClose={() => setIsEditOpen(false)}
           />
         </MountOnOpen>
-        {/* 앞 단계 시트는 열어 둔 채 위에 다음 시트를 띄워(금액 → 편지 → 비밀번호), 이전을 누르면 직전 시트로 돌아온다 */}
+        {/* 앞 단계 시트는 열어 둔 채 위에 다음 시트를 띄워(금액 → 편지), 이전을 누르면 직전 시트로 돌아온다 */}
         <MountOnOpen open={isContributeOpen}>
           <FundingContributeSheet
             key={`contribute-${flowKey}`}
@@ -521,7 +521,6 @@ export default function FundingDetailView({
             isNextPending={isSubmitting}
             onNext={values => {
               setLetter(values);
-              // 회원은 비밀번호를 정하지 않으므로 바로 제출한다
               submitContribution();
             }}
           />
