@@ -21,7 +21,9 @@ jobs:
     steps:
       - name: 📨 리뷰 요청 알림 전송
         env:
-          # Dependabot 알림은 새 채널의 웹훅 이름을 그대로 쓰도록 이름을 비운다
+          # Dependabot PR 생성 알림만 업데이트 채널로 보낸다. 새 secret은 Dependabot secrets에 둔다
+          DISCORD_WEBHOOK_URL: ${{ github.actor == 'dependabot[bot]' && secrets.BOTEM_DISCORD_DEPENDABOT_WEBHOOK_URL || secrets.BOTEM_DISCORD_PR_ISSUE_WEBHOOK_URL }}
+          # 업데이트 채널은 웹훅에 설정한 이름을 그대로 쓰도록 이름을 비운다
           BOT_NAME: ${{ github.actor != 'dependabot[bot]' && 'BOTEM 알림봇 💰' || '' }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_URL: ${{ github.event.pull_request.html_url }}
