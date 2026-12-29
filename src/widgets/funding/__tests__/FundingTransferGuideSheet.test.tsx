@@ -205,7 +205,16 @@ describe("FundingTransferGuideSheet", () => {
     it("연속으로 복사하면 마지막 복사 시점부터 2초 동안 보여준다", async () => {
       // user-event는 가짜 타이머에서 멈추므로 클립보드 stub만 먼저 설치하고 클릭은 fireEvent로 한다
       userEvent.setup();
-      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      // 토스트의 퇴장 애니메이션까지 같은 시계로 돌려야 끝난다
+      vi.useFakeTimers({
+        toFake: [
+          "setTimeout",
+          "clearTimeout",
+          "requestAnimationFrame",
+          "cancelAnimationFrame",
+          "performance",
+        ],
+      });
       render(<Harness />);
       const copy = screen.getByRole("button", { name: "계좌복사" });
       const clickCopy = () => act(async () => void fireEvent.click(copy));
@@ -219,7 +228,9 @@ describe("FundingTransferGuideSheet", () => {
       await act(() => vi.advanceTimersByTimeAsync(1500));
       expect(screen.getByText("계좌번호를 복사했어요")).toBeInTheDocument();
 
+      // 남은 표시 시간 500ms와 퇴장 애니메이션을 넘긴다
       await act(() => vi.advanceTimersByTimeAsync(600));
+      await act(() => vi.advanceTimersByTimeAsync(500));
       vi.useRealTimers();
       await waitFor(() =>
         expect(screen.queryByText("계좌번호를 복사했어요")).not.toBeInTheDocument(),

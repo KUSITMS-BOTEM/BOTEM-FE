@@ -20,6 +20,12 @@ globalThis.IntersectionObserver =
   globalThis.IntersectionObserver ??
   (IntersectionObserverStub as unknown as typeof IntersectionObserver);
 
+// jsdom의 포인터 캡처는 fireEvent로 만든 포인터를 활성 상태로 보지 않아 NotFoundError를 던진다. 캡처 동작은 브라우저에서 확인한다
+if (typeof Element !== "undefined") {
+  Element.prototype.setPointerCapture = () => {};
+  Element.prototype.releasePointerCapture = () => {};
+}
+
 // jsdom은 HTMLDialogElement의 showModal/close를 구현하지 않아 open 속성만 토글한다. 개별 테스트가 vi.fn으로 덮어써도 된다
 // node 환경 테스트에는 DOM이 없다
 if (typeof HTMLDialogElement !== "undefined") {

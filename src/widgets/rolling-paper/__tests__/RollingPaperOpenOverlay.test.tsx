@@ -45,7 +45,7 @@ describe("RollingPaperOpenOverlay", () => {
     );
 
     expect((container.firstElementChild as HTMLElement).style.clipPath).toBe(
-      "inset(166px 20px 200px 20px round 16px)",
+      "inset(166px 20px 200px round 16px)",
     );
   });
 });

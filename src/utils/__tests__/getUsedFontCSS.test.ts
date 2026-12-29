@@ -37,6 +37,8 @@ const createNode = (text: string, weight = "400", family = "Test, sans-serif") =
   child.style.fontWeight = weight;
   child.textContent = text;
   node.append(child);
+  // 문서에 붙지 않은 노드는 브라우저처럼 계산된 스타일이 비어 있다
+  document.body.append(node);
   return node;
 };
 
@@ -68,6 +70,7 @@ describe("getUsedFontCSS", () => {
 
   afterEach(() => {
     server.resetHandlers();
+    document.body.replaceChildren();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     Reflect.deleteProperty(document, "styleSheets");
