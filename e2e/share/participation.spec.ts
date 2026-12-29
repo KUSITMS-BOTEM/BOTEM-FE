@@ -23,6 +23,17 @@ test.describe("공유 링크 참여", () => {
     await expectNoA11yViolations(page, "비로그인 공유 펀딩 상세");
   });
 
+  test("비로그인은 카카오 로그인을 마치면 같은 공유 페이지로 돌아와 보탤 수 있다", async ({
+    page,
+  }) => {
+    await page.goto(`/share/${SHARE_KEY}`);
+    await page.getByRole("button", { name: "카카오로 3초 만에 보태기" }).click();
+
+    // 목 로그인은 카카오를 거치지 않고 기존 회원 코드로 콜백에 바로 돌아온다(src/apis/auth/authService.msw.ts)
+    await expect(page.getByRole("button", { name: "보태기", exact: true })).toBeVisible();
+    await expect(page).toHaveURL(`/share/${SHARE_KEY}`);
+  });
+
   test("회원은 금액·편지를 거쳐 송금을 마치면 완료 화면에서 보낸 이름을 본다", async ({ page }) => {
     await seedLoginCookies(page);
     await page.goto(`/share/${SHARE_KEY}`);
