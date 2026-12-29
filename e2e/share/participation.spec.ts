@@ -1,5 +1,6 @@
 import { expect, type Locator, test } from "@playwright/test";
 
+import { EXISTING_USER_KAKAO_CODE, NEW_USER_KAKAO_CODE } from "@/apis/auth/authService.msw";
 import {
   MOCK_CANCELLED_FUNDING_ID,
   MOCK_SERVER_ERROR_FUNDING_ID,
@@ -32,6 +33,29 @@ test.describe("공유 링크 참여", () => {
     // 목 로그인은 카카오를 거치지 않고 기존 회원 코드로 콜백에 바로 돌아온다(src/apis/auth/authService.msw.ts)
     await expect(page.getByRole("button", { name: "보태기", exact: true })).toBeVisible();
     await expect(page).toHaveURL(`/share/${SHARE_KEY}`);
+  });
+
+  test("신규 회원은 온보딩까지 마치면 같은 공유 페이지로 돌아와 보탤 수 있다", async ({ page }) => {
+    // 목 로그인은 늘 기존 회원 코드로 돌아와, 콜백 화면이 읽기 전에 신규 회원 코드로 바꾼다
+    await page.addInitScript(
+      ([from, to]) => {
+        if (location.pathname !== "/auth/callback") return;
+        history.replaceState(history.state, "", location.href.replace(from, to));
+      },
+      [EXISTING_USER_KAKAO_CODE, NEW_USER_KAKAO_CODE],
+    );
+    await page.goto(`/share/${SHARE_KEY}`);
+    await page.getByRole("button", { name: "카카오로 3초 만에 보태기" }).click();
+
+    await expect(page).toHaveURL("/auth/profile-check");
+    await page.getByRole("button", { name: "다음으로" }).click();
+    await page.getByLabel("계좌번호").fill("11012345678");
+    await page.getByRole("button", { name: /은행/ }).click();
+    await page.getByRole("button", { name: "토스뱅크" }).click();
+    await page.getByRole("button", { name: "시작하기" }).click();
+
+    await expect(page).toHaveURL(`/share/${SHARE_KEY}`);
+    await expect(page.getByRole("button", { name: "보태기", exact: true })).toBeVisible();
   });
 
   test("회원은 금액·편지를 거쳐 송금을 마치면 완료 화면에서 보낸 이름을 본다", async ({ page }) => {
