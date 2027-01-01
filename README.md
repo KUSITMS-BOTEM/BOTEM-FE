@@ -77,17 +77,17 @@
 
 ### 🚀 CI/CD · 모니터링
 
-|    구분     |                                                             기술                                                             | 선정 이유                        |
-| :---------: | :--------------------------------------------------------------------------------------------------------------------------: | -------------------------------- |
-| 패키지 관리 |               ![pnpm](https://img.shields.io/badge/pnpm-F69220?style=for-the-badge&logo=pnpm&logoColor=white)                | 효율적인 패키지 및 의존성 관리   |
-|    린트     |            ![ESLint](https://img.shields.io/badge/ESLint-4B32C3?style=for-the-badge&logo=eslint&logoColor=white)             | 코드 품질 및 오류 관리           |
-|    포맷     |         ![Prettier](https://img.shields.io/badge/Prettier-F7B93E?style=for-the-badge&logo=prettier&logoColor=black)          | 일관된 코드 포맷 유지            |
-|  Git Hook   |                           ![Husky](https://img.shields.io/badge/Husky-000000?style=for-the-badge)                            | Git Hook을 통한 코드 품질 자동화 |
-|    배포     |            ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)             | 간편한 배포 및 CI/CD 환경 구성   |
-|  모니터링   |            ![Sentry](https://img.shields.io/badge/Sentry-362D59?style=for-the-badge&logo=sentry&logoColor=white)             | 런타임 에러 추적과 Discord 알림  |
-| 시각 테스트 |        ![Chromatic](https://img.shields.io/badge/Chromatic-FC521F?style=for-the-badge&logo=chromatic&logoColor=white)        | Storybook 기반 UI 시각 회귀 검증 |
-|  성능 측정  |      ![Lighthouse](https://img.shields.io/badge/Lighthouse-F44B21?style=for-the-badge&logo=lighthouse&logoColor=white)       | CI에서 화면별 성능 지표 측정     |
-|    CI/CD    | ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white) | 린트·테스트·E2E·성능 측정 자동화 |
+|    구분     |                                                                                      기술                                                                                       | 선정 이유                        |
+| :---------: | :-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | -------------------------------- |
+| 패키지 관리 |                                         ![pnpm](https://img.shields.io/badge/pnpm-F69220?style=for-the-badge&logo=pnpm&logoColor=white)                                         | 효율적인 패키지 및 의존성 관리   |
+|    린트     | ![oxlint](https://img.shields.io/badge/oxlint-00C7B7?style=for-the-badge) ![ESLint](https://img.shields.io/badge/ESLint-4B32C3?style=for-the-badge&logo=eslint&logoColor=white) | 코드 품질 및 오류 관리           |
+|    포맷     |                                   ![Prettier](https://img.shields.io/badge/Prettier-F7B93E?style=for-the-badge&logo=prettier&logoColor=black)                                   | 일관된 코드 포맷 유지            |
+|  Git Hook   |                                                     ![Husky](https://img.shields.io/badge/Husky-000000?style=for-the-badge)                                                     | Git Hook을 통한 코드 품질 자동화 |
+|    배포     |                                      ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)                                      | 간편한 배포 및 CI/CD 환경 구성   |
+|  모니터링   |                                      ![Sentry](https://img.shields.io/badge/Sentry-362D59?style=for-the-badge&logo=sentry&logoColor=white)                                      | 런타임 에러 추적과 Discord 알림  |
+| 시각 테스트 |                                 ![Chromatic](https://img.shields.io/badge/Chromatic-FC521F?style=for-the-badge&logo=chromatic&logoColor=white)                                  | Storybook 기반 UI 시각 회귀 검증 |
+|  성능 측정  |                                ![Lighthouse](https://img.shields.io/badge/Lighthouse-F44B21?style=for-the-badge&logo=lighthouse&logoColor=white)                                | CI에서 화면별 성능 지표 측정     |
+|    CI/CD    |                          ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)                           | 린트·테스트·E2E·성능 측정 자동화 |
 
 <br>
 
@@ -235,7 +235,7 @@ React Compiler를 켜서 `useMemo`·`useCallback` 수동 작성 없이 컴파일
 
 | 영역          | 내용                                                                                                                                                               |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Git Hook      | Husky + lint-staged로 커밋 시 변경 파일에만 ESLint·Prettier 적용, `prettier-plugin-tailwindcss`로 클래스 자동 정렬                                                 |
+| Git Hook      | Husky + lint-staged로 커밋 시 변경 파일에만 oxlint·ESLint·Prettier 적용, `prettier-plugin-tailwindcss`로 클래스 자동 정렬                                          |
 | 병렬 개발     | MSW 목으로 API 완성 전에 화면 개발, 서버 컴포넌트 fetch도 `msw/node`로 목 처리                                                                                     |
 | 컴포넌트 개발 | Storybook으로 컴포넌트를 단위로 개발하고 시각 테스트                                                                                                               |
 | 결정 기록     | 되돌리기 어렵거나 다시 논쟁날 결정은 `docs/decisions/`에 「다시 나올 질문 → 근거」로, 트러블슈팅은 `docs/troubleShootings/`에 「문제 → 과정 → 해결 → 결과」로 기록 |
@@ -271,11 +271,11 @@ GitHub Actions로 PR 검증, 디자인 리뷰, 이슈·PR 알림을 자동화했
 
 `dev`·`main` 대상 PR마다 아래 3개 워크플로가 병렬로 실행되고, 결과는 PR 코멘트로 남습니다.
 
-| 워크플로   | 하는 일                                                     | 설계 포인트                                                                                                                                              |
-| ---------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CI         | ESLint, 단위 테스트 + 커버리지, Storybook 테스트(a11y 포함) | 커밋 훅은 `--no-verify`나 웹 편집으로 건너뛸 수 있어 PR에서 lint를 한 번 더 강제. PR에서는 바뀐 파일과 관련된 테스트만 실행하고, 머지(push) 때 전체 실행 |
-| E2E        | Playwright E2E + axe 접근성 검사                            | PR과 수동 실행(`workflow_dispatch`) 지원. 실패 시 Playwright 리포트를 아티팩트로 업로드                                                                  |
-| Lighthouse | production 빌드 후 Lighthouse 측정                          | MSW 목 빌드와 일반 빌드 설정을 나눠 측정. 점수 기준은 `warn`이라 PR을 막지 않고 코멘트로 추이만 확인. 같은 브랜치의 이전 실행은 취소                     |
+| 워크플로   | 하는 일                                                            | 설계 포인트                                                                                                                                              |
+| ---------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI         | oxlint·ESLint, 단위 테스트 + 커버리지, Storybook 테스트(a11y 포함) | 커밋 훅은 `--no-verify`나 웹 편집으로 건너뛸 수 있어 PR에서 lint를 한 번 더 강제. PR에서는 바뀐 파일과 관련된 테스트만 실행하고, 머지(push) 때 전체 실행 |
+| E2E        | Playwright E2E + axe 접근성 검사                                   | PR과 수동 실행(`workflow_dispatch`) 지원. 실패 시 Playwright 리포트를 아티팩트로 업로드                                                                  |
+| Lighthouse | production 빌드 후 Lighthouse 측정                                 | MSW 목 빌드와 일반 빌드 설정을 나눠 측정. 점수 기준은 `warn`이라 PR을 막지 않고 코멘트로 추이만 확인. 같은 브랜치의 이전 실행은 취소                     |
 
 ### 자동화 워크플로
 
@@ -292,7 +292,7 @@ GitHub Actions로 PR 검증, 디자인 리뷰, 이슈·PR 알림을 자동화했
 ```
 이슈 생성 ──▶ 브랜치 자동 생성 + Discord 알림
    │
-작업 · 커밋 ──▶ Husky + lint-staged (ESLint · Prettier)
+작업 · 커밋 ──▶ Husky + lint-staged (oxlint · ESLint · Prettier)
    │
 PR 오픈 ──▶ CI · E2E · Lighthouse 병렬 실행 ──▶ PR 코멘트 + Discord 알림
    │
@@ -323,7 +323,7 @@ pnpm dev
 ```bash
 pnpm test         # Vitest 단위 테스트
 pnpm e2e          # Playwright E2E 테스트 (UI 모드: pnpm e2e --ui)
-pnpm lint         # ESLint
+pnpm lint         # oxlint + ESLint
 pnpm storybook    # 로컬 Storybook 서버 (http://localhost:6006)
 pnpm build        # 프로덕션 빌드
 ```
