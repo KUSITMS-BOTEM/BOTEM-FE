@@ -56,7 +56,7 @@ export default function DateWheelSheet({
   onClose,
 }: DateWheelSheetProps) {
   const isBirth = variant === "birth";
-  const earliest = isBirth ? undefined : (minDate && parseDateString(minDate)) || new Date();
+  const earliest = isBirth ? undefined : getInitialDate(minDate ?? "");
   const latest = isBirth || !maxDate ? undefined : parseDateString(maxDate);
   const initial = getInitialDate(value, earliest);
   const initialDate = clampDate(
