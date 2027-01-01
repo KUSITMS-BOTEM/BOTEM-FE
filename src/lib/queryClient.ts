@@ -10,6 +10,7 @@ import { setLoginReturnPath } from "@/utils/auth/loginReturnPathStorage";
 
 // meta 키를 타입으로 등록해, skipGlobalError 같은 키 오타를 컴파일 타임에 잡는다
 declare module "@tanstack/react-query" {
+  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- 선언 병합은 interface로만 된다
   interface Register {
     // quietCodes: 해당 에러 코드만 전역 안내를 건너뛴다(정상 흐름인 409 등). 나머지 에러는 그대로 안내한다
     // quietRefetch: 이미 보여준 값이 있을 때의 일시적 통신 장애(폴링 등)는 화면을 그대로 두고 안내하지 않는다

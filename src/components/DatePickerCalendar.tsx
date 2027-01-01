@@ -40,7 +40,7 @@ export default function DatePickerCalendar({
   onSelect,
 }: DatePickerCalendarProps) {
   const isBirth = variant === "birth";
-  const earliest = (minDate && parseDateString(minDate)) || new Date();
+  const earliest = getInitialDate(minDate ?? "");
   const latest = maxDate ? parseDateString(maxDate) : undefined;
   const picked = isBirth ? getInitialDate(value) : getInitialDate(value, earliest, latest);
   const selected = isBirth ? new Date(BIRTH_YEAR, picked.getMonth(), picked.getDate()) : picked;
